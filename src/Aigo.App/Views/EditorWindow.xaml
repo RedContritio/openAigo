@@ -19,8 +19,8 @@
         xmlns:local="clr-namespace:Aigo.App"
         Title="AIGO" Height="800" Width="1200"
         MinHeight="700" MinWidth="980"
-        FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#ffffff"
-        WindowStyle="None" Background="#000000"
+        FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="{DynamicResource TextPrimary}"
+        WindowStyle="None" Background="{DynamicResource AppRootBg}"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
@@ -32,52 +32,39 @@
                         UseAeroCaptionButtons="False"/>
   </shell:WindowChrome.WindowChrome>
 
-  <Border Background="#000000" ClipToBounds="True">
+  <Border Background="{DynamicResource AppRootBg}" ClipToBounds="True">
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="177"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
-    <Border Grid.Column="0" Background="#0b0d1a">
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBg}"
+            BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="0,0,1,0">
       <Grid>
-        <!-- .left-tab .bg{opacity:.51;radial-gradient(106.95% 104.63% at 111% 50%,#270b62,rgba(33,41,57,0))} -->
-        <Border IsHitTestVisible="False" Opacity="0.51">
-          <Border.Background>
-            <RadialGradientBrush GradientOrigin="1.11,0.5" Center="1.11,0.5"
-                                 RadiusX="1.07" RadiusY="1.05">
-              <GradientStop Color="#270b62" Offset="0"/>
-              <GradientStop Color="#00212939" Offset="1"/>
-            </RadialGradientBrush>
-          </Border.Background>
-        </Border>
+        <Border IsHitTestVisible="False" Opacity="{DynamicResource SidebarGlowOpacity}"
+                Background="{DynamicResource SidebarGlowBrush}"/>
         <!-- .content{flex-column align-center}：slogan 宽 125px、margin-top 29px；菜单占满剩余高度让「设置」贴底 -->
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
-          <Image x:Name="Slogan" Grid.Row="0" Width="125" Margin="0,29,0,0" HorizontalAlignment="Center"/>
+          <Image x:Name="Slogan" Grid.Row="0" Width="108" Height="108" Margin="0,24,0,0" HorizontalAlignment="Center"/>
           <local:NavView x:Name="NavHost" Grid.Row="1" Margin="9,0,9,0" HorizontalAlignment="Stretch"
                          VerticalAlignment="Stretch"/>
         </Grid>
       </Grid>
     </Border>
 
-    <!-- .title .opt{width:100%;height:23px;gradient(90deg,#000,#1d0e3c)} -->
+    <!-- 顶部标题栏 -->
     <Grid Grid.Column="1">
       <Grid.RowDefinitions>
         <RowDefinition Height="23"/>
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
 
-      <Border Grid.Row="0" x:Name="ChromeBar" CornerRadius="0">
-        <Border.Background>
-          <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-            <GradientStop Color="#000000" Offset="0"/>
-            <GradientStop Color="#1d0e3c" Offset="1"/>
-          </LinearGradientBrush>
-        </Border.Background>
+      <Border Grid.Row="0" x:Name="ChromeBar" CornerRadius="0" Background="{DynamicResource ChromeBarBg}">
         <!-- 官方 .opt 是 flex-row-reverse：最小化在左，关闭 × 在最右；套用 GlyphButton 避免 Aero2 浅蓝悬停框 -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
           <Button x:Name="MinButton" Style="{StaticResource GlyphButton}" Width="23" Height="23"
@@ -94,17 +81,8 @@
       <!-- 官方主窗口页面上方没有大标题；各页面自带标题 -->
       <Grid Grid.Row="1">
 
-        <!--
-          ==================================================================
-          主题编辑页 /theme-editor —— scope data-v-a49c4b06
-          .theme-editor{width:100%;height:100%;position:relative;background:#000;
-                        display:flex;align-items:center;flex-direction:column}
-          行：preview-box(margin-top 35px, 宽 = 屏宽/2, 高宽比 = 屏宽:屏高)
-              center(margin 25px 0, gap 10px)
-              ops(宽 95%, 高 340px, gap 10px)
-          ==================================================================
-        -->
-        <Grid x:Name="EditorRoot" Background="#000000">
+        <!-- 主题编辑页 -->
+        <Grid x:Name="EditorRoot" Background="{DynamicResource AppRootBg}">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -112,35 +90,39 @@
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
 
-          <!-- .preview-box：外框含 1px 边框取 962×233 使内区严格为 960×231（精确 1920:462），
-               CanvasHost 使用 Stretch="Fill" 杜绝左右竖向留白条；套 Viewbox(DownOnly) 适配 980×700 最小窗口 -->
-          <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="DownOnly"
-                   HorizontalAlignment="Center" Margin="12,12,12,0">
-            <Border x:Name="PreviewBox" Width="962" Height="233"
-                    Background="#ffffff" BorderBrush="#cccccc" BorderThickness="1"
-                    ClipToBounds="True">
-              <Grid>
-                <Viewbox x:Name="CanvasHost" Stretch="Fill">
-                  <Grid x:Name="Stage" Width="1920" Height="462" ClipToBounds="True">
-                    <Image x:Name="Backdrop" Stretch="Fill"/>
-                    <MediaElement x:Name="BackdropVideo" Stretch="Fill" LoadedBehavior="Manual"
-                                  UnloadedBehavior="Stop" ScrubbingEnabled="True"
-                                  IsMuted="True" Volume="0" Opacity="0"
-                                  Visibility="Collapsed"/>
-                    <Image x:Name="Preview" Stretch="Fill"/>
-                    <Canvas x:Name="Overlay"/>
-                  </Grid>
-                </Viewbox>
-                <TextBlock x:Name="BackdropLabel" Visibility="Collapsed"/>
-                <CheckBox x:Name="LiveToggle" IsChecked="True" Visibility="Collapsed"/>
-              </Grid>
-            </Border>
-          </Viewbox>
+          <Border Grid.Row="0" HorizontalAlignment="Center" Margin="12,10,12,0"
+                  Background="{DynamicResource PreviewBezelBg}"
+                  BorderBrush="{DynamicResource PreviewBezelBorder}"
+                  BorderThickness="{DynamicResource PreviewBezelBorderThickness}"
+                  CornerRadius="{DynamicResource PreviewBezelRadius}"
+                  Padding="{DynamicResource PreviewBezelPadding}">
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="0,0,0,0">
+              <Border x:Name="PreviewBox" Width="962" Height="233"
+                      Background="#ffffff" BorderBrush="#cccccc" BorderThickness="1"
+                      ClipToBounds="True">
+                <Grid>
+                  <Viewbox x:Name="CanvasHost" Stretch="Fill">
+                    <Grid x:Name="Stage" Width="1920" Height="462" ClipToBounds="True">
+                      <Image x:Name="Backdrop" Stretch="Fill"/>
+                      <MediaElement x:Name="BackdropVideo" Stretch="Fill" LoadedBehavior="Manual"
+                                    UnloadedBehavior="Stop" ScrubbingEnabled="True"
+                                    IsMuted="True" Volume="0" Opacity="0"
+                                    Visibility="Collapsed"/>
+                      <Image x:Name="Preview" Stretch="Fill"/>
+                      <Canvas x:Name="Overlay"/>
+                    </Grid>
+                  </Viewbox>
+                  <TextBlock x:Name="BackdropLabel" Visibility="Collapsed"/>
+                  <CheckBox x:Name="LiveToggle" IsChecked="True" Visibility="Collapsed"/>
+                </Grid>
+              </Border>
+            </Viewbox>
+          </Border>
 
-          <!-- .center：官方左侧「主题列表」+ 右侧 240×40（el-select large）深色胶囊下拉（带 #FE01CE 粉点前缀） -->
-          <Grid Grid.Row="1" Margin="0,25,0,25" HorizontalAlignment="Center">
+          <!-- .center：左侧「主题列表」+ 右侧 240×40 胶囊下拉 -->
+          <Grid Grid.Row="1" Margin="0,18,0,18" HorizontalAlignment="Center">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <TextBlock x:Name="ThemeListHeader" Text="主题列表" FontSize="14" Foreground="#ffffff"
+              <TextBlock x:Name="ThemeListHeader" Text="主题列表" FontSize="14" Foreground="{DynamicResource TextPrimary}"
                          VerticalAlignment="Center"/>
               <ToggleButton x:Name="ThemeSelect" Width="240" Height="40" Margin="10,0,0,0"
                             Focusable="False" IsChecked="{Binding IsOpen, ElementName=ThemePopup, Mode=TwoWay}">
@@ -151,7 +133,8 @@
                     <Setter Property="Template">
                       <Setter.Value>
                         <ControlTemplate TargetType="ToggleButton">
-                          <Border CornerRadius="20" Background="#22232d">
+                          <Border CornerRadius="20" Background="{DynamicResource SurfaceControlAlt}"
+                                  BorderBrush="{DynamicResource BorderControl}" BorderThickness="1">
                             <ContentPresenter/>
                           </Border>
                         </ControlTemplate>
@@ -170,13 +153,13 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <Ellipse Grid.Column="0" Width="14" Height="14" Fill="#FE01CE"
+                  <Ellipse Grid.Column="0" Width="14" Height="14" Fill="{DynamicResource AccentSecondary}"
                            VerticalAlignment="Center" Margin="0,0,8,0"/>
                   <TextBlock x:Name="ThemeSelectText" Grid.Column="1"
-                             FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+                             FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                   <!-- 官方 Element Plus 1.6em 描边折线箭头 -->
-                  <Path Grid.Column="2" Data="M0,1 L6,7 L12,1" Stroke="#a8abb2" StrokeThickness="1.8"
+                  <Path Grid.Column="2" Data="M0,1 L6,7 L12,1" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.8"
                         StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                         VerticalAlignment="Center" Margin="8,1,0,0"/>
                 </Grid>
@@ -185,11 +168,10 @@
 
             <Popup x:Name="ThemePopup" PlacementTarget="{Binding ElementName=ThemeSelect}"
                    Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-              <!-- 官方 .mySelectStyle：#22232d 无边框圆角 8 外壳 + 内层 #000 列表 + 右侧 50px 宽 24×24 #fe01ce 实心删除图标 -->
-              <Border Background="#22232d" BorderThickness="0"
+              <Border Background="{DynamicResource SelectPopupBorder}" BorderThickness="0"
                       CornerRadius="8" Margin="0,4,0,0" Padding="1"
                       MinWidth="240" MaxHeight="320">
-                <Border Background="#000000" CornerRadius="7" Padding="0,4">
+                <Border Background="{DynamicResource SelectPopupBg}" CornerRadius="7" Padding="0,4">
                   <ListBox x:Name="ThemeList" Background="Transparent" BorderThickness="0"
                          ItemContainerStyle="{StaticResource OpOptionItem}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -206,7 +188,7 @@
                                 Command="{Binding Delete}" Visibility="{Binding DeleteVisibility}"
                                 Style="{StaticResource GlyphButton}" Cursor="Hand" ToolTip="删除主题">
                           <Path Data="M6,19 C6,20.1 6.9,21 8,21 L16,21 C17.1,21 18,20.1 18,19 L18,7 L6,7 Z M19,4 L15.5,4 L14.5,3 L9.5,3 L8.5,4 L5,4 L5,6 L19,6 Z"
-                                Fill="#FE01CE" Width="20" Height="20" Stretch="Uniform"/>
+                                Fill="{DynamicResource AccentSecondary}" Width="20" Height="20" Stretch="Uniform"/>
                         </Button>
                       </Grid>
                     </DataTemplate>
@@ -246,22 +228,21 @@
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                <Ellipse Width="14" Height="14" Fill="#663FFE" VerticalAlignment="Center"/>
-                <TextBlock x:Name="CurrentWidgetHeader" Text="当前控件" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+                <Ellipse Width="14" Height="14" Fill="{DynamicResource AccentPrimary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CurrentWidgetHeader" Text="当前控件" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                            VerticalAlignment="Center"/>
               </StackPanel>
-              <Border Grid.Row="1" Background="#0d0e11" BorderBrush="#22232d"
-                      BorderThickness="2">
+              <Border Grid.Row="1" Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderControl}"
+                      BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                 <ListBox x:Name="WidgetList" Background="Transparent" BorderThickness="0"
                          SelectionMode="Extended" ItemContainerStyle="{StaticResource OpListItem}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                  <!-- 当前控件列表的滚动条是 8px、轨道 #0d0e11（官方各处同名规则） -->
                   <ListBox.Resources>
                     <Style TargetType="ScrollBar" BasedOn="{StaticResource OpScrollBar8}"/>
                   </ListBox.Resources>
                   <ListBox.ItemTemplate>
                     <DataTemplate>
-                      <TextBlock Text="{Binding Name}" FontSize="14" Foreground="#ffffff"
+                      <TextBlock Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource TextPrimary}"
                                  TextTrimming="CharacterEllipsis"/>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
@@ -276,12 +257,12 @@
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                <Ellipse Width="14" Height="14" Fill="#663FFE" VerticalAlignment="Center"/>
-                <TextBlock x:Name="WidgetPaletteHeader" Text="控件列表" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+                <Ellipse Width="14" Height="14" Fill="{DynamicResource AccentPrimary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="WidgetPaletteHeader" Text="控件列表" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                            VerticalAlignment="Center"/>
               </StackPanel>
-              <Border Grid.Row="1" Background="#0d0e11" BorderBrush="#22232d"
-                      BorderThickness="2">
+              <Border Grid.Row="1" Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderControl}"
+                      BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <ScrollViewer.Resources>
                     <Style TargetType="ScrollBar" BasedOn="{StaticResource OpScrollBar8}"/>
@@ -343,41 +324,74 @@
               <Button x:Name="RenameButton" Grid.Row="1" Visibility="Collapsed"/>
             </Grid>
 
-            <!-- 控件信息（属性面板）：官方 ops_right2 列表里只有表单，没有标题行 -->
+            <!-- 控件信息（属性面板） -->
             <Grid Grid.Column="6">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                <Ellipse Width="14" Height="14" Fill="#663FFE" VerticalAlignment="Center"/>
-                <TextBlock x:Name="WidgetInfoHeader" Text="控件信息" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+                <Ellipse Width="14" Height="14" Fill="{DynamicResource AccentPrimary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="WidgetInfoHeader" Text="控件信息" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                            VerticalAlignment="Center"/>
               </StackPanel>
-              <Border Grid.Row="1" Background="#0d0e11" BorderBrush="#22232d"
-                      BorderThickness="2" Padding="10">
+              <Border Grid.Row="1" Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderControl}"
+                      BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                  <!-- 控件信息列表的滚动条同样是 8px、轨道 #0d0e11 -->
-                  <ScrollViewer.Resources>
-                    <Style TargetType="ScrollBar" BasedOn="{StaticResource OpScrollBar8}"/>
-                  </ScrollViewer.Resources>
-                  <local:InspectorView x:Name="InspectorHost"/>
+                  <ScrollViewer.Template>
+                    <ControlTemplate TargetType="ScrollViewer">
+                      <Grid>
+                        <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   HorizontalAlignment="Right"
+                                   Width="4" Margin="0,6,2,6"
+                                   Value="{TemplateBinding VerticalOffset}"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+                          <ScrollBar.Template>
+                            <ControlTemplate TargetType="ScrollBar">
+                              <Grid Background="Transparent">
+                                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                  <Track.Thumb>
+                                    <Thumb>
+                                      <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                          <Border x:Name="pill" Background="{DynamicResource ScrollThumbBg}"
+                                                  CornerRadius="2" Opacity="0.72"/>
+                                          <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                              <Setter TargetName="pill" Property="Background" Value="{DynamicResource ScrollThumbHoverBg}"/>
+                                              <Setter TargetName="pill" Property="Opacity" Value="1"/>
+                                            </Trigger>
+                                          </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                      </Thumb.Template>
+                                    </Thumb>
+                                  </Track.Thumb>
+                                </Track>
+                              </Grid>
+                            </ControlTemplate>
+                          </ScrollBar.Template>
+                        </ScrollBar>
+                      </Grid>
+                    </ControlTemplate>
+                  </ScrollViewer.Template>
+                  <local:InspectorView x:Name="InspectorHost" Margin="10"/>
                 </ScrollViewer>
               </Border>
             </Grid>
 
-            <!-- 主题名称 + 背景/导入导出：官方 .ops_right1_input 是纵向 flex、
-                 justify-content:space-between，即输入框贴顶、按钮组贴底；
-                 .ops_right1_btns 是纵向 flex、gap:5px，按钮组最大宽 198px 居中对齐 -->
+            <!-- 主题名称 + 背景/导入导出 -->
             <Grid Grid.Column="8">
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                <Ellipse Width="14" Height="14" Fill="#663FFE" VerticalAlignment="Center"/>
-                <TextBlock x:Name="ThemeNameHeader" Text="主题名称" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+                <Ellipse Width="14" Height="14" Fill="{DynamicResource AccentPrimary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ThemeNameHeader" Text="主题名称" Margin="5,0,0,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                            VerticalAlignment="Center"/>
               </StackPanel>
               <Grid Grid.Row="1">
@@ -386,11 +400,9 @@
                   <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- 官方主题名称输入框：2px #22232d 边、#0d0e11 底、14px #b3b3b3、白光标 -->
                 <TextBox x:Name="ThemeTitle" Grid.Row="0" Height="32" Padding="9,0"
                          Style="{StaticResource DarkTextBox}"
-                         Background="#0d0e11" BorderBrush="#22232d" BorderThickness="2"
-                         Foreground="#b3b3b3" FontSize="14"/>
+                         BorderThickness="2" FontSize="14"/>
 
                 <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
                   <Button x:Name="BackdropButton" Content="背景设置"
@@ -423,7 +435,7 @@
 
         <!-- 全局轻提示（对齐官方 el-message，放在全页容器之上，五个页面都能看到） -->
         <Border x:Name="Status" Panel.ZIndex="99" IsHitTestVisible="False"
-                Background="#E610111D" BorderBrush="#663FFE" BorderThickness="1"
+                Background="{DynamicResource ToastBg}" BorderBrush="{DynamicResource ToastBorder}" BorderThickness="1"
                 CornerRadius="8" Padding="18,10" MaxWidth="680"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0">
           <Border.Style>
@@ -436,7 +448,7 @@
               </Style.Triggers>
             </Style>
           </Border.Style>
-          <TextBlock x:Name="StatusText" FontSize="14" LineHeight="18" Foreground="#ffffff"/>
+          <TextBlock x:Name="StatusText" FontSize="14" LineHeight="18" Foreground="{DynamicResource ToastFg}"/>
         </Border>
       </Grid>
     </Grid>

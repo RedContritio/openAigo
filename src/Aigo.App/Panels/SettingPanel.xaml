@@ -16,16 +16,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Aigo.App">
   <UserControl.Resources>
-    <!-- 144° 平滑对角渐变贯穿整张卡片，底部留 24px 呼吸空间 -->
-    <LinearGradientBrush x:Key="PanelFace" StartPoint="0,0" EndPoint="1,1">
-      <GradientStop Color="#10111d" Offset="0"/>
-      <GradientStop Color="#10111d" Offset="0.0851"/>
-      <GradientStop Color="#4510111d" Offset="1"/>
-    </LinearGradientBrush>
-
     <Style x:Key="SettingLabel" TargetType="TextBlock">
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Foreground" Value="#ffffff"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="TextWrapping" Value="NoWrap"/>
       <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -35,18 +28,18 @@
       <Setter Property="Width" Value="13"/>
       <Setter Property="Height" Value="13"/>
       <Setter Property="CornerRadius" Value="13"/>
-      <Setter Property="Background" Value="#2e303e"/>
+      <Setter Property="Background" Value="{DynamicResource SettingDotBg}"/>
       <Setter Property="Margin" Value="0,0,9,0"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
     <Style x:Key="SettingRow" TargetType="Grid">
-      <Setter Property="Margin" Value="0,44,69,0"/>
+      <Setter Property="Margin" Value="0,36,69,0"/>
     </Style>
   </UserControl.Resources>
 
-  <Border Margin="23,19,30,20" CornerRadius="13" BorderThickness="2" BorderBrush="#2e303e"
-          Padding="48,0,0,0" Background="{StaticResource PanelFace}">
+  <Border Margin="23,19,30,20" CornerRadius="13" BorderThickness="2" BorderBrush="{DynamicResource BorderSubtle}"
+          Padding="48,0,0,0" Background="{DynamicResource SettingPanelFace}">
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="0,0,0,24">
@@ -62,6 +55,19 @@
           <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
           <TextBlock x:Name="LangLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
           <local:SelectField x:Name="LangField" Grid.Column="4"/>
+        </Grid>
+
+        <Grid Style="{StaticResource SettingRow}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
+          <TextBlock x:Name="ThemeLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
+          <local:SelectField x:Name="ThemeField" Grid.Column="4"/>
         </Grid>
 
         <Grid Style="{StaticResource SettingRow}">
@@ -114,7 +120,7 @@
           </Grid.ColumnDefinitions>
           <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
           <TextBlock x:Name="VersionLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
-          <TextBlock x:Name="VersionNote" Grid.Column="3" FontSize="10" Foreground="#b3b3b3"
+          <TextBlock x:Name="VersionNote" Grid.Column="3" FontSize="10" Foreground="{DynamicResource TextSecondary}"
                      VerticalAlignment="Center" Margin="0,0,13,0"/>
           <Button x:Name="LatestButton" Grid.Column="4" Style="{StaticResource PillButton}"
                   Click="OnGetLatest"/>

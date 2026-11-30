@@ -42,7 +42,14 @@ namespace Aigo.App
         /// <summary>嵌在标签左边的图标资源名。</summary>
         public string IconFile { get; private set; }
 
-        public ImageSource Icon { get { return Ui.Image(IconFile); } }
+        public ImageSource Icon { get { return AppTheme.Icon(IconFile, _active); } }
+
+        /// <summary>主题切换后强制刷新绑定图标。</summary>
+        public void RefreshIcon()
+        {
+            var handler = PropertyChanged;
+            if (handler != null) handler(this, new System.ComponentModel.PropertyChangedEventArgs("Icon"));
+        }
 
         /// <summary>把窗口切到这一页。</summary>
         public System.Windows.Input.ICommand Select { get; set; }
@@ -55,7 +62,11 @@ namespace Aigo.App
                 if (_active == value) return;
                 _active = value;
                 var handler = PropertyChanged;
-                if (handler != null) handler(this, new System.ComponentModel.PropertyChangedEventArgs("Active"));
+                if (handler != null)
+                {
+                    handler(this, new System.ComponentModel.PropertyChangedEventArgs("Active"));
+                    handler(this, new System.ComponentModel.PropertyChangedEventArgs("Icon"));
+                }
             }
         }
     }
@@ -97,6 +108,13 @@ namespace Aigo.App
         {
             for (int i = 0; i < _items.Count; i++)
                 _items[i].Label = Lang.T(_items[i].LabelKey);
+        }
+
+        /// <summary>切换界面主题后刷新全部导航图标着色。</summary>
+        public void RefreshIcons()
+        {
+            for (int i = 0; i < _items.Count; i++)
+                _items[i].RefreshIcon();
         }
     }
 }

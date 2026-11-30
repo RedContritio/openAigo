@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  柔雾蓝白主题（低眩光冷灰蓝 + 柔雾白卡片）—— 专为 HDR / 长时间使用调校，压低纯白刺眼度并突出预览画面，全界面零紫色。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- 基础通用色 -->
+  <SolidColorBrush x:Key="Panel" Color="#d8e2ee"/>
+  <SolidColorBrush x:Key="PanelAlt" Color="#edf2f8"/>
+  <SolidColorBrush x:Key="Line" Color="#c0cfe0"/>
+  <SolidColorBrush x:Key="Text" Color="#0f172a"/>
+  <SolidColorBrush x:Key="Muted" Color="#56687f"/>
+  <SolidColorBrush x:Key="Accent" Color="#2563eb"/>
+  <SolidColorBrush x:Key="AccentSoft" Color="#cfe1f9"/>
+
+  <!-- 主壳与导航（柔雾冷灰蓝底 + 略浅冰雾侧边栏，告别纯白发光） -->
+  <SolidColorBrush x:Key="AppRootBg" Color="#d8e2ee"/>
+  <SolidColorBrush x:Key="SidebarBg" Color="#e3ebf5"/>
+  <SolidColorBrush x:Key="SidebarBorder" Color="#c2d1e3"/>
+  <RadialGradientBrush x:Key="SidebarGlowBrush" GradientOrigin="0.2,0.1" Center="0.2,0.1"
+                       RadiusX="1.0" RadiusY="0.9">
+    <GradientStop Color="#1A38BDF8" Offset="0"/>
+    <GradientStop Color="#00D8E2EE" Offset="1"/>
+  </RadialGradientBrush>
+  <sys:Double x:Key="SidebarGlowOpacity">1.0</sys:Double>
+
+  <LinearGradientBrush x:Key="ChromeBarBg" StartPoint="0,0.5" EndPoint="1,0.5">
+    <GradientStop Color="#dfe8f3" Offset="0"/>
+    <GradientStop Color="#d2dfee" Offset="1"/>
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="NavActiveBg" StartPoint="0,0.5" EndPoint="1,0.5">
+    <GradientStop Color="#38bdf8" Offset="0"/>
+    <GradientStop Color="#2563eb" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="NavItemFg" Color="#2c3e55"/>
+  <SolidColorBrush x:Key="NavItemActiveFg" Color="#ffffff"/>
+  <SolidColorBrush x:Key="NavItemHoverBg" Color="#d4e1f0"/>
+
+  <!-- 语义文字与强调色 -->
+  <SolidColorBrush x:Key="TextPrimary" Color="#0f172a"/>
+  <SolidColorBrush x:Key="TextSecondary" Color="#44566e"/>
+  <SolidColorBrush x:Key="TextMuted" Color="#5b6d85"/>
+  <SolidColorBrush x:Key="AccentPrimary" Color="#2563eb"/>
+  <SolidColorBrush x:Key="AccentSecondary" Color="#0284c7"/>
+  <SolidColorBrush x:Key="AccentPrimaryHover" Color="#1d4ed8"/>
+  <SolidColorBrush x:Key="AccentSecondaryHover" Color="#0369a1"/>
+  <SolidColorBrush x:Key="AccentSecondaryPressed" Color="#075985"/>
+
+  <LinearGradientBrush x:Key="AccentGrad" StartPoint="0,0.5" EndPoint="1,0.5">
+    <GradientStop Color="#38bdf8" Offset="0"/>
+    <GradientStop Color="#2563eb" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="AccentGradRev" StartPoint="0,0.5" EndPoint="1,0.5">
+    <GradientStop Color="#2563eb" Offset="0"/>
+    <GradientStop Color="#38bdf8" Offset="1"/>
+  </LinearGradientBrush>
+
+  <!-- 表面与边框（柔雾白，不刺眼） -->
+  <SolidColorBrush x:Key="SurfaceCard" Color="#ecf2f8"/>
+  <SolidColorBrush x:Key="SurfaceControl" Color="#f1f5fa"/>
+  <SolidColorBrush x:Key="SurfaceControlAlt" Color="#e4edf7"/>
+  <SolidColorBrush x:Key="SurfaceHover" Color="#d5e4f6"/>
+  <SolidColorBrush x:Key="BorderSubtle" Color="#c0cfe1"/>
+  <SolidColorBrush x:Key="BorderControl" Color="#b8c8dc"/>
+  <SolidColorBrush x:Key="BorderDialog" Color="#b6c6da"/>
+
+  <!-- 弹窗与裁剪 -->
+  <SolidColorBrush x:Key="DialogBg" Color="#edf2f8"/>
+  <SolidColorBrush x:Key="DialogBackdropBg" Color="#d8e2ee"/>
+  <SolidColorBrush x:Key="CropBg" Color="#d8e2ee"/>
+  <SolidColorBrush x:Key="CropCanvasBg" Color="#c6d5e7"/>
+  <SolidColorBrush x:Key="CropCanvasBorder" Color="#b0c2d8"/>
+  <SolidColorBrush x:Key="CropLabelFg" Color="#1e293b"/>
+  <SolidColorBrush x:Key="CropHintFg" Color="#52647c"/>
+
+  <!-- 按钮与输入框 -->
+  <LinearGradientBrush x:Key="OpButtonFace" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Color="#f2f6fb" Offset="0"/>
+    <GradientStop Color="#e0eaf6" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="OpButtonBorder" Color="#bacae0"/>
+  <SolidColorBrush x:Key="OpButtonFg" Color="#1e293b"/>
+  <SolidColorBrush x:Key="OpButtonHoverFg" Color="#1d4ed8"/>
+
+  <SolidColorBrush x:Key="ElButtonBg" Color="#eef3f9"/>
+  <SolidColorBrush x:Key="ElButtonFg" Color="#2b3d54"/>
+  <SolidColorBrush x:Key="ElButtonBorder" Color="#bacae0"/>
+  <SolidColorBrush x:Key="ElButtonHoverBg" Color="#e0ecfa"/>
+  <SolidColorBrush x:Key="ElButtonHoverFg" Color="#1d4ed8"/>
+  <SolidColorBrush x:Key="ElButtonHoverBorder" Color="#2563eb"/>
+
+  <SolidColorBrush x:Key="DarkInputBg" Color="#f1f5fa"/>
+  <SolidColorBrush x:Key="DarkInputFg" Color="#0f172a"/>
+  <SolidColorBrush x:Key="DarkInputBorder" Color="#b8c8dc"/>
+  <SolidColorBrush x:Key="DarkInputCaret" Color="#0f172a"/>
+
+  <SolidColorBrush x:Key="PillBtnBg" Color="#e7eff9"/>
+  <SolidColorBrush x:Key="PillBtnFg" Color="#1e3a8a"/>
+  <SolidColorBrush x:Key="PillBtnBorder" Color="#b1c7e3"/>
+  <SolidColorBrush x:Key="PillBtnHoverBg" Color="#d7e6f8"/>
+
+  <SolidColorBrush x:Key="GhostBtnBg" Color="#dbe6f4"/>
+  <SolidColorBrush x:Key="GhostBtnHoverBg" Color="#ccdced"/>
+  <SolidColorBrush x:Key="ToolBtnBg" Color="#e3ecf7"/>
+
+  <SolidColorBrush x:Key="ScrollBarBg" Color="#d8e2ee"/>
+  <SolidColorBrush x:Key="ScrollTrackBg" Color="#dde6f2"/>
+  <SolidColorBrush x:Key="ScrollThumbBg" Color="#a6bcd5"/>
+  <SolidColorBrush x:Key="ScrollThumbHoverBg" Color="#7799bf"/>
+  <SolidColorBrush x:Key="DrawerThumbBg" Color="#a6bcd5"/>
+
+  <!-- 设置页与下拉框 -->
+  <LinearGradientBrush x:Key="SettingPanelFace" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#eef3f9" Offset="0"/>
+    <GradientStop Color="#e5edf7" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="SettingDotBg" Color="#38bdf8"/>
+
+  <SolidColorBrush x:Key="SelectFieldBg" Color="#e6eef8"/>
+  <SolidColorBrush x:Key="SelectFieldBorder" Color="#b9c9de"/>
+  <SolidColorBrush x:Key="SelectFieldFg" Color="#1e293b"/>
+  <SolidColorBrush x:Key="SelectPopupBg" Color="#f0f5fb"/>
+  <SolidColorBrush x:Key="SelectPopupBorder" Color="#b5c6dc"/>
+  <SolidColorBrush x:Key="SelectOptionHoverBg" Color="#dce8f8"/>
+
+  <!-- 设备页与滑杆 -->
+  <LinearGradientBrush x:Key="DeviceCardFace" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#eef3f9" Offset="0"/>
+    <GradientStop Color="#e3ecf7" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="DeviceCardBorder" Color="#bfd0e3"/>
+  <SolidColorBrush x:Key="DeviceCardDpiFg" Color="#52647c"/>
+  <SolidColorBrush x:Key="EmptyShadowBg" Color="#c4d4e6"/>
+  <SolidColorBrush x:Key="EmptyBoxFill" Color="#edf2f8"/>
+  <SolidColorBrush x:Key="EmptyBoxStroke" Color="#8399b4"/>
+
+  <SolidColorBrush x:Key="SliderRailBg" Color="#c4d4e7"/>
+  <LinearGradientBrush x:Key="SliderFillBrush" StartPoint="1,0.5" EndPoint="0,0.5">
+    <GradientStop Color="#38bdf8" Offset="0.0631"/>
+    <GradientStop Color="#2563eb" Offset="0.9442"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="SliderThumbBg" Color="#f4f8fc"/>
+  <SolidColorBrush x:Key="SliderThumbBorder" Color="#2563eb"/>
+
+  <!-- 主题页（HomeView） -->
+  <LinearGradientBrush x:Key="HomeBrightBtnFace" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Color="#3b82f6" Offset="0"/>
+    <GradientStop Color="#1d4ed8" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="HomeBtnBorder" Color="#b8c9df"/>
+  <SolidColorBrush x:Key="HomeHoverFg" Color="#1d4ed8"/>
+  <SolidColorBrush x:Key="HomeStripeBg" Color="#eaf0f8"/>
+  <SolidColorBrush x:Key="HomeStripeBorder" Color="#bfd0e3"/>
+  <SolidColorBrush x:Key="HomeDrawerBg" Color="#dce6f3"/>
+  <SolidColorBrush x:Key="HomeDrawerPillBg" Color="#edf2f8"/>
+  <SolidColorBrush x:Key="HomeCardBg" Color="#e3ecf7"/>
+  <SolidColorBrush x:Key="HomeActiveFrameBorder" Color="#2c415e"/>
+  <Color x:Key="HomeShadowColor">#1e3a8a</Color>
+  <sys:Double x:Key="HomeShadowOpacity">0.12</sys:Double>
+  <DropShadowEffect x:Key="HomeFaceShadow" Color="#1e3a8a" BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.11"/>
+  <DropShadowEffect x:Key="OverviewDiscGlow" Color="#38bdf8" BlurRadius="26" ShadowDepth="10" Direction="90" Opacity="0.28"/>
+  <DropShadowEffect x:Key="CardShadow" Color="#1e3a8a" Direction="270" ShadowDepth="4" BlurRadius="12" Opacity="0.09"/>
+
+  <!-- 预览区深蓝机箱画框（隔绝浅底明暗对比，让 SDR 视频更透亮） -->
+  <SolidColorBrush x:Key="PreviewBezelBg" Color="#162235"/>
+  <SolidColorBrush x:Key="PreviewBezelBorder" Color="#2b3f5c"/>
+  <Thickness x:Key="PreviewBezelPadding">6</Thickness>
+  <Thickness x:Key="PreviewBezelBorderThickness">1</Thickness>
+  <CornerRadius x:Key="PreviewBezelRadius">10</CornerRadius>
+
+  <!-- 轻提示（Toast） -->
+  <SolidColorBrush x:Key="ToastBg" Color="#F2EEF3F9"/>
+  <SolidColorBrush x:Key="ToastBorder" Color="#2563eb"/>
+  <SolidColorBrush x:Key="ToastFg" Color="#0f172a"/>
+
+  <!-- 概览仪表盘（OverviewPanel + SystemInfoBackdrop） -->
+  <LinearGradientBrush x:Key="OverviewDiscFace" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Color="#eef4fa" Offset="0"/>
+    <GradientStop Color="#dce7f5" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="OverviewMidCircle2Face" MappingMode="Absolute" StartPoint="55.5625,0" EndPoint="143.063,196">
+    <GradientStop Color="#e9f1fa" Offset="0"/>
+    <GradientStop Color="#d4e2f3" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="OverviewMidCircle3Stroke" Color="#2563eb"/>
+  <Color x:Key="OverviewDiscGlowColor">#38bdf8</Color>
+  <sys:Double x:Key="OverviewDiscGlowOpacity">0.28</sys:Double>
+  <SolidColorBrush x:Key="OverviewTrackStroke" Color="#c3d4e8"/>
+
+  <LinearGradientBrush x:Key="OverviewWingLeftGrad" MappingMode="Absolute" StartPoint="0,200" EndPoint="248,200">
+    <GradientStop Color="#38bdf8" Offset="0"/>
+    <GradientStop Color="#2563eb" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="OverviewWingRightGrad" MappingMode="Absolute" StartPoint="0,200" EndPoint="248,200">
+    <GradientStop Color="#2563eb" Offset="0"/>
+    <GradientStop Color="#38bdf8" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="OverviewDiskRightGrad" MappingMode="Absolute" StartPoint="62,75" EndPoint="124,75">
+    <GradientStop Color="#2563eb" Offset="0"/>
+    <GradientStop Color="#2563eb" Offset="0.5"/>
+    <GradientStop Color="#38bdf8" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="OverviewDiskLeftGrad" MappingMode="Absolute" StartPoint="0,75" EndPoint="62,75">
+    <GradientStop Color="#38bdf8" Offset="0"/>
+    <GradientStop Color="#2563eb" Offset="0.5"/>
+    <GradientStop Color="#2563eb" Offset="1"/>
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="OverviewChartsRim" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Color="#bccde1" Offset="0"/>
+    <GradientStop Color="#aec1d8" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="OverviewChartsFace" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Color="#edf2f8" Offset="0.55"/>
+    <GradientStop Color="#e0eaf6" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="OverviewChartPlotBg" Color="#dbe6f4"/>
+  <SolidColorBrush x:Key="OverviewNetDownStroke" Color="#0284c7"/>
+  <SolidColorBrush x:Key="OverviewNetUpStroke" Color="#2563eb"/>
+  <SolidColorBrush x:Key="OverviewModelNameFg" Color="#0284c7"/>
+  <SolidColorBrush x:Key="OverviewLineGaugeRail" Color="#c3d4e8"/>
+  <sys:Double x:Key="OverviewArtOpacity">0.34</sys:Double>
+
+  <!-- SystemInfoBackdrop 几何线稿画刷（与 #d8e2ee 柔雾蓝灰底自然融合） -->
+  <LinearGradientBrush x:Key="BdWingA1" MappingMode="Absolute" StartPoint="-26.1111,188" EndPoint="129.444,188">
+    <GradientStop Offset="0.25" Color="#FFD8E2EE"/>
+    <GradientStop Offset="0.55" Color="#FFCBD9EB"/>
+    <GradientStop Offset="0.85" Color="#FFBBCDE4"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdWingA2" MappingMode="Absolute" StartPoint="-31.1111,188" EndPoint="124.444,188">
+    <GradientStop Offset="0.25" Color="#FFD8E2EE"/>
+    <GradientStop Offset="0.55" Color="#FFC6D6E9"/>
+    <GradientStop Offset="0.85" Color="#FFB2C7E1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdWingB1" MappingMode="Absolute" StartPoint="176.111,188" EndPoint="20.5556,188">
+    <GradientStop Offset="0.25" Color="#FFD8E2EE"/>
+    <GradientStop Offset="0.55" Color="#FFCBD9EB"/>
+    <GradientStop Offset="0.85" Color="#FFBBCDE4"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdWingB2" MappingMode="Absolute" StartPoint="181.111,188" EndPoint="25.5556,188">
+    <GradientStop Offset="0.25" Color="#FFD8E2EE"/>
+    <GradientStop Offset="0.55" Color="#FFC6D6E9"/>
+    <GradientStop Offset="0.85" Color="#FFB2C7E1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="BdShoulderMid" Color="#FFC2D4E9"/>
+  <SolidColorBrush x:Key="BdShoulderDark" Color="#FFD0DEF0"/>
+  <LinearGradientBrush x:Key="BdNeonGlow" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FF38BDF8"/>
+    <GradientStop Offset="1" Color="#FF2563EB"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdOutline" StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FF7FA6D4"/>
+    <GradientStop Offset="1" Color="#FFC0D2E7"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdRuleLine" StartPoint="0,0.5" EndPoint="1,0.5">
+    <GradientStop Offset="0.06" Color="#007FA6D4"/>
+    <GradientStop Offset="0.52" Color="#FF7FA6D4"/>
+    <GradientStop Offset="0.94" Color="#007FA6D4"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdLowerSide1" StartPoint="1,0.5" EndPoint="0,0.5">
+    <GradientStop Offset="0.4" Color="#FFC7D7EA"/>
+    <GradientStop Offset="0.7" Color="#FFD8E2EE"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdLowerSide2" StartPoint="0,0.5" EndPoint="1,0.5">
+    <GradientStop Offset="0.06" Color="#FFD8E2EE"/>
+    <GradientStop Offset="0.32" Color="#FFC9D8EB"/>
+    <GradientStop Offset="0.57" Color="#FFB7CBE3"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdCenterOuter" StartPoint="0.5,0.18" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFD8E2EE"/>
+    <GradientStop Offset="1" Color="#FFC9D8EB"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BdCenterInner" StartPoint="0.5,0.16" EndPoint="0.5,1">
+    <GradientStop Offset="0" Color="#FFD8E2EE"/>
+    <GradientStop Offset="1" Color="#FFB9CCE4"/>
+  </LinearGradientBrush>
+
+  <!-- 硬件信息页（SysInfoDialog） -->
+  <SolidColorBrush x:Key="SysInfoCardBg" Color="#ebf1f8"/>
+  <LinearGradientBrush x:Key="SysInfoMenuBg" StartPoint="1,0.5" EndPoint="0,0.5">
+    <GradientStop Color="#d7e4f4" Offset="0"/>
+    <GradientStop Color="#e4edf8" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="SysInfoMenuHoverBg" Color="#c9ddf6"/>
+  <SolidColorBrush x:Key="SysInfoMenuSelBg" Color="#2563eb"/>
+  <SolidColorBrush x:Key="SysInfoMenuFg" Color="#1e3a8a"/>
+  <SolidColorBrush x:Key="SysInfoMenuSelFg" Color="#ffffff"/>
+  <LinearGradientBrush x:Key="SysInfoContentRimBg" StartPoint="0,0" EndPoint="0.866,0.5">
+    <GradientStop Color="#e7eff9" Offset="0"/>
+    <GradientStop Color="#dce6f4" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="SysInfoInnerBg" Color="#f0f5fb"/>
+  <SolidColorBrush x:Key="SysInfoFlagBg" Color="#2563eb"/>
+  <SolidColorBrush x:Key="SysInfoDividerBg" Color="#d2dfef"/>
+
+  <!-- 属性检查器（InspectorView） -->
+  <SolidColorBrush x:Key="InspectorLabelFg" Color="#2c3e55"/>
+  <SolidColorBrush x:Key="InspectorBoxBg" Color="#e7eff8"/>
+  <SolidColorBrush x:Key="InspectorBoxBorder" Color="#b8c9de"/>
+  <SolidColorBrush x:Key="InspectorIconBtnBorder" Color="#b5c6dc"/>
+  <SolidColorBrush x:Key="InspectorIconBtnFg" Color="#2c3e55"/>
+
+</ResourceDictionary>

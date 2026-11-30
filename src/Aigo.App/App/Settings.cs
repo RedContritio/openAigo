@@ -29,6 +29,9 @@ namespace Aigo.App
         /// <summary>官方 lockWindowTurnOffScreen：系统锁屏时自动休眠屏幕、解锁时唤醒。</summary>
         public static bool LockWindowTurnOffScreen;
 
+        /// <summary>应用界面主题："purple"（官方紫色）或 "blue-white"（蓝白色）。</summary>
+        public static string UiTheme = AppTheme.Purple;
+
         /// <summary>
         /// 官方客户端的 settings.json 早就在这儿了，里面比我们碰的多得多（更新间隔、关闭行为、
         /// 快捷键、FAQ 文案……），所以每次写都是对同一个文件做读-改-写。绝不能从头重新生成它。
@@ -74,6 +77,8 @@ namespace Aigo.App
             LockWindowTurnOffScreen = J.Bool(d, "lockWindowTurnOffScreen");
             string close = J.Str(d, "closeAction");
             if (close.Length > 0) CloseAction = close;
+            string uiTheme = J.Str(d, "uiTheme");
+            if (uiTheme.Length > 0) UiTheme = AppTheme.Normalize(uiTheme);
         }
 
         public static void Save()
@@ -89,6 +94,7 @@ namespace Aigo.App
                 d["startupWithWindows"] = StartWithWindows;
                 d["lockWindowTurnOffScreen"] = LockWindowTurnOffScreen;
                 d["closeAction"] = string.IsNullOrEmpty(CloseAction) ? "MinimizeWithTray" : CloseAction;
+                d["uiTheme"] = AppTheme.Normalize(UiTheme);
                 string tmp = PathFile + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp";
                 File.WriteAllText(tmp, JsonOut.Write(d), new UTF8Encoding(false));
                 if (File.Exists(PathFile))
@@ -109,8 +115,95 @@ namespace Aigo.App
         private const string ValueName = "AigoLive";
         private const string TaskName = "OpenAigo";
 
-        /// <summary>查询 Windows 任务计划程序里是否真实注册了本程序的 OpenAigo 自启任务。</summary>
-        public static bool IsStartupTaskRegistered()
+        public enum StartupTaskHealth
+        {
+            Missing,
+            Disabled,
+            StaleOrMismatch,
+            Healthy
+        }
+
+        /// <summary>
+        /// 离线解析 Windows 任务计划程序 XML：核对启用状态、可执行文件路径是否匹配、以及是否包含
+        /// 无 72 小时强杀（PT0S）、不限电池与工作目录等加固字段。
+        /// </summary>
+        public static StartupTaskHealth InspectStartupTaskXml(string xml, string expectedExePath)
+        {
+            if (string.IsNullOrWhiteSpace(xml)) return StartupTaskHealth.Missing;
+            try
+            {
+                System.Xml.Linq.XDocument doc = System.Xml.Linq.XDocument.Parse(xml);
+                System.Xml.Linq.XElement root = doc.Root;
+                if (root == null) return StartupTaskHealth.Missing;
+
+                System.Xml.Linq.XElement settings = FindChild(root, "Settings");
+                if (settings != null)
+                {
+                    string enabled = ChildText(settings, "Enabled");
+                    if (string.Equals(enabled, "false", StringComparison.OrdinalIgnoreCase))
+                        return StartupTaskHealth.Disabled;
+                }
+
+                System.Xml.Linq.XElement actions = FindChild(root, "Actions");
+                System.Xml.Linq.XElement exec = actions != null ? FindChild(actions, "Exec") : null;
+                string rawCmd = exec != null ? ChildText(exec, "Command") : "";
+                string cmdPath = rawCmd.Trim().Trim('"');
+                if (string.IsNullOrEmpty(cmdPath))
+                    return StartupTaskHealth.StaleOrMismatch;
+
+                if (!string.IsNullOrWhiteSpace(expectedExePath))
+                {
+                    string normActual = NormalizeFullPath(cmdPath);
+                    string normExpected = NormalizeFullPath(expectedExePath.Trim().Trim('"'));
+                    if (!string.Equals(normActual, normExpected, StringComparison.OrdinalIgnoreCase))
+                        return StartupTaskHealth.StaleOrMismatch;
+                }
+
+                if (settings == null) return StartupTaskHealth.StaleOrMismatch;
+                string timeLimit = ChildText(settings, "ExecutionTimeLimit");
+                string disallowBattery = ChildText(settings, "DisallowStartIfOnBatteries");
+                string stopBattery = ChildText(settings, "StopIfGoingOnBatteries");
+                string workDir = exec != null ? ChildText(exec, "WorkingDirectory") : "";
+
+                if (!string.Equals(timeLimit, "PT0S", StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(disallowBattery, "false", StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(stopBattery, "false", StringComparison.OrdinalIgnoreCase)
+                    || string.IsNullOrWhiteSpace(workDir))
+                {
+                    return StartupTaskHealth.StaleOrMismatch;
+                }
+
+                return StartupTaskHealth.Healthy;
+            }
+            catch (Exception)
+            {
+                return StartupTaskHealth.StaleOrMismatch;
+            }
+        }
+
+        private static System.Xml.Linq.XElement FindChild(System.Xml.Linq.XElement parent, string localName)
+        {
+            if (parent == null) return null;
+            foreach (System.Xml.Linq.XElement el in parent.Elements())
+                if (string.Equals(el.Name.LocalName, localName, StringComparison.OrdinalIgnoreCase))
+                    return el;
+            return null;
+        }
+
+        private static string ChildText(System.Xml.Linq.XElement parent, string localName)
+        {
+            System.Xml.Linq.XElement el = FindChild(parent, localName);
+            return el != null ? (el.Value ?? "").Trim() : "";
+        }
+
+        private static string NormalizeFullPath(string path)
+        {
+            try { return Path.GetFullPath(path); }
+            catch (Exception) { return path ?? ""; }
+        }
+
+        /// <summary>查询 Windows 任务计划程序中 \OpenAigo 的实际健康状态。</summary>
+        public static StartupTaskHealth QueryStartupTaskHealth(string expectedExePath = null)
         {
             try
             {
@@ -122,18 +215,57 @@ namespace Aigo.App
                 psi.ArgumentList.Add("/Query");
                 psi.ArgumentList.Add("/TN");
                 psi.ArgumentList.Add(TaskName);
+                psi.ArgumentList.Add("/XML");
                 using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(psi))
                 {
-                    if (p == null) return false;
-                    // 异步抽干双管道后再 WaitForExit，防止输出撑满缓冲区死锁。
+                    if (p == null) return StartupTaskHealth.Missing;
                     var outTask = p.StandardOutput.ReadToEndAsync();
                     var errTask = p.StandardError.ReadToEndAsync();
-                    if (!p.WaitForExit(3000)) { try { p.Kill(); } catch (Exception) { } return false; }
-                    try { System.Threading.Tasks.Task.WaitAll(new System.Threading.Tasks.Task[] { outTask, errTask }, 500); } catch (Exception) { }
-                    return p.ExitCode == 0;
+                    if (!p.WaitForExit(3000)) { try { p.Kill(); } catch (Exception) { } return StartupTaskHealth.Missing; }
+                    string xml = "";
+                    try
+                    {
+                        System.Threading.Tasks.Task.WaitAll(new System.Threading.Tasks.Task[] { outTask, errTask }, 500);
+                        xml = outTask.Result ?? "";
+                    }
+                    catch (Exception) { }
+                    if (p.ExitCode != 0) return StartupTaskHealth.Missing;
+                    string target = string.IsNullOrEmpty(expectedExePath) ? Environment.ProcessPath : expectedExePath;
+                    return InspectStartupTaskXml(xml, target);
                 }
             }
-            catch (Exception) { return false; }
+            catch (Exception) { return StartupTaskHealth.Missing; }
+        }
+
+        /// <summary>查询 Windows 任务计划程序里是否已启用本程序的 OpenAigo 自启任务。</summary>
+        public static bool IsStartupTaskRegistered()
+        {
+            StartupTaskHealth health = QueryStartupTaskHealth();
+            return health == StartupTaskHealth.Healthy || health == StartupTaskHealth.StaleOrMismatch;
+        }
+
+        /// <summary>
+        /// 巡检开机自启任务：
+        /// 若任务已启用但属于旧版配置（如带 72 小时强杀、电池限制或路径已移动），自动无感升级为最新 XML；
+        /// 返回最终真实的启用状态，供 UI 同步显示。
+        /// </summary>
+        public static bool ReconcileStartupTaskIfNeeded(string exePath = null)
+        {
+            string target = string.IsNullOrEmpty(exePath) ? Environment.ProcessPath : exePath;
+            StartupTaskHealth health = QueryStartupTaskHealth(target);
+            if (health == StartupTaskHealth.Healthy) return true;
+            if (health == StartupTaskHealth.StaleOrMismatch)
+            {
+                string err;
+                if (ApplyStartup(true, target, out err))
+                {
+                    Log.Info("startup", "已自动升级开机自启计划任务（关闭 72h 强杀/电池限制并同步当前路径）");
+                    return true;
+                }
+                Log.Warn("startup", "自动升级开机自启任务失败: " + (err ?? "unknown"));
+                return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -141,9 +273,12 @@ namespace Aigo.App
         /// </summary>
         public static string BuildStartupTaskXml(string exePath, string userId)
         {
-            string cmd = System.Security.SecurityElement.Escape(exePath ?? "");
+            string rawPath = (exePath ?? "").Trim().Trim('"');
+            string cmd = string.IsNullOrEmpty(rawPath)
+                ? ""
+                : "\"" + System.Security.SecurityElement.Escape(rawPath) + "\"";
             string workDir = "";
-            try { workDir = Path.GetDirectoryName(exePath) ?? ""; } catch (Exception) { }
+            try { workDir = Path.GetDirectoryName(rawPath) ?? ""; } catch (Exception) { }
             string escWorkDir = System.Security.SecurityElement.Escape(workDir);
             string escUser = System.Security.SecurityElement.Escape(userId ?? "");
             string triggerUser = string.IsNullOrEmpty(escUser) ? "" : "\r\n      <UserId>" + escUser + "</UserId>";

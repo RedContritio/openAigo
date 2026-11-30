@@ -10,12 +10,6 @@
              xmlns:local="clr-namespace:Aigo.App">
   <UserControl.Resources>
 
-    <!-- 选中行的底：官方 .left-tab .item.active（-4.53%..101.85%）从左到右渐变 -->
-    <LinearGradientBrush x:Key="NavActive" StartPoint="-0.0453,0.5" EndPoint="1.0185,0.5">
-      <GradientStop Color="#002C101D" Offset="0"/>
-      <GradientStop Color="#FF663FFE" Offset="1"/>
-    </LinearGradientBrush>
-
     <DataTemplate x:Key="NavItemTemplate">
       <!-- 官方 .el-menu 是 flex-column，垂直外边距不合并：.el-menu-item{height:51px;margin:23px 0} ⇒ 项间距 46px -->
       <Border Height="51" Margin="0,23,0,23" Cursor="Hand" CornerRadius="0,10,10,0">
@@ -26,8 +20,11 @@
           <Style TargetType="Border">
             <Setter Property="Background" Value="Transparent"/>
             <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource NavItemHoverBg}"/>
+              </Trigger>
               <DataTrigger Binding="{Binding Active}" Value="True">
-                <Setter Property="Background" Value="{StaticResource NavActive}"/>
+                <Setter Property="Background" Value="{DynamicResource NavActiveBg}"/>
               </DataTrigger>
             </Style.Triggers>
           </Style>
@@ -35,7 +32,18 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Image Source="{Binding Icon}" Width="20" Height="21.67" Stretch="Uniform"
                  Margin="20,0,20,0"/>
-          <TextBlock Text="{Binding Label}" FontSize="16" Foreground="#ffffff" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding Label}" FontSize="16" VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource NavItemFg}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Active}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource NavItemActiveFg}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
         </StackPanel>
       </Border>
     </DataTemplate>

@@ -20,23 +20,21 @@
         Width="424" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="Transparent" Foreground="#ffffff"
+        Background="Transparent" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Microsoft YaHei UI" FontSize="14"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
-  <!-- 官方 .el-message-box 暗色无边框模态框 -->
-  <Border x:Name="Frame" Background="#000000" BorderBrush="#3e3f40" BorderThickness="1"
-          CornerRadius="4" Padding="0,0,0,12">
+  <Border x:Name="Frame" Background="{DynamicResource DialogBg}" BorderBrush="{DynamicResource BorderDialog}" BorderThickness="1"
+          CornerRadius="6" Padding="0,0,0,12">
     <StackPanel>
       <TextBlock x:Name="Prompt" Margin="15,15,15,10" FontSize="18" LineHeight="20"
-                 Foreground="#ffffff" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                 Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
 
       <TextBox x:Name="ValueBox" Margin="15,10,15,0" Height="32"
-               Style="{StaticResource DarkTextBox}"
-               Background="#0d0e11" Foreground="#ffffff" BorderBrush="#3e3f40"/>
+               Style="{StaticResource DarkTextBox}"/>
 
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                   Margin="15,18,15,0">

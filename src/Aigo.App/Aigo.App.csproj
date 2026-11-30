@@ -10,6 +10,7 @@
     <AssemblyName>Aigo</AssemblyName>
     <StartupObject>Aigo.App.Program</StartupObject>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Aigo.App 只把 Aigo.Transport 当类库引用（不启其 exe），允许按任意自包含模式单文件发布。 -->
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
   </PropertyGroup>
@@ -103,6 +104,8 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Themes\ThemePurple.xaml" />
+    <Page Include="Themes\ThemeBlueWhite.xaml" />
     <Page Include="Themes\styles.xaml" />
   </ItemGroup>
 

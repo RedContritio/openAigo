@@ -90,6 +90,8 @@ namespace Aigo.Tests
             run("[回归-P1] 克隆与导入预设主题剥离preset标记可正常删除", TestPresetCloneAndImportDeletable);
             run("[回归-P1] OverviewPanel过期/NaN防护与Metrics切温标清曲线", TestOverviewStaleNanAndMetricsChartTempUnit);
             run("[回归-P2] app.manifest保持纯ASCII且声明PerMonitorV2", TestManifestAsciiAndPerMonitorV2);
+            run("[主题-UI] 双主题(官方紫色/蓝白色)键对齐、即时换肤与图标重着色", TestAppThemeSwitchingAndParity);
+            run("[交互-UI] 控件信息步进器、颜色标签、开关与九宫格矢量锚点", TestInspectorRedesignInteractions);
         }
 
         private static void TestColorPickerPureHueField()
@@ -594,13 +596,34 @@ namespace Aigo.Tests
 
         private static void TestStartupTaskXmlNoTimeoutNoBatteryKill()
         {
-            string xml = Settings.BuildStartupTaskXml(@"C:\Program Files\Aigo & Co\Aigo.exe", @"DESKTOP\Alice");
+            string exe = @"C:\Program Files\Aigo & Co\Aigo.exe";
+            string xml = Settings.BuildStartupTaskXml(exe, @"DESKTOP\Alice");
             Assert(xml.Contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"), "自启计划任务必须设为无限运行时间 PT0S");
             Assert(xml.Contains("<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>"), "必须允许电池模式启动");
             Assert(xml.Contains("<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>"), "切换电池时绝不可强杀进程");
             Assert(xml.Contains("<RunLevel>HighestAvailable</RunLevel>"), "必须以最高权限运行");
-            Assert(xml.Contains("Aigo &amp; Co"), "路径特殊字符必须做 XML 转义");
+            Assert(xml.Contains("<Command>\"C:\\Program Files\\Aigo &amp; Co\\Aigo.exe\"</Command>"), "含空格与特殊字符路径必须加引号并 XML 转义");
             Assert(xml.Contains("<Arguments>--tray</Arguments>"), "开机自启应带 --tray 参数");
+
+            // 新生成的 XML 必须判定为 Healthy
+            Assert(Settings.InspectStartupTaskXml(xml, exe) == Settings.StartupTaskHealth.Healthy,
+                "标准自启任务 XML 应判定为 Healthy");
+
+            // 路径漂移必须判定为 StaleOrMismatch
+            Assert(Settings.InspectStartupTaskXml(xml, @"D:\Other\Aigo.exe") == Settings.StartupTaskHealth.StaleOrMismatch,
+                "指向旧路径的任务必须判定为 StaleOrMismatch");
+
+            // 旧版缺少 PT0S / 开启电池限制的任务必须判定为 StaleOrMismatch
+            string legacyXml = xml.Replace("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>", "")
+                                  .Replace("<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>",
+                                           "<DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>");
+            Assert(Settings.InspectStartupTaskXml(legacyXml, exe) == Settings.StartupTaskHealth.StaleOrMismatch,
+                "带 72h 强杀或电池限制的旧任务必须判定为 StaleOrMismatch");
+
+            // 被用户在任务计划中手动禁用的任务必须判定为 Disabled
+            string disabledXml = xml.Replace("<Enabled>true</Enabled>\r\n    <Hidden>", "<Enabled>false</Enabled>\r\n    <Hidden>");
+            Assert(Settings.InspectStartupTaskXml(disabledXml, exe) == Settings.StartupTaskHealth.Disabled,
+                "被禁用的任务必须判定为 Disabled");
         }
 
         private static void TestSingleInstanceIdempotentAndIpc()
@@ -916,6 +939,111 @@ namespace Aigo.Tests
                 Assert(b < 128, "app.manifest 必须保持纯 ASCII 以防 Windows SxS 解析报错");
             string text = System.Text.Encoding.ASCII.GetString(bytes);
             Assert(text.Contains("PerMonitorV2"), "app.manifest 必须声明 PerMonitorV2 DPI 感知");
+        }
+
+        private static void TestAppThemeSwitchingAndParity()
+        {
+            EnsureWpfApp();
+            Assert(AppTheme.Normalize(null) == AppTheme.Purple, "空主题值应归一为官方紫色");
+            Assert(AppTheme.Normalize("BLUE-WHITE") == AppTheme.BlueWhite, "BLUE-WHITE 应归一为 blue-white");
+            Assert(AppTheme.Normalize("light") == AppTheme.BlueWhite, "light 别名应归一为 blue-white");
+
+            ResourceDictionary purple = new ResourceDictionary
+            {
+                Source = new Uri("/Aigo;component/Themes/ThemePurple.xaml", UriKind.Relative)
+            };
+            ResourceDictionary blue = new ResourceDictionary
+            {
+                Source = new Uri("/Aigo;component/Themes/ThemeBlueWhite.xaml", UriKind.Relative)
+            };
+            foreach (object key in purple.Keys)
+                Assert(blue.Contains(key), "ThemeBlueWhite.xaml 缺少与 ThemePurple.xaml 对齐的资源键: " + key);
+            foreach (object key in blue.Keys)
+                Assert(purple.Contains(key), "ThemePurple.xaml 缺少与 ThemeBlueWhite.xaml 对齐的资源键: " + key);
+
+            string prevTheme = Settings.UiTheme;
+            try
+            {
+                AppTheme.Apply(AppTheme.BlueWhite);
+                Assert(AppTheme.IsBlueWhite, "切换到蓝白色后 IsBlueWhite 必须为 true");
+                var rootBg = Application.Current.TryFindResource("AppRootBg") as SolidColorBrush;
+                var textFg = Application.Current.TryFindResource("TextPrimary") as SolidColorBrush;
+                Assert(rootBg != null && rootBg.Color.R >= 200 && rootBg.Color.B > rootBg.Color.R,
+                    "蓝白色主题底色应为柔雾冷灰蓝，实际: " + (rootBg == null ? "<null>" : rootBg.Color.ToString()));
+                Assert(textFg != null && textFg.Color.R < 40 && textFg.Color.G < 40,
+                    "蓝白色主题主文字应为高对比深色，实际: " + (textFg == null ? "<null>" : textFg.Color.ToString()));
+
+                ImageSource navInactive = AppTheme.Icon("nav-overview.png", false);
+                ImageSource navActive = AppTheme.Icon("nav-overview.png", true);
+                Assert(navInactive != null && navActive != null && !ReferenceEquals(navInactive, navActive),
+                    "蓝白色主题下导航图标应按激活态分别着深蓝/白色");
+
+                SettingPanel sp = new SettingPanel();
+                sp.Localize();
+                var themeField = sp.FindName("ThemeField") as SelectField;
+                Assert(themeField != null, "SettingPanel 必须包含 ThemeField 主题选择器");
+
+                AppTheme.Apply(AppTheme.Purple);
+                Assert(!AppTheme.IsBlueWhite, "切回官方紫色后 IsBlueWhite 必须为 false");
+                var darkBg = Application.Current.TryFindResource("AppRootBg") as SolidColorBrush;
+                Assert(darkBg != null && darkBg.Color == Colors.Black, "切回官方紫色后底色应恢复纯黑");
+            }
+            finally
+            {
+                Settings.UiTheme = prevTheme;
+                AppTheme.Apply(AppTheme.Purple);
+            }
+        }
+
+        private static void TestInspectorRedesignInteractions()
+        {
+            EnsureWpfApp();
+            var props = new Dictionary<string, object>
+            {
+                { "x", 100.0 },
+                { "rotate", 45.0 },
+                { "cornerRadius", true },
+                { "startColor", "rgba(37, 99, 235, 1)" },
+                { "bgColor", "rgba(14, 165, 233, 0.5)" },
+            };
+
+            InspectorRow xRow = new InspectorRow(null, props, new Field("theme.xCoord", "x", FieldKind.Number), null);
+            Assert(xRow.Unit == "px" && xRow.HasUnit, "坐标字段应显示 px 单位");
+            xRow.StepBy(10);
+            Assert(xRow.Text == "110" && J.Num(props, "x") == 110, "数值步进 +10 应同步更新模型与文本");
+            xRow.StepBy(-5);
+            Assert(xRow.Text == "105" && J.Num(props, "x") == 105, "数值步进 -5 应同步更新模型与文本");
+
+            InspectorRow rotRow = new InspectorRow(null, props, new Field("theme.rotationAngle", "rotate", FieldKind.Number), null);
+            Assert(rotRow.Unit == "°" && rotRow.HasUnit, "角度字段应显示 ° 单位");
+
+            InspectorRow solidColor = new InspectorRow(null, props, new Field("theme.startColor", "startColor", FieldKind.Color), null);
+            Assert(solidColor.ColorText == "#2563EB", "不透明颜色标签应格式化为 #2563EB，实际: " + solidColor.ColorText);
+            solidColor.ColorText = "#38BDF8";
+            Assert(solidColor.ColorText == "#38BDF8" && J.Str(props, "startColor") == "rgba(56, 189, 248, 1)",
+                "直接键入十六进制色值应更新模型并格式化，实际: " + J.Str(props, "startColor"));
+            solidColor.ColorText = "not-a-color";
+            Assert(solidColor.ColorText == "#38BDF8", "非法颜色输入必须回退到上一个有效值，实际: " + solidColor.ColorText);
+
+            InspectorRow alphaColor = new InspectorRow(null, props, new Field("theme.bgColor", "bgColor", FieldKind.Color), null);
+            Assert(alphaColor.ColorText.StartsWith("#0EA5E9") && alphaColor.ColorText.Contains("50%"),
+                "半透明颜色标签应包含十六进制与百分比，实际: " + alphaColor.ColorText);
+
+            Assert(InspectorRow.AlignSlotItems.Length == 9
+                && InspectorRow.AlignSlotItems[0].Horiz == HorizontalAlignment.Left
+                && InspectorRow.AlignSlotItems[0].Vert == VerticalAlignment.Top
+                && InspectorRow.AlignSlotItems[4].Horiz == HorizontalAlignment.Center
+                && InspectorRow.AlignSlotItems[4].Vert == VerticalAlignment.Center
+                && InspectorRow.AlignSlotItems[8].Horiz == HorizontalAlignment.Right
+                && InspectorRow.AlignSlotItems[8].Vert == VerticalAlignment.Bottom,
+                "九宫格矢量锚点应严格覆盖 1..9 左上到右下全部位置");
+
+            // 实测实例化 InspectorView 并渲染全部字段类型（含 Toggle Switch / Stepper / Color / 3x3 Align），确保 XAML 模板零绑定/资源异常
+            InspectorView view = new InspectorView();
+            view.Show(props, Inspector.Fields("arc", props), null);
+            view.Measure(new System.Windows.Size(220, 600));
+            view.Arrange(new Rect(0, 0, 220, 600));
+            Assert(view.DesiredSize.Height > 100, "重绘后的 InspectorView 应正常测量排版");
         }
 
         private static string RepoRoot()

@@ -38,13 +38,13 @@
     <!-- 官方这一处是 el-empty（插画 + 提示文案，位于标题下方） -->
     <Border x:Name="EmptyHost" Grid.Row="2" Margin="0,10,0,0" Visibility="Collapsed">
       <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Viewbox Width="96" Height="72" Margin="0,0,0,12" Opacity="0.55">
+        <Viewbox Width="96" Height="72" Margin="0,0,0,12" Opacity="0.72">
           <Canvas Width="120" Height="90">
-            <Ellipse Canvas.Left="18" Canvas.Top="70" Width="84" Height="14" Fill="#1f2230"/>
+            <Ellipse Canvas.Left="18" Canvas.Top="70" Width="84" Height="14" Fill="{DynamicResource EmptyShadowBg}"/>
             <Path Data="M22,26 L60,12 L98,26 L98,64 L60,78 L22,64 Z"
-                  Fill="#181a26" Stroke="#3b3e52" StrokeThickness="2"/>
+                  Fill="{DynamicResource EmptyBoxFill}" Stroke="{DynamicResource EmptyBoxStroke}" StrokeThickness="2"/>
             <Path Data="M22,26 L60,40 L98,26 M60,40 L60,78"
-                  Stroke="#3b3e52" StrokeThickness="2"/>
+                  Stroke="{DynamicResource EmptyBoxStroke}" StrokeThickness="2"/>
           </Canvas>
         </Viewbox>
         <TextBlock x:Name="EmptyText" FontSize="14" HorizontalAlignment="Center"/>

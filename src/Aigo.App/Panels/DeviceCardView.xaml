@@ -16,22 +16,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Aigo.App">
   <UserControl.Resources>
-    <RadialGradientBrush x:Key="CardFace" GradientOrigin="1.11,0.5" Center="1.11,0.5"
-                         RadiusX="1.07" RadiusY="1.05">
-      <GradientStop Color="#9C300D72" Offset="0"/>
-      <GradientStop Color="#8E212939" Offset="1"/>
-    </RadialGradientBrush>
-
-    <LinearGradientBrush x:Key="FieldFace" StartPoint="0.5,-0.1562" EndPoint="0.5,1">
-      <GradientStop Color="#292933" Offset="0"/>
-      <GradientStop Color="#0e101c" Offset="1"/>
-    </LinearGradientBrush>
-
-    <DropShadowEffect x:Key="ButtonShadow" Color="#000000" Direction="270" BlurRadius="4.9"
-                      ShadowDepth="4" Opacity="1"/>
-
     <ControlTemplate x:Key="FlatTemplate" TargetType="Button">
-      <Border CornerRadius="6" Background="{TemplateBinding Background}">
+      <Border CornerRadius="6" Background="{TemplateBinding Background}"
+              BorderBrush="{DynamicResource OpButtonBorder}" BorderThickness="1">
         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
     </ControlTemplate>
@@ -41,20 +28,21 @@
       <Setter Property="Width" Value="136"/>
       <Setter Property="Height" Value="32"/>
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Foreground" Value="#cccccc"/>
-      <Setter Property="Background" Value="{StaticResource FieldFace}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OpButtonFg}"/>
+      <Setter Property="Background" Value="{DynamicResource OpButtonFace}"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Effect" Value="{StaticResource ButtonShadow}"/>
+      <Setter Property="Effect" Value="{DynamicResource HomeFaceShadow}"/>
       <Style.Triggers>
         <Trigger Property="IsMouseOver" Value="True">
-          <Setter Property="Foreground" Value="#fe01ce"/>
+          <Setter Property="Foreground" Value="{DynamicResource OpButtonHoverFg}"/>
         </Trigger>
       </Style.Triggers>
     </Style>
   </UserControl.Resources>
 
-  <Border Height="200" Margin="0,0,0,20" CornerRadius="4" Background="{StaticResource CardFace}">
+  <Border Height="200" Margin="0,0,0,20" CornerRadius="8" Background="{DynamicResource DeviceCardFace}"
+          BorderBrush="{DynamicResource DeviceCardBorder}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
@@ -62,7 +50,7 @@
       </Grid.RowDefinitions>
 
       <!-- 卡头 -->
-      <Border Padding="10" BorderBrush="#2e303e" BorderThickness="0,0,0,1">
+      <Border Padding="10" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1">
         <StackPanel Orientation="Horizontal">
           <TextBlock x:Name="ProductText" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
           <TextBlock x:Name="DpiText" FontSize="12" Margin="50,0,0,0" VerticalAlignment="Center"/>
@@ -114,11 +102,12 @@
                   <Style TargetType="ToggleButton">
                     <Setter Property="Cursor" Value="Hand"/>
                     <Setter Property="IsHitTestVisible" Value="True"/>
-                    <Setter Property="Effect" Value="{StaticResource ButtonShadow}"/>
+                    <Setter Property="Effect" Value="{DynamicResource HomeFaceShadow}"/>
                     <Setter Property="Template">
                       <Setter.Value>
                         <ControlTemplate TargetType="ToggleButton">
-                          <Border CornerRadius="5" Background="{StaticResource FieldFace}">
+                          <Border CornerRadius="5" Background="{DynamicResource OpButtonFace}"
+                                  BorderBrush="{DynamicResource OpButtonBorder}" BorderThickness="1">
                             <ContentPresenter/>
                           </Border>
                         </ControlTemplate>
@@ -136,16 +125,16 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <TextBlock x:Name="TimeoutText" Grid.Column="0" FontSize="14" Foreground="#cccccc"
+                  <TextBlock x:Name="TimeoutText" Grid.Column="0" FontSize="14" Foreground="{DynamicResource OpButtonFg}"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                  <Path Grid.Column="1" Data="M0,1 L4.5,5.5 L9,1" Stroke="#a8abb2" StrokeThickness="1.5"
+                  <Path Grid.Column="1" Data="M0,1 L4.5,5.5 L9,1" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.5"
                         StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                         Margin="6,1,0,0" VerticalAlignment="Center"/>
                 </Grid>
               </ToggleButton>
               <Popup x:Name="TimeoutPopup" PlacementTarget="{Binding ElementName=TimeoutField}"
                      Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-                <Border Background="#000000" BorderBrush="#22232d" BorderThickness="1"
+                <Border Background="{DynamicResource SelectPopupBg}" BorderBrush="{DynamicResource SelectPopupBorder}" BorderThickness="1"
                         CornerRadius="8" Padding="0,4" Margin="0,4,0,0" MinWidth="136">
                   <StackPanel>
                     <Border x:Name="TimeoutCloseItem" Height="34" Padding="10,0" Cursor="Hand"
@@ -155,10 +144,10 @@
                           <Setter Property="Background" Value="Transparent"/>
                           <Style.Triggers>
                             <Trigger Property="Tag" Value="Selected">
-                              <Setter Property="Background" Value="#22232d"/>
+                              <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                              <Setter Property="Background" Value="#22232d"/>
+                              <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
                             </Trigger>
                           </Style.Triggers>
                         </Style>
@@ -172,10 +161,10 @@
                           <Setter Property="Background" Value="Transparent"/>
                           <Style.Triggers>
                             <Trigger Property="Tag" Value="Selected">
-                              <Setter Property="Background" Value="#22232d"/>
+                              <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                              <Setter Property="Background" Value="#22232d"/>
+                              <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
                             </Trigger>
                           </Style.Triggers>
                         </Style>

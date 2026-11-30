@@ -47,10 +47,11 @@ namespace Aigo.App
             _languageChanged = languageChanged;
             BuildRows();
             int gen = ++_startupGen;
-            // 后台核对 Windows 任务计划程序中是否真实存在 \OpenAigo，带版本号防止覆盖用户新切换的状态。
+            // 后台核对 Windows 任务计划程序中 \OpenAigo 真实启用态与配置健康度（旧版 72h/电池限制自动升级），
+            // 带版本号防止覆盖用户新切换的状态。
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
-                bool registered = Settings.IsStartupTaskRegistered();
+                bool registered = Settings.ReconcileStartupTaskIfNeeded(Environment.ProcessPath);
                 Dispatcher.BeginInvoke(new Action(delegate
                 {
                     if (gen != _startupGen) return;
@@ -63,10 +64,18 @@ namespace Aigo.App
             });
         }
 
+        /// <summary>供外部（如托盘菜单）切换自启后同步本页下拉状态。</summary>
+        public void SyncStartupUi()
+        {
+            ++_startupGen;
+            RefreshSwitchOptions();
+        }
+
         /// <summary>按当前语言重贴每一处文案。</summary>
         public void Localize()
         {
             LangLabel.Text = Lang.T("setting.lang");
+            ThemeLabel.Text = Lang.T("setting.uiTheme");
             UnitLabel.Text = Lang.T("setting.tempUnit");
             StartupLabel.Text = Lang.T("setting.startup");
             LogLabel.Text = Lang.T("setting.log");
@@ -75,7 +84,25 @@ namespace Aigo.App
             ExportButton.Content = Lang.T("setting.export");
             LatestButton.Content = Lang.T("setting.getLatest");
             VersionNote.Text = Lang.T("setting.version") + "：" + EditorVersion;
+            RefreshThemeOptions();
             RefreshSwitchOptions();
+        }
+
+        private void RefreshThemeOptions()
+        {
+            string[] themes = new string[]
+            {
+                Lang.T("setting.themePurple"),
+                Lang.T("setting.themeBlueWhite")
+            };
+            int active = AppTheme.Normalize(Settings.UiTheme) == AppTheme.BlueWhite ? 1 : 0;
+            ThemeField.Configure(themes, null, active, delegate(int i)
+            {
+                string next = i == 1 ? AppTheme.BlueWhite : AppTheme.Purple;
+                Settings.UiTheme = next;
+                Settings.Save();
+                AppTheme.Apply(next);
+            });
         }
 
         private void RefreshSwitchOptions()

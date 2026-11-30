@@ -35,8 +35,8 @@ namespace Aigo.App
         {
             InitializeComponent();
             PreviewImage.Source = Ui.Image("device-preview.png");
-            TitleText.Foreground = Look.Ink;
-            EmptyText.Foreground = Look.Dim;
+            TitleText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            EmptyText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
             EmptyText.Text = Lang.T("未检测到设备连接");
         }
 

@@ -18,10 +18,10 @@
                    HorizontalAlignment="Center" VerticalAlignment="Center">
           <TextBlock.Style>
             <Style TargetType="TextBlock">
-              <Setter Property="Foreground" Value="#ffffff"/>
+              <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
               <Style.Triggers>
                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
-                  <Setter Property="Foreground" Value="#fe01ce"/>
+                  <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}"/>
                 </DataTrigger>
               </Style.Triggers>
             </Style>

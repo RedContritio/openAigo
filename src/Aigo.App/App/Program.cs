@@ -73,6 +73,7 @@ namespace Aigo.App
                 {
                     Source = new Uri("/Aigo;component/Themes/styles.xaml", UriKind.Relative)
                 });
+                AppTheme.Apply(Settings.UiTheme);
             }
             catch (Exception e)
             {
@@ -168,8 +169,21 @@ namespace Aigo.App
                         delegate { editor.TogglePush(); },
                         delegate { return editor.PushEnabled; },
                         quit,
-                        delegate { editor.OnExternalDeviceChange(); });
+                        delegate { editor.OnExternalDeviceChange(); },
+                        delegate { editor.RefreshStartupSetting(); });
                     tray.Update(Tooltip(editor));
+
+                    // 后台巡检开机自启计划任务：若现存旧版 72h 强杀/电池限制或路径漂移则无感升级，并同步真实启用态。
+                    System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        bool active = Settings.ReconcileStartupTaskIfNeeded(Environment.ProcessPath);
+                        if (active != Settings.StartWithWindows)
+                        {
+                            Settings.StartWithWindows = active;
+                            try { editor.Dispatcher.BeginInvoke(new Action(editor.RefreshStartupSetting)); }
+                            catch (Exception) { }
+                        }
+                    });
 
                     DispatcherTimer tick = new DispatcherTimer();
                     tick.Interval = TimeSpan.FromSeconds(2);

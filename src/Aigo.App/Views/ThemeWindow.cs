@@ -45,23 +45,17 @@ namespace Aigo.App
                 Window.Hide();
             };
 
-            // 官方 .themeModule{border-radius:10px; background:#0b0d1a} + .myBgColor 右侧径向红紫辉光
             Border shell = new Border();
             shell.CornerRadius = new CornerRadius(10);
-            shell.Background = new SolidColorBrush(Color.FromRgb(0x0b, 0x0d, 0x1a));
+            shell.SetResourceReference(Border.BackgroundProperty, "SidebarBg");
+            shell.SetResourceReference(Border.BorderBrushProperty, "SidebarBorder");
+            shell.BorderThickness = new Thickness(1);
             shell.ClipToBounds = true;
 
             Grid root = new Grid();
-            RadialGradientBrush glow = new RadialGradientBrush();
-            glow.GradientOrigin = new Point(1.11, 0.5);
-            glow.Center = new Point(1.11, 0.5);
-            glow.RadiusX = 1.05;
-            glow.RadiusY = 1.07;
-            glow.GradientStops.Add(new GradientStop(Color.FromRgb(0x72, 0x0d, 0x19), 0));
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0x21, 0x29, 0x39), 1));
             Border ambient = new Border();
-            ambient.Background = glow;
-            ambient.Opacity = 0.51;
+            ambient.SetResourceReference(Border.BackgroundProperty, "SidebarGlowBrush");
+            ambient.SetResourceReference(UIElement.OpacityProperty, "SidebarGlowOpacity");
             ambient.IsHitTestVisible = false;
             ambient.RenderTransformOrigin = new Point(0.5, 0.5);
             ambient.RenderTransform = new ScaleTransform(-1, 1);
@@ -95,7 +89,7 @@ namespace Aigo.App
             label.Text = title;
             label.FontSize = 19;
             label.FontWeight = FontWeights.Bold;
-            label.Foreground = new SolidColorBrush(Color.FromRgb(0xff, 0x00, 0x3d));
+            label.SetResourceReference(TextBlock.ForegroundProperty, "HomeHoverFg");
             label.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(label, 0);
             bar.Children.Add(label);
@@ -128,7 +122,7 @@ namespace Aigo.App
             b.Style = (Style)b.FindResource("GlyphButton");
 
             Path glyph = new Path();
-            glyph.Stroke = Brushes.White;
+            glyph.SetResourceReference(Shape.StrokeProperty, "TextPrimary");
             glyph.StrokeThickness = 1.4;
             glyph.StrokeStartLineCap = PenLineCap.Round;
             glyph.StrokeEndLineCap = PenLineCap.Round;

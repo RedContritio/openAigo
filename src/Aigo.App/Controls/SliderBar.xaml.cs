@@ -21,7 +21,7 @@ namespace Aigo.App
         public SliderBar()
         {
             InitializeComponent();
-            ValueText.Foreground = Look.Ink;
+            ValueText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             // 仅绑定在滑轨 Rail 上，避免点击数值文字或刻度标签误触拖动并发出 HID 指令。
             Rail.MouseLeftButtonDown += OnDown;
             Rail.MouseMove += OnMove;
@@ -65,6 +65,7 @@ namespace Aigo.App
             for (int i = 0; i < marks.Length; i++)
             {
                 TextBlock mark = Look.Text(marks[i], 14, Look.Ink);
+                mark.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
                 mark.Height = 20;
                 mark.Measure(new Size(double.PositiveInfinity, 20));
                 double w = mark.DesiredSize.Width;

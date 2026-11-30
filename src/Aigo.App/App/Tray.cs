@@ -85,15 +85,29 @@ namespace Aigo.App
             _source.AddHook(WndProc);
             _window = _source.Handle;
 
+            // Aigo.exe 以管理员权限运行而 Explorer 为普通权限：必须通过 UIPI 放行 TaskbarCreated，
+            // 否则开机 Explorer 晚起或重启后收不到重建托盘广播。
+            try
+            {
+                if (_taskbarCreatedMsg != 0)
+                    ChangeWindowMessageFilterEx(_window, (uint)_taskbarCreatedMsg, MSGFLT_ALLOW, IntPtr.Zero);
+                ChangeWindowMessageFilterEx(_window, (uint)WM_DEVICECHANGE, MSGFLT_ALLOW, IntPtr.Zero);
+            }
+            catch (Exception) { }
+
             _icon = LoadAppIcon();
             Add();
         }
 
-        /// <summary>换悬停文字；设备状态是唯一值得显示的东西。</summary>
+        /// <summary>换悬停文字；若开机瞬间通知区未就绪导致注册失败，顺带自动重试注册。</summary>
         public void Update(string tooltip)
         {
             _lastTooltip = Clip(tooltip, 127);
-            if (!_added) return;
+            if (!_added)
+            {
+                Add();
+                if (!_added) return;
+            }
             NOTIFYICONDATA data = NewData();
             data.uFlags = NIF_TIP;
             data.szTip = _lastTooltip;
@@ -291,9 +305,16 @@ namespace Aigo.App
                 {
                     if (s == null) return IntPtr.Zero;
                     using (System.Drawing.Bitmap source = new System.Drawing.Bitmap(s))
-                    using (System.Drawing.Bitmap scaled = new System.Drawing.Bitmap(source,
-                        new System.Drawing.Size(32, 32)))
+                    using (System.Drawing.Bitmap scaled = new System.Drawing.Bitmap(32, 32,
+                        System.Drawing.Imaging.PixelFormat.Format32bppArgb))
                     {
+                        using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(scaled))
+                        {
+                            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+                            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                            g.DrawImage(source, 0, 0, 32, 32);
+                        }
                         return scaled.GetHicon();
                     }
                 }
@@ -348,6 +369,11 @@ namespace Aigo.App
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        private const uint MSGFLT_ALLOW = 1;
+
+        [DllImport("user32.dll")]
+        private static extern bool ChangeWindowMessageFilterEx(IntPtr hwnd, uint message, uint action, IntPtr pChangeFilterStruct);
 
         [DllImport("user32.dll")]
         private static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);

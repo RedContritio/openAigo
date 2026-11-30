@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Light V2-B frost-white rounded-rectangle backdrop -->
+    <linearGradient id="bgCard" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#F6FAFF"/>
+      <stop offset="100%" stop-color="#EBF3FE"/>
+    </linearGradient>
+
+    <!-- Crisp subtle ice-blue rim so the light rounded rectangle stands out on white surfaces too -->
+    <linearGradient id="bgRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DBEAFE" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#BFDBFE" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <!-- Sleek blue-cyan gradient for symmetrical open ring -->
+    <linearGradient id="thinRing" x1="10%" y1="90%" x2="90%" y2="10%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.94"/>
+      <stop offset="50%" stop-color="#0EA5E9" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <!-- Solid cobalt-to-azure left ribbon -->
+    <linearGradient id="bLeft" x1="15%" y1="100%" x2="85%" y2="0%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="58%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+
+    <!-- Translucent frosted ice-blue glass right ribbon -->
+    <linearGradient id="bRightGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.90"/>
+      <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.66"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <!-- Crisp 1px glass edge highlight -->
+    <linearGradient id="bEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.52"/>
+    </linearGradient>
+
+    <!-- Translucent frosted glass crossbar -->
+    <linearGradient id="bBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.90"/>
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <!-- Flat frosted blur clipped behind overlapping glass regions -->
+    <filter id="frostB" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+
+    <!-- Enlarged, bold, mirror-symmetric A ribbons (height 284px, stroke 44px, centered at x=256) -->
+    <path id="bLeftLeg"
+          d="M 244 102 L 268 102 Q 278 102 274 112 L 180 376 Q 176 386 166 386 L 142 386 Q 132 386 136 376 L 230 112 Q 234 102 244 102 Z"/>
+    <path id="bRightLeg"
+          d="M 244 102 L 268 102 Q 278 102 282 112 L 376 376 Q 380 386 370 386 L 346 386 Q 336 386 332 376 L 238 112 Q 234 102 244 102 Z"/>
+
+    <clipPath id="bClipRight">
+      <use href="#bRightLeg"/>
+    </clipPath>
+    <clipPath id="bClipBar">
+      <rect x="176" y="290" width="160" height="30" rx="15"/>
+    </clipPath>
+  </defs>
+
+  <!-- Light frost-white rounded-rectangle backdrop -->
+  <rect x="16" y="16" width="480" height="480" rx="112" ry="112"
+        fill="url(#bgCard)" stroke="url(#bgRim)" stroke-width="3"/>
+
+  <!-- Enlarged V2-B mark filling the rounded rectangle prominently -->
+  <g transform="translate(256,256) scale(0.94) translate(-256,-256)">
+    <!-- Symmetrical lightweight open ring (r=204, bottom opening 58..122 deg) -->
+    <path d="M 148 429 A 204 204 0 1 1 364 429"
+          fill="none" stroke="url(#thinRing)" stroke-width="16" stroke-linecap="round"/>
+
+    <!-- Solid azure left leg -->
+    <use href="#bLeftLeg" fill="url(#bLeft)"/>
+
+    <!-- Soft frosted blur behind apex glass overlap -->
+    <g clip-path="url(#bClipRight)">
+      <use href="#bLeftLeg" fill="#38BDF8" opacity="0.58" filter="url(#frostB)"/>
+    </g>
+
+    <!-- Translucent frosted glass right leg -->
+    <use href="#bRightLeg" fill="url(#bRightGlass)" stroke="url(#bEdge)" stroke-width="2"/>
+
+    <!-- Frosted blur behind crossbar intersections -->
+    <g clip-path="url(#bClipBar)">
+      <use href="#bLeftLeg" fill="#2563EB" opacity="0.48" filter="url(#frostB)"/>
+      <use href="#bRightLeg" fill="#0EA5E9" opacity="0.48" filter="url(#frostB)"/>
+    </g>
+
+    <!-- Translucent frosted glass crossbar -->
+    <rect x="176" y="290" width="160" height="30" rx="15"
+          fill="url(#bBar)" stroke="url(#bEdge)" stroke-width="1.8"/>
+  </g>
+</svg>

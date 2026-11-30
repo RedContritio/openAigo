@@ -16,39 +16,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <UserControl.Resources>
 
-    <DropShadowEffect x:Key="FaceShadow" Color="#000000" BlurRadius="4.9"
-                      ShadowDepth="4" Direction="270" Opacity="1"/>
-
-    <!-- .cgbtn + .diybtn：渐变底、3px #0e0b13 边、圆角 15、投影、hover 文字 #ff003d -->
+    <!-- 操作按钮模板 -->
     <ControlTemplate x:Key="OpButtonTemplate" TargetType="Button">
       <Border CornerRadius="15" BorderThickness="{TemplateBinding BorderThickness}"
-              BorderBrush="{TemplateBinding BorderBrush}">
-        <Border.Background>
-          <LinearGradientBrush StartPoint="0.5,-0.1562" EndPoint="0.5,1">
-            <GradientStop Color="#292933" Offset="0"/>
-            <GradientStop Color="#0e101c" Offset="1"/>
-          </LinearGradientBrush>
-        </Border.Background>
+              BorderBrush="{TemplateBinding BorderBrush}"
+              Background="{DynamicResource OpButtonFace}">
         <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Margin="{TemplateBinding Padding}"/>
       </Border>
       <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True">
-          <Setter TargetName="cp" Property="TextElement.Foreground" Value="#ff003d"/>
+          <Setter TargetName="cp" Property="TextElement.Foreground" Value="{DynamicResource HomeHoverFg}"/>
         </Trigger>
       </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- .changeBgBtn：180deg #5a5a69 -15.62% 到 #303658 -->
+    <!-- 更换背景高亮按钮 -->
     <ControlTemplate x:Key="BrightButtonTemplate" TargetType="Button">
       <Border CornerRadius="15" BorderThickness="{TemplateBinding BorderThickness}"
-              BorderBrush="{TemplateBinding BorderBrush}">
-        <Border.Background>
-          <LinearGradientBrush StartPoint="0.5,-0.1562" EndPoint="0.5,1">
-            <GradientStop Color="#5a5a69" Offset="0"/>
-            <GradientStop Color="#303658" Offset="1"/>
-          </LinearGradientBrush>
-        </Border.Background>
+              BorderBrush="{TemplateBinding BorderBrush}"
+              Background="{DynamicResource HomeBrightBtnFace}">
         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                           Margin="{TemplateBinding Padding}"/>
       </Border>
@@ -63,27 +50,27 @@
 
     <Style x:Key="OpButton" TargetType="Button">
       <Setter Property="Template" Value="{StaticResource OpButtonTemplate}"/>
-      <Setter Property="Effect" Value="{StaticResource FaceShadow}"/>
+      <Setter Property="Effect" Value="{DynamicResource HomeFaceShadow}"/>
       <Setter Property="FontSize" Value="16"/>
       <Setter Property="Height" Value="58"/>
       <Setter Property="Margin" Value="7.5,15,7.5,0"/>
-      <Setter Property="Foreground" Value="#b3b3b3"/>
-      <Setter Property="BorderBrush" Value="#0e0b13"/>
-      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="Foreground" Value="{DynamicResource OpButtonFg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource HomeBtnBorder}"/>
+      <Setter Property="BorderThickness" Value="2"/>
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
 
     <Style x:Key="BrightButton" TargetType="Button">
       <Setter Property="Template" Value="{StaticResource BrightButtonTemplate}"/>
-      <Setter Property="Effect" Value="{StaticResource FaceShadow}"/>
+      <Setter Property="Effect" Value="{DynamicResource HomeFaceShadow}"/>
       <Setter Property="FontSize" Value="16"/>
       <Setter Property="Height" Value="30"/>
       <Setter Property="Padding" Value="20,0,20,0"/>
       <Setter Property="Margin" Value="0,0,20,0"/>
       <Setter Property="Foreground" Value="#ffffff"/>
-      <Setter Property="BorderBrush" Value="#0e0b13"/>
-      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource HomeBtnBorder}"/>
+      <Setter Property="BorderThickness" Value="2"/>
       <Setter Property="HorizontalAlignment" Value="Right"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
@@ -96,24 +83,24 @@
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
 
-    <!-- 官方 .themeList 12px 滚动条：track #000, thumb #2e303e, hover #999 -->
+    <!-- 主题抽屉 12px 滚动条 -->
     <Style x:Key="DrawerScrollBar12" TargetType="ScrollBar">
       <Setter Property="Width" Value="12"/>
       <Setter Property="MinWidth" Value="12"/>
-      <Setter Property="Background" Value="#000000"/>
+      <Setter Property="Background" Value="{DynamicResource ScrollBarBg}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ScrollBar">
-            <Grid Background="#000000">
+            <Grid Background="{DynamicResource ScrollBarBg}">
               <Track x:Name="PART_Track" IsDirectionReversed="True">
                 <Track.Thumb>
                   <Thumb>
                     <Thumb.Template>
                       <ControlTemplate TargetType="Thumb">
-                        <Border x:Name="thumb" CornerRadius="6" Margin="2,0" Background="#2e303e"/>
+                        <Border x:Name="thumb" CornerRadius="6" Margin="2,0" Background="{DynamicResource DrawerThumbBg}"/>
                         <ControlTemplate.Triggers>
                           <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="thumb" Property="Background" Value="#999999"/>
+                            <Setter TargetName="thumb" Property="Background" Value="{DynamicResource ScrollThumbHoverBg}"/>
                           </Trigger>
                         </ControlTemplate.Triggers>
                       </ControlTemplate>
@@ -145,12 +132,18 @@
       <!-- 窗口矮的时候等比缩小，不压到下面的卡片条 -->
       <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="DownOnly"
                Margin="0,20,0,20" HorizontalAlignment="Center" VerticalAlignment="Top">
-        <Border x:Name="ActiveFrame" BorderBrush="#ffffff" BorderThickness="1"
-                ClipToBounds="True" HorizontalAlignment="Center">
-          <Grid>
-            <Image x:Name="BackdropImage" Stretch="Fill"/>
-            <Image x:Name="ShotImage" Stretch="Fill"/>
-          </Grid>
+        <Border Background="{DynamicResource PreviewBezelBg}"
+                BorderBrush="{DynamicResource PreviewBezelBorder}"
+                BorderThickness="{DynamicResource PreviewBezelBorderThickness}"
+                CornerRadius="{DynamicResource PreviewBezelRadius}"
+                Padding="{DynamicResource PreviewBezelPadding}">
+          <Border x:Name="ActiveFrame" BorderBrush="{DynamicResource HomeActiveFrameBorder}" BorderThickness="1"
+                  ClipToBounds="True" HorizontalAlignment="Center">
+            <Grid>
+              <Image x:Name="BackdropImage" Stretch="Fill"/>
+              <Image x:Name="ShotImage" Stretch="Fill"/>
+            </Grid>
+          </Border>
         </Border>
       </Viewbox>
 
@@ -163,11 +156,11 @@
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
 
-          <!-- .recent + ::before 14x14 #2e303e -->
+          <!-- .recent + ::before 14x14 -->
           <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left"
                       VerticalAlignment="Center">
-            <Border Width="14" Height="14" Background="#2e303e" Margin="0,0,6,0"/>
-            <TextBlock x:Name="RecentText" FontSize="14" FontWeight="Bold" Foreground="#ffffff"
+            <Border Width="14" Height="14" Background="{DynamicResource SettingDotBg}" Margin="0,0,6,0"/>
+            <TextBlock x:Name="RecentText" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                        VerticalAlignment="Center"/>
           </StackPanel>
 
@@ -175,9 +168,9 @@
                   Click="OnSwitchBackdrop"/>
         </Grid>
 
-        <!-- .themeSelect：596 宽（内容 590 + 两侧 3px 边）、166 高、圆角 83 -->
+        <!-- .themeSelect：596 宽、166 高、圆角 83 -->
         <Border Width="596" Height="166" Margin="0,20,0,0" CornerRadius="83"
-                Background="#000000" BorderBrush="#0e0b13" BorderThickness="3" ClipToBounds="True">
+                Background="{DynamicResource HomeStripeBg}" BorderBrush="{DynamicResource HomeStripeBorder}" BorderThickness="3" ClipToBounds="True">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/>
@@ -187,7 +180,7 @@
 
             <Button x:Name="PrevButton" Grid.Column="0" Style="{StaticResource ArrowButton}"
                     Margin="20,0,0,0" Click="OnPrev">
-              <Path Data="M11,4 L3,14 L11,24" Stroke="#b3b3b3" StrokeThickness="2"
+              <Path Data="M11,4 L3,14 L11,24" Stroke="{DynamicResource TextSecondary}" StrokeThickness="2"
                     StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             </Button>
 
@@ -206,7 +199,7 @@
 
             <Button x:Name="NextButton" Grid.Column="2" Style="{StaticResource ArrowButton}"
                     Margin="0,0,20,0" Click="OnNext">
-              <Path Data="M5,4 L13,14 L5,24" Stroke="#b3b3b3" StrokeThickness="2"
+              <Path Data="M5,4 L13,14 L5,24" Stroke="{DynamicResource TextSecondary}" StrokeThickness="2"
                     StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             </Button>
           </Grid>
@@ -239,10 +232,10 @@
       </StackPanel>
     </Grid>
 
-    <!-- .themeList：并排在右侧的胶囊抽屉（width:225, 内层胶囊圆角随圆/方屏切换, 12px 滚动条） -->
-    <Border x:Name="ThemeDrawer" Grid.Column="1" Width="225" Background="#0b0d1a"
+    <!-- .themeList：并排在右侧的胶囊抽屉 -->
+    <Border x:Name="ThemeDrawer" Grid.Column="1" Width="225" Background="{DynamicResource HomeDrawerBg}"
             Padding="10,15,20,15" VerticalAlignment="Stretch" Visibility="Collapsed">
-      <Border x:Name="DrawerPill" Background="#000000" BorderBrush="#0e0b13" BorderThickness="3"
+      <Border x:Name="DrawerPill" Background="{DynamicResource HomeDrawerPillBg}" BorderBrush="{DynamicResource HomeStripeBorder}" BorderThickness="3"
               CornerRadius="96" Padding="10,70,10,70" ClipToBounds="True">
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">

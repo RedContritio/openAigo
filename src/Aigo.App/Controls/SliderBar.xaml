@@ -15,20 +15,14 @@
     <StackPanel Grid.Row="0" Orientation="Horizontal" Height="24">
       <Grid x:Name="Rail" Width="250" Height="24" HorizontalAlignment="Left"
             Background="Transparent" Cursor="Hand">
-        <Border Width="250" Height="13" CornerRadius="4" Background="#1AFFFFFF"
+        <Border Width="250" Height="13" CornerRadius="4" Background="{DynamicResource SliderRailBg}"
                 VerticalAlignment="Center" HorizontalAlignment="Left"/>
         <local:RoundedClipBorder x:Name="Fill" Width="0" Height="13" CornerRadius="4"
                                  HorizontalAlignment="Left" VerticalAlignment="Center">
-          <Border Width="250" Height="13">
-            <Border.Background>
-              <LinearGradientBrush StartPoint="1,0.5" EndPoint="0,0.5">
-                <GradientStop Color="#FD01CE" Offset="0.0631"/>
-                <GradientStop Color="#6640FE" Offset="0.9442"/>
-              </LinearGradientBrush>
-            </Border.Background>
-          </Border>
+          <Border Width="250" Height="13" Background="{DynamicResource SliderFillBrush}"/>
         </local:RoundedClipBorder>
-        <Border x:Name="Handle" Width="13" Height="23" CornerRadius="6.5" Background="#ffffff"
+        <Border x:Name="Handle" Width="13" Height="23" CornerRadius="6.5" Background="{DynamicResource SliderThumbBg}"
+                BorderBrush="{DynamicResource SliderThumbBorder}" BorderThickness="1.5"
                 HorizontalAlignment="Left" VerticalAlignment="Center"
                 IsHitTestVisible="False">
           <Border.RenderTransform>

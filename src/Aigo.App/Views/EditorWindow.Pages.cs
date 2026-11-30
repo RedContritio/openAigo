@@ -87,6 +87,14 @@ namespace Aigo.App
             }
         }
 
+        /// <summary>托盘菜单或启动巡检改动自启状态后，同步刷新已打开的设置页下拉框。</summary>
+        public void RefreshStartupSetting()
+        {
+            UIElement page;
+            if (_pages.TryGetValue("setting", out page) && page is SettingPanel)
+                ((SettingPanel)page).SyncStartupUi();
+        }
+
         /// <summary>把一个对话框的内容搬进内容区，窗口本身不再显示。</summary>
         private UIElement HostWindow(Window dlg)
         {

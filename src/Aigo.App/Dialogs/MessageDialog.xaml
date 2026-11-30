@@ -17,24 +17,23 @@
         Width="424" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="Transparent" Foreground="#ffffff"
+        Background="Transparent" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Microsoft YaHei UI" FontSize="14"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
-  <!-- 官方 .el-message-box（index-076548d4.css）：无双层原生标题栏、黑底 #000、1px #3e3f40 边、纯白字 #fff、主按钮 #fe01ce -->
-  <Border x:Name="Frame" Background="#000000" BorderBrush="#3e3f40" BorderThickness="1"
-          CornerRadius="4" Padding="0,0,0,12">
+  <Border x:Name="Frame" Background="{DynamicResource DialogBg}" BorderBrush="{DynamicResource BorderDialog}" BorderThickness="1"
+          CornerRadius="6" Padding="0,0,0,12">
     <StackPanel>
       <!-- 标题栏 -->
       <TextBlock x:Name="TitleText" Margin="15,15,15,10" FontSize="18" LineHeight="20"
-                 Foreground="#ffffff" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                 Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
 
       <!-- 正文 -->
       <TextBlock x:Name="Body" Margin="15,0,15,0" FontSize="14" LineHeight="20"
-                 Foreground="#ffffff" TextWrapping="Wrap"/>
+                 Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
 
       <!-- 按钮条 -->
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"

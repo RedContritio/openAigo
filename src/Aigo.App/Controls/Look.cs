@@ -23,10 +23,14 @@ namespace Aigo.App
 {
     public static class Look
     {
-        public static readonly Brush Stroke = Brush(0x2E, 0x30, 0x3E);
-        public static readonly Brush Dim = Brush(0xB3, 0xB3, 0xB3);
-        public static readonly Brush Ink = Brushes.White;
-        public static readonly Brush Pink = Brush(0xFE, 0x01, 0xCE);
+        private static readonly Brush DefaultStroke = Brush(0x2E, 0x30, 0x3E);
+        private static readonly Brush DefaultDim = Brush(0xB3, 0xB3, 0xB3);
+        private static readonly Brush DefaultPink = Brush(0xFE, 0x01, 0xCE);
+
+        public static Brush Stroke { get { return AppTheme.Brush("BorderSubtle", DefaultStroke); } }
+        public static Brush Dim { get { return AppTheme.Brush("TextSecondary", DefaultDim); } }
+        public static Brush Ink { get { return AppTheme.Brush("TextPrimary", Brushes.White); } }
+        public static Brush Pink { get { return AppTheme.Brush("AccentSecondary", DefaultPink); } }
 
         public static SolidColorBrush Brush(byte r, byte g, byte b)
         {

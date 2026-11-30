@@ -248,17 +248,32 @@ namespace Aigo.App
                     catch (InvalidOperationException) { }
                 };
 
-            // 关闭/最小化图标就是官方样式表里那两张 13×13 的 PNG。
-            Image close = this.FindName("CloseGlyph") as Image;
-            if (close != null) close.Source = Ui.Image("chrome-close.png");
-            Image minGlyph = this.FindName("MinGlyph") as Image;
-            if (minGlyph != null) minGlyph.Source = Ui.Image("chrome-min.png");
+            // 关闭/最小化图标就是官方样式表里那两张 13×13 的 PNG（蓝白主题下自动着深蓝灰）。
+            RefreshChromeIcons();
+            AppTheme.Changed += OnAppThemeChanged;
+            this.Closed += delegate { AppTheme.Changed -= OnAppThemeChanged; };
 
             Button min = this.FindName("MinButton") as Button;
             if (min != null) min.Click += delegate { this.WindowState = WindowState.Minimized; };
 
             Button closeButton = this.FindName("CloseWindowButton") as Button;
             if (closeButton != null) closeButton.Click += delegate { this.Close(); };
+        }
+
+        private void RefreshChromeIcons()
+        {
+            Image close = this.FindName("CloseGlyph") as Image;
+            if (close != null) close.Source = AppTheme.Icon("chrome-close.png");
+            Image minGlyph = this.FindName("MinGlyph") as Image;
+            if (minGlyph != null) minGlyph.Source = AppTheme.Icon("chrome-min.png");
+        }
+
+        private void OnAppThemeChanged()
+        {
+            RefreshChromeIcons();
+            if (NavHost != null) NavHost.RefreshIcons();
+            if (_overview != null) _overview.RefreshThemeAssets();
+            if (_sel >= 0) BuildInspector();
         }
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

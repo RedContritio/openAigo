@@ -215,16 +215,15 @@ namespace Aigo.App
                 Rotate.Configure(rotation.Min, rotation.Max, rotation.Step, rotation.Marks);
             }
             ProductText.Text = product;
-            ProductText.Foreground = Look.Ink;
+            ProductText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             _dpiRaw = dpi ?? "";
             int colon = _dpiRaw.IndexOf(':');
             if (colon >= 0) _dpiRaw = _dpiRaw.Substring(colon + 1).Trim();
             DpiText.Text = dpi;
-            DpiText.Foreground = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(0xCB, 0xFF, 0xFF, 0xFF));
+            DpiText.SetResourceReference(TextBlock.ForegroundProperty, "DeviceCardDpiFg");
 
-            BrightnessTitle.Foreground = Look.Ink;
-            AngleTitle.Foreground = Look.Ink;
+            BrightnessTitle.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            AngleTitle.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
 
             Brightness.SetValue(brightness);
             Degree = degree;
@@ -239,8 +238,8 @@ namespace Aigo.App
             TimeoutValue = timeout;
             TimeoutCloseLabel.Text = Lang.T("setting.timeoutClose");
             TimeoutKeepLabel.Text = Lang.T("setting.timeoutNotClose");
-            TimeoutCloseLabel.Foreground = timeout != 0 ? Look.Pink : Look.Dim;
-            TimeoutKeepLabel.Foreground = timeout == 0 ? Look.Pink : Look.Dim;
+            TimeoutCloseLabel.SetResourceReference(TextBlock.ForegroundProperty, timeout != 0 ? "AccentSecondary" : "TextSecondary");
+            TimeoutKeepLabel.SetResourceReference(TextBlock.ForegroundProperty, timeout == 0 ? "AccentSecondary" : "TextSecondary");
             TimeoutCloseItem.Tag = timeout != 0 ? "Selected" : null;
             TimeoutKeepItem.Tag = timeout == 0 ? "Selected" : null;
             TimeoutText.Text = timeout == 0

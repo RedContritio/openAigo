@@ -4,7 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 
 namespace Aigo.App
 {
@@ -16,6 +18,30 @@ namespace Aigo.App
         public InspectorView()
         {
             InitializeComponent();
+        }
+
+        private void OnNumberKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Up && e.Key != Key.Down) return;
+            TextBox box = sender as TextBox;
+            InspectorRow row = box != null ? box.DataContext as InspectorRow : null;
+            if (row == null) return;
+            double delta = e.Key == Key.Up ? 1.0 : -1.0;
+            if ((Keyboard.Modifiers & ModifierKeys.Shift) != 0) delta *= 10.0;
+            row.StepBy(delta);
+            e.Handled = true;
+        }
+
+        private void OnNumberWheel(object sender, MouseWheelEventArgs e)
+        {
+            TextBox box = sender as TextBox;
+            if (box == null || !box.IsKeyboardFocused) return;
+            InspectorRow row = box.DataContext as InspectorRow;
+            if (row == null || e.Delta == 0) return;
+            double delta = e.Delta > 0 ? 1.0 : -1.0;
+            if ((Keyboard.Modifiers & ModifierKeys.Shift) != 0) delta *= 10.0;
+            row.StepBy(delta);
+            e.Handled = true;
         }
 
         /// <summary>
@@ -90,7 +116,7 @@ namespace Aigo.App
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             int slot = System.Convert.ToInt32(value, CultureInfo.InvariantCulture);
-            return Ui.Image("align-0" + slot.ToString(CultureInfo.InvariantCulture) + ".png");
+            return AppTheme.Icon("align-0" + slot.ToString(CultureInfo.InvariantCulture) + ".png");
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

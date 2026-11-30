@@ -26,7 +26,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="820" Height="640"
         WindowStartupLocation="CenterOwner"
-        Background="#171a21"
+        Background="{DynamicResource Panel}"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
@@ -46,34 +46,44 @@
             <Setter Property="Background" Value="Transparent"/>
             <Style.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#a12f8c"/>
+                <Setter Property="Background" Value="{DynamicResource SysInfoMenuHoverBg}"/>
               </Trigger>
-              <!-- 选中态写在悬停之后：选中的菜单项悬停也保持 #fe01ce -->
               <DataTrigger Binding="{Binding Selected}" Value="True">
-                <Setter Property="Background" Value="#fe01ce"/>
+                <Setter Property="Background" Value="{DynamicResource SysInfoMenuSelBg}"/>
               </DataTrigger>
             </Style.Triggers>
           </Style>
         </Border.Style>
-        <TextBlock Text="{Binding Label}" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Label}" FontSize="16" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource SysInfoMenuFg}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Selected}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource SysInfoMenuSelFg}"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
       </Border>
     </DataTemplate>
 
-    <!-- 官方分组头：.name（51px 居中 16px Bold max-width 500）+ 通栏 1px #2e303e .divider -->
+    <!-- 官方分组头 -->
     <DataTemplate x:Key="GroupRow">
       <StackPanel Margin="0,10,0,0">
         <Grid Height="51">
           <TextBlock Text="{Binding Text}" MaxWidth="500"
-                     FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+                     FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                      HorizontalAlignment="Center" VerticalAlignment="Center"
                      TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}"/>
         </Grid>
-        <Border Height="2" Background="#2e303e"/>
+        <Border Height="2" Background="{DynamicResource SysInfoDividerBg}"/>
       </StackPanel>
     </DataTemplate>
 
-    <!-- 官方 .item：margin-left 53, margin-top 16 + 行下分隔线（margin 4px 50px 0 15px） -->
+    <!-- 官方 .item -->
     <DataTemplate x:Key="PairRow">
       <StackPanel Margin="53,16,0,0">
         <Grid>
@@ -82,19 +92,19 @@
             <ColumnDefinition Width="277"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
-          <Border Grid.Column="0" Width="6" Height="12" Background="#fe01ce" Margin="0,0,9,0"
+          <Border Grid.Column="0" Width="6" Height="12" Background="{DynamicResource SysInfoFlagBg}" Margin="0,0,9,0"
                   VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+          <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                      TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="16" FontWeight="Bold" Foreground="#b3b3b3"
+          <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"
                      Margin="0,0,50,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                      ToolTip="{Binding Value}"/>
         </Grid>
-        <Border Height="2" Background="#2e303e" Margin="15,4,50,0"/>
+        <Border Height="2" Background="{DynamicResource SysInfoDividerBg}" Margin="15,4,50,0"/>
       </StackPanel>
     </DataTemplate>
 
-    <!-- 分组内最后一行：官方用 10px 留白替代分隔线 -->
+    <!-- 分组内最后一行 -->
     <DataTemplate x:Key="PairLastRow">
       <StackPanel Margin="53,16,0,0">
         <Grid>
@@ -103,11 +113,11 @@
             <ColumnDefinition Width="277"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
-          <Border Grid.Column="0" Width="6" Height="12" Background="#fe01ce" Margin="0,0,9,0"
+          <Border Grid.Column="0" Width="6" Height="12" Background="{DynamicResource SysInfoFlagBg}" Margin="0,0,9,0"
                   VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="16" FontWeight="Bold" Foreground="#ffffff"
+          <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"
                      TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="16" FontWeight="Bold" Foreground="#b3b3b3"
+          <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"
                      Margin="0,0,50,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                      ToolTip="{Binding Value}"/>
         </Grid>
@@ -117,7 +127,7 @@
 
     <!-- .divider -->
     <DataTemplate x:Key="DividerRow">
-      <Border Height="1" Background="#2e303e"/>
+      <Border Height="1" Background="{DynamicResource SysInfoDividerBg}"/>
     </DataTemplate>
 
     <DataTemplate x:Key="ContentRowTemplate">
@@ -144,29 +154,19 @@
   </Window.Resources>
 
   <Grid x:Name="Root">
-    <Border x:Name="Card" Margin="20,28,20,16" Background="#0d0e11" CornerRadius="15"
+    <Border x:Name="Card" Margin="20,28,20,16" Background="{DynamicResource SysInfoCardBg}" CornerRadius="15"
+            BorderBrush="{DynamicResource DeviceCardBorder}" BorderThickness="1"
+            Effect="{DynamicResource CardShadow}"
             VerticalAlignment="Stretch" ClipToBounds="True">
-      <Border.Effect>
-        <DropShadowEffect Color="#000000" Direction="270" ShadowDepth="6"
-                          BlurRadius="4" Opacity="0.5"/>
-      </Border.Effect>
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- 左：分类菜单（官方 .menu-bar：justify-content: space-evenly + box-shadow 0 6px 4px #00000080） -->
-        <Border Grid.Column="0" CornerRadius="15,0,0,15" Panel.ZIndex="1">
-          <Border.Effect>
-            <DropShadowEffect Color="#000000" Direction="270" ShadowDepth="6" BlurRadius="4" Opacity="0.5"/>
-          </Border.Effect>
-          <Border.Background>
-            <LinearGradientBrush StartPoint="1,0.5" EndPoint="0,0.5">
-              <GradientStop Color="#1d0e3c" Offset="0"/>
-              <GradientStop Color="#07030d" Offset="1"/>
-            </LinearGradientBrush>
-          </Border.Background>
+        <!-- 左：分类菜单 -->
+        <Border Grid.Column="0" CornerRadius="15,0,0,15" Panel.ZIndex="1"
+                Background="{DynamicResource SysInfoMenuBg}" Effect="{DynamicResource CardShadow}">
           <ItemsControl x:Name="Menu" Margin="6,7,6,4" VerticalAlignment="Stretch"
                         ItemTemplate="{StaticResource MenuTemplate}">
             <ItemsControl.ItemsPanel>
@@ -177,15 +177,10 @@
           </ItemsControl>
         </Border>
 
-        <!-- 右：内容区（外框渐变 + 38,38,38,29 内边距 + 内层纯黑 #000 滚动区 550px） -->
-        <Border Grid.Column="1" Padding="38,38,38,29" CornerRadius="0,15,15,0">
-          <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0.866,0.5">
-              <GradientStop Color="#802e303e" Offset="0"/>
-              <GradientStop Color="#002e303e" Offset="1"/>
-            </LinearGradientBrush>
-          </Border.Background>
-          <Border Background="#000000" MinHeight="480">
+        <!-- 右：内容区 -->
+        <Border Grid.Column="1" Padding="38,38,38,29" CornerRadius="0,15,15,0"
+                Background="{DynamicResource SysInfoContentRimBg}">
+          <Border Background="{DynamicResource SysInfoInnerBg}" MinHeight="480" CornerRadius="8">
             <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
               <ItemsControl x:Name="Body" ItemTemplate="{StaticResource ContentRowTemplate}"/>

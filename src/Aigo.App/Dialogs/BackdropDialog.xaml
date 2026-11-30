@@ -24,7 +24,7 @@
         Title="选择背景"
         Width="510" Height="640"
         ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
-        Background="#0d0e11" Foreground="#ffffff"
+        Background="{DynamicResource DialogBackdropBg}" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Microsoft YaHei UI" FontSize="14"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
@@ -68,7 +68,7 @@
                     <Button x:Name="delBtn" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                             Command="{Binding Delete}" Visibility="Collapsed"
                             Cursor="Hand" Padding="0" BorderThickness="0" Background="Transparent">
-                      <Border Background="#663ffe" CornerRadius="9,0,0,0" Padding="10"
+                      <Border Background="{DynamicResource AccentPrimary}" CornerRadius="9,0,0,0" Padding="10"
                               MinWidth="100">
                         <TextBlock Text="{Binding DeleteLabel}" Foreground="#ffffff" FontSize="14"
                                    TextAlignment="Center"/>
@@ -81,7 +81,7 @@
                     <Setter TargetName="delBtn" Property="Visibility" Value="Visible"/>
                   </Trigger>
                   <Trigger Property="IsSelected" Value="True">
-                    <Setter TargetName="card" Property="BorderBrush" Value="#663ffe"/>
+                    <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>

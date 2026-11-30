@@ -11,7 +11,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="900" Height="640"
         ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
-        Background="#111418" Foreground="#ffffff"
+        Background="{DynamicResource CropBg}" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Microsoft YaHei UI" FontSize="14"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
@@ -25,7 +25,7 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <Border Background="#0b0d11" BorderBrush="#414346" BorderThickness="1" CornerRadius="12"
+    <Border Background="{DynamicResource CropCanvasBg}" BorderBrush="{DynamicResource CropCanvasBorder}" BorderThickness="1" CornerRadius="12"
             ClipToBounds="True">
       <Canvas x:Name="Field" Background="Transparent">
         <Image x:Name="Photo" Stretch="Fill"/>
@@ -39,13 +39,13 @@
         <ColumnDefinition Width="*"/>
         <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
-      <TextBlock x:Name="ConstrainLabel" Text="是否限制裁剪框在素材范围内" Foreground="#b9babb" FontSize="14"
+      <TextBlock x:Name="ConstrainLabel" Text="是否限制裁剪框在素材范围内" Foreground="{DynamicResource CropLabelFg}" FontSize="14"
                  VerticalAlignment="Center"/>
       <CheckBox x:Name="Constrain" Grid.Column="1" IsChecked="True" Margin="10,0,0,0"
                 VerticalAlignment="Center" Style="{StaticResource ElCheckbox}"/>
-      <TextBlock x:Name="Info" Grid.Column="2" Foreground="#949697" FontSize="12"
+      <TextBlock x:Name="Info" Grid.Column="2" Foreground="{DynamicResource CropHintFg}" FontSize="12"
                  VerticalAlignment="Center" Margin="18,0,0,0"/>
-      <TextBlock x:Name="Hint" Grid.Column="3" Foreground="#949697" FontSize="12"
+      <TextBlock x:Name="Hint" Grid.Column="3" Foreground="{DynamicResource CropHintFg}" FontSize="12"
                  VerticalAlignment="Center"
                  Text="拖动框内移动，拖四角或四边缩放；比例锁定主题比例"/>
     </Grid>

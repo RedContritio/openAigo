@@ -1,19 +1,10 @@
 <!--
-  控件信息 面板 —— 官方为选中控件显示的那张 el-form。
-
-  表单现在是数据驱动的：每个字段一个 InspectorRow，每种 FieldKind 一个 DataTemplate。
-  这里没有一处是从代码里重建的；换选中控件就是换掉 Rows 集合，剩下的交给 ItemsControl。
-
-  尺寸与颜色来自 themeData-988e55a7.css / 随包的 element-plus：
-    el-form-item            display:flex; margin-bottom:18px
-    el-form label-top       标签是块级，margin-bottom 8、line-height 22，
-                            font-size 14、颜色 #606266
-    el-input                width:100%; font-size:14px; line-height:32px
-    numberInput             el-input type=number style="width:100px"
-    .colorlabel             #000 底、1px #2e303e 边、padding-left 6、32x32 色块
-    .colorlabel.width-15    宽 34、左右 padding 6、居中 14x14 el-checkbox
-    .alignBox               90x90，格子 25x25、margin-right 5
-    .custom-file-upload     span 内边距 5px 20px、1px #ccc 边、圆角 5
+  控件信息面板 —— 现代化 Figma / Fluent 交互设计：
+    · 布尔开关（圆角 / 粗体 / 斜体 / 下划线）：单行内联药丸 Toggle Switch
+    · 数值输入（坐标 / 尺寸 / 圆角半径 / 角度等）：全宽带单位角标 + 加减步进器（支持 ↑/↓、滚轮、Shift×10）
+    · 颜色选择：棋盘格色块 + 实时十六进制/透明度读数胶囊
+    · 文本与下拉：统一跟随双主题圆角输入框与弹层
+    · 对齐：纯矢量 3×3 迷你屏幕九宫格锚点矩阵（任意 DPI 锐利清晰）
 -->
 <UserControl x:Class="Aigo.App.InspectorView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -21,158 +12,483 @@
              xmlns:local="clr-namespace:Aigo.App">
   <UserControl.Resources>
 
-    <local:UiImageConverter x:Key="UiImage"/>
     <BooleanToVisibilityConverter x:Key="ShowWhenTrue"/>
 
-    <!-- el-input（官方 maxlength=20；失焦或回车提交，避免逐字触发全主题 JSON 序列化与撤销栈膨胀） -->
+    <!-- 1. 统一圆角文本输入框 -->
+    <Style x:Key="InspectorTextBox" TargetType="TextBox">
+      <Setter Property="Background" Value="{DynamicResource DarkInputBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource InspectorBoxBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource DarkInputCaret}"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource AccentPrimary}"/>
+      <Setter Property="Padding" Value="9,0"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="frame" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="6">
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden"
+                            VerticalScrollBarVisibility="Hidden"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="frame" Property="BorderBrush" Value="{DynamicResource TextMuted}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="frame" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- 2. 数值胶囊内的无框文本区 -->
+    <Style x:Key="StepperTextBox" TargetType="TextBox">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource DarkInputCaret}"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource AccentPrimary}"/>
+      <Setter Property="Padding" Value="9,0,4,0"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- 3. 数值步进器 +/- 小按钮 -->
+    <Style x:Key="StepperButton" TargetType="Button">
+      <Setter Property="Width" Value="24"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="4" Margin="1,2">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="{DynamicResource SurfaceHover}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentPrimary}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bg" Property="Opacity" Value="0.75"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- 4. 统一主题化下拉框 -->
+    <Style x:Key="InspectorComboItem" TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="9,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="5" Margin="4,1"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentPrimary}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="InspectorComboBox" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource InspectorComboItem}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand"
+                            IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="frame" Background="{DynamicResource DarkInputBg}"
+                            BorderBrush="{DynamicResource InspectorBoxBorder}"
+                            BorderThickness="1" CornerRadius="6">
+                      <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0"
+                            Data="M0,1 L4.5,5.5 L9,1" Stroke="{DynamicResource TextSecondary}"
+                            StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="frame" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                      </Trigger>
+                      <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="frame" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="9,0,26,0" VerticalAlignment="Center"
+                                IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                TextElement.Foreground="{DynamicResource TextPrimary}"/>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                     IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+                <Border Background="{DynamicResource SelectPopupBg}"
+                        BorderBrush="{DynamicResource SelectPopupBorder}"
+                        BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Padding="0,3"
+                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="260">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <VirtualizingStackPanel IsItemsHost="True"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- 5. 现代药丸开关（取代老旧 34×34 方框 + 14px 复选框） -->
+    <Style x:Key="InspectorToggleSwitch" TargetType="CheckBox">
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="track" Width="38" Height="20" CornerRadius="10"
+                    Background="{DynamicResource SliderRailBg}"
+                    BorderBrush="{DynamicResource InspectorBoxBorder}" BorderThickness="1">
+              <Border x:Name="knob" Width="14" Height="14" CornerRadius="7"
+                      Background="#ffffff" HorizontalAlignment="Left" VerticalAlignment="Center"
+                      Margin="2,0,0,0">
+                <Border.Effect>
+                  <DropShadowEffect Color="#000000" BlurRadius="3" ShadowDepth="1" Direction="270" Opacity="0.22"/>
+                </Border.Effect>
+              </Border>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="{DynamicResource AccentPrimary}"/>
+                <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="knob" Property="Margin" Value="0,0,2,0"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="track" Property="Opacity" Value="0.90"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- 文本输入 -->
     <DataTemplate x:Key="TextTemplate">
       <Grid>
         <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                 MaxLength="20" FontSize="14" VerticalContentAlignment="Center">
+                 MaxLength="20" Style="{StaticResource InspectorTextBox}">
           <TextBox.InputBindings>
             <KeyBinding Key="Return" Command="{Binding CommitCommand}"
                         CommandParameter="{Binding Text, RelativeSource={RelativeSource AncestorType=TextBox}}"/>
           </TextBox.InputBindings>
         </TextBox>
-        <TextBlock Text="{Binding Placeholder}" Margin="12,0,0,0" FontSize="14"
-                   Foreground="#a8abb2" VerticalAlignment="Center" IsHitTestVisible="False"
+        <TextBlock Text="{Binding Placeholder}" Margin="10,0,0,0" FontSize="12"
+                   Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" IsHitTestVisible="False"
                    Visibility="{Binding PlaceholderVisible, Converter={StaticResource ShowWhenTrue}}"/>
       </Grid>
     </DataTemplate>
 
-    <!-- numberInput: el-input type=number style="width:100px"，回车或失焦均即时提交并钳制回写 -->
+    <!-- 数值步进胶囊（支持键入、+/- 点击、↑/↓ 键、滚轮及 Shift×10） -->
     <DataTemplate x:Key="NumberTemplate">
-      <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-               Width="100" HorizontalAlignment="Left" FontSize="14"
-               VerticalContentAlignment="Center">
-        <TextBox.InputBindings>
-          <KeyBinding Key="Return" Command="{Binding CommitCommand}"
-                      CommandParameter="{Binding Text, RelativeSource={RelativeSource AncestorType=TextBox}}"/>
-        </TextBox.InputBindings>
-      </TextBox>
+      <Border Height="30" CornerRadius="6" BorderThickness="1"
+              Background="{DynamicResource DarkInputBg}">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource InspectorBoxBorder}"/>
+            <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextMuted}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition Width="24"/>
+          </Grid.ColumnDefinitions>
+          <TextBox Grid.Column="0" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                   Style="{StaticResource StepperTextBox}"
+                   PreviewKeyDown="OnNumberKeyDown" PreviewMouseWheel="OnNumberWheel">
+            <TextBox.InputBindings>
+              <KeyBinding Key="Return" Command="{Binding CommitCommand}"
+                          CommandParameter="{Binding Text, RelativeSource={RelativeSource AncestorType=TextBox}}"/>
+            </TextBox.InputBindings>
+          </TextBox>
+          <TextBlock Grid.Column="1" Text="{Binding Unit}" FontSize="11"
+                     Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                     Margin="0,0,4,0" IsHitTestVisible="False"
+                     Visibility="{Binding HasUnit, Converter={StaticResource ShowWhenTrue}}"/>
+          <Button Grid.Column="2" Style="{StaticResource StepperButton}"
+                  Command="{Binding StepCommand}" CommandParameter="-1">
+            <Path Data="M0,4 L8,4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          </Button>
+          <Button Grid.Column="3" Style="{StaticResource StepperButton}"
+                  Command="{Binding StepCommand}" CommandParameter="1">
+            <Path Data="M4,0 L4,8 M0,4 L8,4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          </Button>
+        </Grid>
+      </Border>
     </DataTemplate>
 
-    <!-- el-select -->
+    <!-- 下拉选择器 -->
     <DataTemplate x:Key="SelectTemplate">
       <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected, Mode=TwoWay}"
-                HorizontalAlignment="Stretch">
+                HorizontalAlignment="Stretch" Style="{StaticResource InspectorComboBox}">
         <ComboBox.ItemTemplate>
           <DataTemplate>
-            <TextBlock Text="{Binding}"/>
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
     </DataTemplate>
 
-    <!-- 字体下拉：styles.xaml 的 ComboBox 模板不带 PART_EditableTextBox，去掉无效的 IsEditable，
-         并在 ChoicesFor 中自动并入当前字体名，确保任何字体都能正确选中显示 -->
+    <!-- 字体选择器 -->
     <DataTemplate x:Key="FontTemplate">
-      <ComboBox ItemsSource="{Binding Choices}"
-                SelectedItem="{Binding Selected, Mode=TwoWay}"
-                HorizontalAlignment="Stretch">
+      <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                HorizontalAlignment="Stretch" Style="{StaticResource InspectorComboBox}">
         <ComboBox.ItemTemplate>
           <DataTemplate>
-            <TextBlock Text="{Binding}"/>
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
     </DataTemplate>
 
-    <!-- .colorlabel.width-15 里的 14×14 el-checkbox -->
-    <DataTemplate x:Key="CheckTemplate">
-      <Border Width="34" Height="34" HorizontalAlignment="Left" Background="#000000"
-              BorderBrush="#2e303e" BorderThickness="1" Padding="6,0,6,0">
-        <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" HorizontalAlignment="Center"
-                  VerticalAlignment="Center" Style="{StaticResource ElCheckbox}"/>
-      </Border>
-    </DataTemplate>
-
-    <!-- .colorlabel 包 el-color-picker size="small"（24×24 单框，透明棋盘格底 + 下拉小箭头） -->
+    <!-- 颜色选择（左侧色块即取色器按钮，右侧直接键入/粘贴色值，无伪下拉箭头） -->
     <DataTemplate x:Key="ColorTemplate">
-      <Border Height="34" HorizontalAlignment="Stretch" Background="#000000"
-              BorderBrush="#2e303e" BorderThickness="1" Padding="6,0,0,0">
-        <Border.InputBindings>
-          <MouseBinding MouseAction="LeftClick" Command="{Binding PickColorCommand}"/>
-        </Border.InputBindings>
-        <Border Width="24" Height="24" CornerRadius="4"
-                BorderBrush="#4c4d4f" BorderThickness="1"
-                HorizontalAlignment="Left" VerticalAlignment="Center" Cursor="Hand">
-          <Grid>
-            <!-- 透明棋盘格背景，半透明/全透明颜色不再误看成纯黑 -->
-            <Border CornerRadius="2">
-              <Border.Background>
-                <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
-                  <DrawingBrush.Drawing>
-                    <DrawingGroup>
-                      <GeometryDrawing Brush="#ffffff">
-                        <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,8,8"/></GeometryDrawing.Geometry>
-                      </GeometryDrawing>
-                      <GeometryDrawing Brush="#cccccc">
-                        <GeometryDrawing.Geometry>
-                          <GeometryGroup>
-                            <RectangleGeometry Rect="0,0,4,4"/>
-                            <RectangleGeometry Rect="4,4,4,4"/>
-                          </GeometryGroup>
-                        </GeometryDrawing.Geometry>
-                      </GeometryDrawing>
-                    </DrawingGroup>
-                  </DrawingBrush.Drawing>
-                </DrawingBrush>
-              </Border.Background>
-            </Border>
-            <Border CornerRadius="2" Background="{Binding Swatch}"/>
-            <Path Data="M0,0 L4,4 L8,0" Stroke="#ffffff" StrokeThickness="1.3"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                  IsHitTestVisible="False"/>
-          </Grid>
-        </Border>
+      <Border Height="32" HorizontalAlignment="Stretch" CornerRadius="6"
+              Background="{DynamicResource DarkInputBg}" BorderThickness="1"
+              Padding="5,0,6,0">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource InspectorBoxBorder}"/>
+            <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextMuted}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <Grid VerticalAlignment="Center">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="0" Width="22" Height="22" Cursor="Hand" Focusable="False"
+                  Command="{Binding PickColorCommand}">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="swatchFrame" Width="22" Height="22" CornerRadius="4"
+                        BorderBrush="{DynamicResource BorderDialog}" BorderThickness="1">
+                  <Grid>
+                    <Border CornerRadius="3">
+                      <Border.Background>
+                        <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
+                          <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                              <GeometryDrawing Brush="#ffffff">
+                                <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,8,8"/></GeometryDrawing.Geometry>
+                              </GeometryDrawing>
+                              <GeometryDrawing Brush="#cccccc">
+                                <GeometryDrawing.Geometry>
+                                  <GeometryGroup>
+                                    <RectangleGeometry Rect="0,0,4,4"/>
+                                    <RectangleGeometry Rect="4,4,4,4"/>
+                                  </GeometryGroup>
+                                </GeometryDrawing.Geometry>
+                              </GeometryDrawing>
+                            </DrawingGroup>
+                          </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                      </Border.Background>
+                    </Border>
+                    <Border CornerRadius="3" Background="{Binding Swatch}"/>
+                  </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="swatchFrame" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                  </Trigger>
+                  <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="swatchFrame" Property="Opacity" Value="0.82"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+          <TextBox Grid.Column="1" Text="{Binding ColorText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                   Style="{StaticResource StepperTextBox}"
+                   FontFamily="Consolas, Microsoft YaHei UI" FontSize="12"
+                   Padding="8,0,2,0" VerticalAlignment="Center">
+            <TextBox.InputBindings>
+              <KeyBinding Key="Return" Command="{Binding CommitColorCommand}"
+                          CommandParameter="{Binding Text, RelativeSource={RelativeSource AncestorType=TextBox}}"/>
+            </TextBox.InputBindings>
+          </TextBox>
+        </Grid>
       </Border>
     </DataTemplate>
 
-    <!-- .alignBox 90×90，格子 25×25、margin-right 5，22×22 原图不拉伸发糊 -->
+    <!-- 纯矢量 3×3 九宫格锚点矩阵（每个格内嵌迷你屏幕框 + 对应角落/中心锚点块） -->
     <DataTemplate x:Key="AlignTemplate">
-      <ItemsControl ItemsSource="{Binding AlignSlots}" Width="90" Height="90"
-                    HorizontalAlignment="Left">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <WrapPanel Orientation="Horizontal"/>
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <Border Width="25" Height="25" Margin="0,0,5,5" Cursor="Hand" Background="Transparent">
-              <Border.InputBindings>
-                <MouseBinding MouseAction="LeftClick"
-                              Command="{Binding DataContext.AlignCommand,
-                                        RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                              CommandParameter="{Binding}"/>
-              </Border.InputBindings>
-              <Image Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                     Source="{Binding Converter={StaticResource UiImage}}"/>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <Border Background="{DynamicResource InspectorBoxBg}"
+              BorderBrush="{DynamicResource InspectorBoxBorder}"
+              BorderThickness="1" CornerRadius="8" Padding="4">
+        <ItemsControl ItemsSource="{Binding AlignItems}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="3" Rows="3"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Height="30" Margin="2" Cursor="Hand" Focusable="False"
+                      Command="{Binding DataContext.AlignCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                      CommandParameter="{Binding Slot}">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="cell" CornerRadius="5"
+                            Background="{DynamicResource SurfaceCard}"
+                            BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
+                      <Border x:Name="screen" Width="20" Height="14" CornerRadius="2.5"
+                              BorderBrush="{DynamicResource TextMuted}" BorderThickness="1.2"
+                              Padding="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border x:Name="anchor" Width="5" Height="4" CornerRadius="1.2"
+                                Background="{DynamicResource AccentPrimary}"
+                                HorizontalAlignment="{Binding Horiz}"
+                                VerticalAlignment="{Binding Vert}"/>
+                      </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="cell" Property="Background" Value="{DynamicResource SurfaceHover}"/>
+                        <Setter TargetName="cell" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                        <Setter TargetName="screen" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                      </Trigger>
+                      <Trigger Property="IsPressed" Value="True">
+                        <Setter TargetName="cell" Property="Opacity" Value="0.78"/>
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
     </DataTemplate>
 
-    <!-- inputFile：.custom-file-upload 里的「选择」 -->
+    <!-- 图标选择按钮 -->
     <DataTemplate x:Key="IconTemplate">
-      <Border Height="30" Padding="20,0,20,0" BorderBrush="#cccccc" BorderThickness="1"
-              CornerRadius="5" HorizontalAlignment="Left" Cursor="Hand" Background="Transparent">
+      <Border Height="32" Padding="10,0" CornerRadius="6" Cursor="Hand"
+              BorderThickness="1" HorizontalAlignment="Stretch">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceControlAlt}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InspectorBoxBorder}"/>
+            <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource SurfaceHover}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
         <Border.InputBindings>
           <MouseBinding MouseAction="LeftClick" Command="{Binding PickIconCommand}"/>
         </Border.InputBindings>
-        <TextBlock Text="{Binding IconCaption}" FontSize="16" Foreground="#b3b3b3"
-                   VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Path Data="M2,3 H14 C14.55,3 15,3.45 15,4 V12 C15,12.55 14.55,13 14,13 H2 C1.45,13 1,12.55 1,12 V4 C1,3.45 1.45,3 2,3 Z M2.5,11.5 L6,7.5 L8.5,10 L10.5,8 L13.5,11.5"
+                Stroke="{DynamicResource AccentPrimary}" StrokeThickness="1.3"
+                StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Width="15" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding IconCaption}" FontSize="13"
+                     Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+        </StackPanel>
       </Border>
     </DataTemplate>
 
-    <!-- 一行：label 在上，编辑器在下；底部 18、左对齐填满列宽（避免 MaxWidth+Stretch 在宽屏下被 WPF 居中出大片左留白） -->
-    <DataTemplate x:Key="RowTemplate">
-      <StackPanel Margin="0,0,0,18" HorizontalAlignment="Stretch">
-        <TextBlock Text="{Binding Label}" FontSize="14" LineHeight="22" Margin="0,0,0,8"
-                   TextAlignment="Left" TextTrimming="CharacterEllipsis" Foreground="#606266"/>
+    <!-- 内联布尔开关行（圆角 / 粗体 / 斜体 / 下划线） -->
+    <DataTemplate x:Key="CheckRowTemplate">
+      <Border Height="32" Margin="0,0,0,8" Padding="9,0,8,0" CornerRadius="6"
+              Background="{DynamicResource InspectorBoxBg}"
+              BorderBrush="{DynamicResource InspectorBoxBorder}" BorderThickness="1">
+        <Grid VerticalAlignment="Center">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"
+                     Foreground="{DynamicResource InspectorLabelFg}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"/>
+          <CheckBox Grid.Column="1" IsChecked="{Binding Checked, Mode=TwoWay}"
+                    Style="{StaticResource InspectorToggleSwitch}" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 标准上下行（标签在上，控件在下） -->
+    <DataTemplate x:Key="StandardRowTemplate">
+      <StackPanel Margin="0,0,0,12" HorizontalAlignment="Stretch">
+        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Margin="2,0,0,5"
+                   TextAlignment="Left" TextTrimming="CharacterEllipsis"
+                   Foreground="{DynamicResource InspectorLabelFg}"/>
         <ContentControl Content="{Binding}">
           <ContentControl.Style>
             <Style TargetType="ContentControl">
@@ -184,9 +500,6 @@
                 <DataTrigger Binding="{Binding Kind}" Value="Select">
                   <Setter Property="ContentTemplate" Value="{StaticResource SelectTemplate}"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding Kind}" Value="Check">
-                  <Setter Property="ContentTemplate" Value="{StaticResource CheckTemplate}"/>
-                </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="Color">
                   <Setter Property="ContentTemplate" Value="{StaticResource ColorTemplate}"/>
                 </DataTrigger>
@@ -196,7 +509,6 @@
                 <DataTrigger Binding="{Binding Kind}" Value="Icon">
                   <Setter Property="ContentTemplate" Value="{StaticResource IconTemplate}"/>
                 </DataTrigger>
-                <!-- 字体行与数据源行都是 Select，靠属性名分开 -->
                 <DataTrigger Binding="{Binding Property}" Value="fontFamily">
                   <Setter Property="ContentTemplate" Value="{StaticResource FontTemplate}"/>
                 </DataTrigger>
@@ -205,6 +517,22 @@
           </ContentControl.Style>
         </ContentControl>
       </StackPanel>
+    </DataTemplate>
+
+    <!-- 行分发：布尔开关走紧凑内联行，其余走标准行 -->
+    <DataTemplate x:Key="RowTemplate">
+      <ContentControl Content="{Binding}">
+        <ContentControl.Style>
+          <Style TargetType="ContentControl">
+            <Setter Property="ContentTemplate" Value="{StaticResource StandardRowTemplate}"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Kind}" Value="Check">
+                <Setter Property="ContentTemplate" Value="{StaticResource CheckRowTemplate}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ContentControl.Style>
+      </ContentControl>
     </DataTemplate>
 
   </UserControl.Resources>

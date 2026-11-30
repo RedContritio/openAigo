@@ -65,8 +65,14 @@ namespace Aigo.App
         public OverviewPanel()
         {
             InitializeComponent();
-            ArtImage.Source = Ui.Image("bg-dashboard.png");
+            RefreshThemeAssets();
             Localize();
+        }
+
+        /// <summary>主题切换时刷新仪表盘背景图着色。</summary>
+        public void RefreshThemeAssets()
+        {
+            ArtImage.Source = AppTheme.Icon("bg-dashboard.png");
         }
 
         /// <summary>把页面接到一个指标源上，并初始化官方进度环与滑条。</summary>
@@ -360,7 +366,7 @@ namespace Aigo.App
                 _center = new Point(size / 2.0, size / 2.0);
 
                 Path track = new Path();
-                track.Stroke = Brushes.Black;
+                track.SetResourceReference(Shape.StrokeProperty, "OverviewTrackStroke");
                 track.StrokeThickness = stroke;
                 track.StrokeStartLineCap = PenLineCap.Flat;
                 track.StrokeEndLineCap = PenLineCap.Flat;
@@ -368,13 +374,7 @@ namespace Aigo.App
                 host.Children.Add(track);
 
                 _arc = new Path();
-                LinearGradientBrush g = new LinearGradientBrush();
-                g.MappingMode = BrushMappingMode.Absolute;
-                g.StartPoint = new Point(0, size / 2.0);
-                g.EndPoint = new Point(size, size / 2.0);
-                g.GradientStops.Add(new GradientStop(Color.FromRgb(0xFE, 0x01, 0xCE), 0));
-                g.GradientStops.Add(new GradientStop(Color.FromRgb(0x66, 0x3F, 0xFE), 1));
-                _arc.Stroke = g;
+                _arc.SetResourceReference(Shape.StrokeProperty, "AccentGrad");
                 _arc.StrokeThickness = stroke;
                 _arc.StrokeStartLineCap = PenLineCap.Flat;
                 _arc.StrokeEndLineCap = PenLineCap.Flat;
@@ -437,7 +437,7 @@ namespace Aigo.App
                 _title = new TextBlock();
                 _title.Text = name;
                 _title.FontSize = 12;
-                _title.Foreground = Brushes.White;
+                _title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
                 _title.HorizontalAlignment = HorizontalAlignment.Left;
                 _title.VerticalAlignment = VerticalAlignment.Bottom;
                 text.Children.Add(_title);
@@ -448,14 +448,14 @@ namespace Aigo.App
                 _value = new TextBlock();
                 _value.FontSize = 16;
                 _value.FontWeight = FontWeights.Bold;
-                _value.Foreground = Brushes.White;
+                _value.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
                 right.Children.Add(_value);
                 _unit = new TextBlock();
                 _unit.Text = unit;
                 _unit.FontSize = 12;
                 _unit.Margin = new Thickness(5, 0, 0, 1);
                 _unit.VerticalAlignment = VerticalAlignment.Bottom;
-                _unit.Foreground = (Brush)new BrushConverter().ConvertFromString("#fe01ce");
+                _unit.SetResourceReference(TextBlock.ForegroundProperty, "AccentSecondary");
                 right.Children.Add(_unit);
                 text.Children.Add(right);
                 Root.Children.Add(text);
@@ -468,7 +468,7 @@ namespace Aigo.App
                 rail.Width = 150;
                 rail.Height = 10;
                 rail.CornerRadius = new CornerRadius(5);
-                rail.Background = (Brush)new BrushConverter().ConvertFromString("#111320");
+                rail.SetResourceReference(Border.BackgroundProperty, "OverviewLineGaugeRail");
                 rail.HorizontalAlignment = HorizontalAlignment.Left;
                 rail.VerticalAlignment = VerticalAlignment.Center;
                 rail.Margin = new Thickness(10, 0, 0, 0);
@@ -477,13 +477,7 @@ namespace Aigo.App
                 _fill = new Border();
                 _fill.Width = 150;
                 _fill.Height = 10;
-                LinearGradientBrush g = new LinearGradientBrush();
-                g.MappingMode = BrushMappingMode.Absolute;
-                g.StartPoint = new Point(0, 5);
-                g.EndPoint = new Point(150, 5);
-                g.GradientStops.Add(new GradientStop(Color.FromRgb(0xFE, 0x01, 0xCE), 0));
-                g.GradientStops.Add(new GradientStop(Color.FromRgb(0x66, 0x3F, 0xFE), 1));
-                _fill.Background = g;
+                _fill.SetResourceReference(Border.BackgroundProperty, "AccentGrad");
                 _fill.Clip = new RectangleGeometry(new Rect(0, 0, 0, 10), 5, 5);
                 _fill.HorizontalAlignment = HorizontalAlignment.Left;
                 _fill.VerticalAlignment = VerticalAlignment.Center;

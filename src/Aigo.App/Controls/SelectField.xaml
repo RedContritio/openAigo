@@ -18,22 +18,34 @@
             <Setter Property="Background" Value="Transparent"/>
             <Style.Triggers>
               <DataTrigger Binding="{Binding Selected}" Value="True">
-                <Setter Property="Background" Value="#22232d"/>
+                <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
               </DataTrigger>
               <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
                   <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
                   <Condition Binding="{Binding Enabled}" Value="True"/>
                 </MultiDataTrigger.Conditions>
-                <Setter Property="Background" Value="#22232d"/>
+                <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
               </MultiDataTrigger>
             </Style.Triggers>
           </Style>
         </Border.Style>
-        <TextBlock Text="{Binding Label}" FontSize="14" Foreground="{Binding Foreground}"
+        <TextBlock Text="{Binding Label}" FontSize="14"
                    Opacity="{Binding Opacity}" ToolTip="{Binding Note}"
                    VerticalAlignment="Center" TextWrapping="NoWrap"
-                   TextTrimming="CharacterEllipsis"/>
+                   TextTrimming="CharacterEllipsis">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Selected}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}"/>
+                  <Setter Property="FontWeight" Value="SemiBold"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
       </Border>
     </DataTemplate>
   </UserControl.Resources>
@@ -49,7 +61,8 @@
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="ToggleButton">
-                <Border Padding="11,1,11,1" CornerRadius="16" Background="#000000">
+                <Border Padding="11,1,11,1" CornerRadius="16" Background="{DynamicResource SelectFieldBg}"
+                        BorderBrush="{DynamicResource SelectFieldBorder}" BorderThickness="1">
                   <ContentPresenter VerticalAlignment="Center"/>
                 </Border>
               </ControlTemplate>
@@ -71,10 +84,10 @@
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <TextBlock x:Name="ValueText" Grid.Column="0" FontSize="14" Foreground="#b3b3b3"
+        <TextBlock x:Name="ValueText" Grid.Column="0" FontSize="14" Foreground="{DynamicResource SelectFieldFg}"
                    VerticalAlignment="Center" TextWrapping="NoWrap"
                    TextTrimming="CharacterEllipsis"/>
-        <Path Grid.Column="1" Data="M0,1 L5,6 L10,1" Stroke="#b3b3b3" StrokeThickness="1.5"
+        <Path Grid.Column="1" Data="M0,1 L5,6 L10,1" Stroke="{DynamicResource SelectFieldFg}" StrokeThickness="1.5"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
               Margin="10,1,0,0" VerticalAlignment="Center"/>
       </Grid>
@@ -82,7 +95,7 @@
 
     <Popup x:Name="Menu" PlacementTarget="{Binding ElementName=Field}" Placement="Bottom"
            StaysOpen="False" AllowsTransparency="True">
-      <Border Background="#000000" BorderBrush="#22232d" BorderThickness="1"
+      <Border Background="{DynamicResource SelectPopupBg}" BorderBrush="{DynamicResource SelectPopupBorder}" BorderThickness="1"
               CornerRadius="8" Padding="0,4" Margin="0,4,0,0"
               MinWidth="{Binding ActualWidth, ElementName=Field}">
         <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto"

@@ -121,7 +121,7 @@ namespace Aigo.App
                 RoundedClipBorder card = new RoundedClipBorder();
                 card.Width = 88;
                 card.Height = 88;
-                card.Background = new SolidColorBrush(Color.FromRgb(0x0d, 0x0e, 0x11));
+                card.SetResourceReference(Border.BackgroundProperty, "HomeCardBg");
                 card.CornerRadius = round ? new CornerRadius(44) : new CornerRadius(0);
                 card.IsCircular = round;
                 card.Opacity = 0.6;

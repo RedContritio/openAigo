@@ -160,9 +160,12 @@ setting.set	设置	Set	設定	设置
 setting.sleep	设备休眠	Device Sleep	設備休眠	设备休眠
 setting.startup	开机自启动	Start with Windows	開機自啟動	윈도우와 함께 시작
 setting.tempUnit	温度单位	Temperature Unit	溫度單位	온도 단위
+setting.themeBlueWhite	蓝白色	Blue & White	藍白色	블루 화이트
+setting.themePurple	官方紫色	Official Purple	官方紫色	공식 퍼플
 setting.timeoutClose	退出软件息屏	Turn Screen Off	離開應用程式息屏	退出软件息屏
 setting.timeoutNotClose	退出软件不息屏	Keep Screen On	離開應用程式不息屏	退出软件不息屏
 setting.timeoutOptions	退出软件设置	Screen Off When Exiting App	離開應用程式是否息屏	退出软件设置
+setting.uiTheme	界面主题	App Theme	介面主題	앱 테마
 setting.updateSuccess	更新完成！	Update complete!	更新完成！	업데이트 완료!
 setting.version	版本号	Version	版本號	버전
 sysInfo.cpuFan	CPU FAN 转速	CPU FAN	CPU FAN 轉速	펌프
