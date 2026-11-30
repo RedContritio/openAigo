@@ -1,0 +1,499 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @12.7,0 152x900
+                  Image#Slogan @26,29.3 125.3x125.3
+                  StackPanel#NavMenu @22,154 134x486.7
+                    Border @22,177.3 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,192 134x22
+                        Image @42,194 20x18
+                        TextBlock @82,192.7 72x20.7 font=16 w=400 fg=#ffffff text="Overview"
+                    Border @22,274.7 134x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @22,289.3 134x22
+                        Image @42.7,289.3 18.7x22
+                        TextBlock @82,290 74x20.7 font=16 w=400 fg=#ffffff text="Hardware"
+                    Border @22,372 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,386.7 134x22
+                        Image @42,389.3 20x16.7
+                        TextBlock @82,387.3 51.3x20.7 font=16 w=400 fg=#ffffff text="Device"
+                    Border @22,469.3 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,484 134x22
+                        Image @42,485.3 20x20
+                        TextBlock @82,484.7 52.7x20.7 font=16 w=400 fg=#ffffff text="Theme"
+                    Border @22,566.7 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,581.3 134x22
+                        Image @42,582.7 20x20
+                        TextBlock @82,582 54.7x20.7 font=16 w=400 fg=#ffffff text="Setting"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 155.3x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 143.3x538.7
+                            Border @203.3,79.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @258,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @257.3,132 35.3x20.7 font=16 w=700 fg=#ffffff text="GPU"
+                            Border @203.3,167.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @220.7,176 108.7x20.7 font=16 w=700 fg=#ffffff text="Motherboard"
+                            Border @203.3,211.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @240.7,220 68.7x20.7 font=16 w=700 fg=#ffffff text="Memory"
+                            Border @203.3,255.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @231.3,264 87.3x20.7 font=16 w=700 fg=#ffffff text="Hard Drive"
+                            Border @203.3,299.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @241.3,308 66.7x20.7 font=16 w=700 fg=#ffffff text="Monitor"
+                            Border @203.3,343.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,352 111.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                            Border @203.3,387.3 143.3x38 bg=#fe01ce radius=9
+                              TextBlock @228,396 94x20.7 font=16 w=700 fg=#ffffff text="Sound Card"
+                        Border @352.7,72.7 907.3x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @352.7,72.7 907.3x550 font=14 w=400
+                            Grid @352.7,72.7 907.3x550
+                              Rectangle @1242.7,622.7 17.3x0
+                              ScrollContentPresenter @352.7,72.7 890x550
+                                StackPanel#Content @390.7,110.7 814x2952
+                                  Grid @462.7,126.7 742x18
+                                    Border @462.7,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,126.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,160.7 761.3x20.7
+                                    Grid @444,160.7 761.3x20.7
+                                      Border @444,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,160.7 746.7x20.7
+                                        TextBlock @458.7,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,160.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,197.3 761.3x20.7
+                                    Grid @444,197.3 761.3x20.7
+                                      Border @444,202 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,197.3 746.7x20.7
+                                        TextBlock @458.7,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,197.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,234 761.3x20.7
+                                    Grid @444,234 761.3x20.7
+                                      Border @444,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,234 746.7x20.7
+                                        TextBlock @458.7,234 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,234 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,270.7 761.3x20.7
+                                    Grid @444,270.7 761.3x20.7
+                                      Border @444,275.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,270.7 746.7x20.7
+                                        TextBlock @458.7,270.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,270.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,307.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,324.7 742x18
+                                    Border @462.7,326.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,324.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,358.7 761.3x20.7
+                                    Grid @444,358.7 761.3x20.7
+                                      Border @444,363.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,358.7 746.7x20.7
+                                        TextBlock @458.7,358.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,358.7 282.7x20.7 font=16 w=700 fg=#b3b3b3 text="AMD High Definition Audio Device"
+                                  Grid @444,395.3 761.3x20.7
+                                    Grid @444,395.3 761.3x20.7
+                                      Border @444,400 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,395.3 746.7x20.7
+                                        TextBlock @458.7,395.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,395.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,432 761.3x20.7
+                                    Grid @444,432 761.3x20.7
+                                      Border @444,436.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,432 746.7x20.7
+                                        TextBlock @458.7,432 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,432 197.3x20.7 font=16 w=700 fg=#b3b3b3 text="Advanced Micro Devices"
+                                  Grid @444,468.7 761.3x20.7
+                                    Grid @444,468.7 761.3x20.7
+                                      Border @444,473.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,468.7 746.7x20.7
+                                        TextBlock @458.7,468.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,468.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,505.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,522.7 742x18
+                                    Border @462.7,524.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,522.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,556.7 761.3x20.7
+                                    Grid @444,556.7 761.3x20.7
+                                      Border @444,561.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,556.7 746.7x20.7
+                                        TextBlock @458.7,556.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,556.7 144x20.7 font=16 w=700 fg=#b3b3b3 text="USB Audio Device"
+                                  Grid @444,593.3 761.3x20.7
+                                    Grid @444,593.3 761.3x20.7
+                                      Border @444,598 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,593.3 746.7x20.7
+                                        TextBlock @458.7,593.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,593.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,630 761.3x20.7
+                                    Grid @444,630 761.3x20.7
+                                      Border @444,634.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,630 746.7x20.7
+                                        TextBlock @458.7,630 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,630 118x20.7 font=16 w=700 fg=#b3b3b3 text="(通用 USB 音频)"
+                                  Grid @444,666.7 761.3x20.7
+                                    Grid @444,666.7 761.3x20.7
+                                      Border @444,671.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,666.7 746.7x20.7
+                                        TextBlock @458.7,666.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,666.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,703.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,720.7 742x18
+                                    Border @462.7,722.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,720.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,754.7 761.3x20.7
+                                    Grid @444,754.7 761.3x20.7
+                                      Border @444,759.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,754.7 746.7x20.7
+                                        TextBlock @458.7,754.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,754.7 240.7x20.7 font=16 w=700 fg=#b3b3b3 text="AMD Streaming Audio Device"
+                                  Grid @444,791.3 761.3x20.7
+                                    Grid @444,791.3 761.3x20.7
+                                      Border @444,796 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,791.3 746.7x20.7
+                                        TextBlock @458.7,791.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,791.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,828 761.3x20.7
+                                    Grid @444,828 761.3x20.7
+                                      Border @444,832.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,828 746.7x20.7
+                                        TextBlock @458.7,828 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,828 41.3x20.7 font=16 w=700 fg=#b3b3b3 text="AMD"
+                                  Grid @444,864.7 761.3x20.7
+                                    Grid @444,864.7 761.3x20.7
+                                      Border @444,869.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,864.7 746.7x20.7
+                                        TextBlock @458.7,864.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,864.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,901.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,918.7 742x18
+                                    Border @462.7,920.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,918.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,952.7 761.3x20.7
+                                    Grid @444,952.7 761.3x20.7
+                                      Border @444,957.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,952.7 746.7x20.7
+                                        TextBlock @458.7,952.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,952.7 150.7x20.7 font=16 w=700 fg=#b3b3b3 text="Realtek USB Audio"
+                                  Grid @444,989.3 761.3x20.7
+                                    Grid @444,989.3 761.3x20.7
+                                      Border @444,994 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,989.3 746.7x20.7
+                                        TextBlock @458.7,989.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,989.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1026 761.3x20.7
+                                    Grid @444,1026 761.3x20.7
+                                      Border @444,1030.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1026 746.7x20.7
+                                        TextBlock @458.7,1026 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,1026 60x20.7 font=16 w=700 fg=#b3b3b3 text="Realtek"
+                                  Grid @444,1062.7 761.3x20.7
+                                    Grid @444,1062.7 761.3x20.7
+                                      Border @444,1067.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1062.7 746.7x20.7
+                                        TextBlock @458.7,1062.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,1062.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,1099.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,1116.7 742x18
+                                    Border @462.7,1118.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,1116.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,1150.7 761.3x20.7
+                                    Grid @444,1150.7 761.3x20.7
+                                      Border @444,1155.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1150.7 746.7x20.7
+                                        TextBlock @458.7,1150.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,1150.7 242x20.7 font=16 w=700 fg=#b3b3b3 text="Steam Streaming Microphone"
+                                  Grid @444,1187.3 761.3x20.7
+                                    Grid @444,1187.3 761.3x20.7
+                                      Border @444,1192 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1187.3 746.7x20.7
+                                        TextBlock @458.7,1187.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,1187.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1224 761.3x20.7
+                                    Grid @444,1224 761.3x20.7
+                                      Border @444,1228.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1224 746.7x20.7
+                                        TextBlock @458.7,1224 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,1224 241.3x20.7 font=16 w=700 fg=#b3b3b3 text="Valve Corporation Audio DDK"
+                                  Grid @444,1260.7 761.3x20.7
+                                    Grid @444,1260.7 761.3x20.7
+                                      Border @444,1265.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1260.7 746.7x20.7
+                                        TextBlock @458.7,1260.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,1260.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,1297.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,1314.7 742x18
+                                    Border @462.7,1316.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,1314.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,1348.7 761.3x20.7
+                                    Grid @444,1348.7 761.3x20.7
+                                      Border @444,1353.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1348.7 746.7x20.7
+                                        TextBlock @458.7,1348.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,1348.7 215.3x20.7 font=16 w=700 fg=#b3b3b3 text="Steam Streaming Speakers"
+                                  Grid @444,1385.3 761.3x20.7
+                                    Grid @444,1385.3 761.3x20.7
+                                      Border @444,1390 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1385.3 746.7x20.7
+                                        TextBlock @458.7,1385.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,1385.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1422 761.3x20.7
+                                    Grid @444,1422 761.3x20.7
+                                      Border @444,1426.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1422 746.7x20.7
+                                        TextBlock @458.7,1422 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,1422 241.3x20.7 font=16 w=700 fg=#b3b3b3 text="Valve Corporation Audio DDK"
+                                  Grid @444,1458.7 761.3x20.7
+                                    Grid @444,1458.7 761.3x20.7
+                                      Border @444,1463.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1458.7 746.7x20.7
+                                        TextBlock @458.7,1458.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,1458.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,1495.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,1512.7 742x18
+                                    Border @462.7,1514.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,1512.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,1546.7 761.3x20.7
+                                    Grid @444,1546.7 761.3x20.7
+                                      Border @444,1551.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1546.7 746.7x20.7
+                                        TextBlock @458.7,1546.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,1546.7 292x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA Virtual Audio Device (Wave Extensible) (WDM)"
+                                  Grid @444,1583.3 761.3x20.7
+                                    Grid @444,1583.3 761.3x20.7
+                                      Border @444,1588 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1583.3 746.7x20.7
+                                        TextBlock @458.7,1583.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,1583.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1620 761.3x20.7
+                                    Grid @444,1620 761.3x20.7
+                                      Border @444,1624.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1620 746.7x20.7
+                                        TextBlock @458.7,1620 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,1620 60x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA"
+                                  Grid @444,1656.7 761.3x20.7
+                                    Grid @444,1656.7 761.3x20.7
+                                      Border @444,1661.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1656.7 746.7x20.7
+                                        TextBlock @458.7,1656.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,1656.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,1693.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,1710.7 742x18
+                                    Border @462.7,1712.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,1710.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,1744.7 761.3x20.7
+                                    Grid @444,1744.7 761.3x20.7
+                                      Border @444,1749.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1744.7 746.7x20.7
+                                        TextBlock @458.7,1744.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,1744.7 243.3x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA High Definition Audio"
+                                  Grid @444,1781.3 761.3x20.7
+                                    Grid @444,1781.3 761.3x20.7
+                                      Border @444,1786 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1781.3 746.7x20.7
+                                        TextBlock @458.7,1781.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,1781.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1818 761.3x20.7
+                                    Grid @444,1818 761.3x20.7
+                                      Border @444,1822.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1818 746.7x20.7
+                                        TextBlock @458.7,1818 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,1818 60x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA"
+                                  Grid @444,1854.7 761.3x20.7
+                                    Grid @444,1854.7 761.3x20.7
+                                      Border @444,1859.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1854.7 746.7x20.7
+                                        TextBlock @458.7,1854.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,1854.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,1891.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,1908.7 742x18
+                                    Border @462.7,1910.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,1908.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,1942.7 761.3x20.7
+                                    Grid @444,1942.7 761.3x20.7
+                                      Border @444,1947.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1942.7 746.7x20.7
+                                        TextBlock @458.7,1942.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,1942.7 144x20.7 font=16 w=700 fg=#b3b3b3 text="USB Audio Device"
+                                  Grid @444,1979.3 761.3x20.7
+                                    Grid @444,1979.3 761.3x20.7
+                                      Border @444,1984 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1979.3 746.7x20.7
+                                        TextBlock @458.7,1979.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,1979.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,2016 761.3x20.7
+                                    Grid @444,2016 761.3x20.7
+                                      Border @444,2020.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2016 746.7x20.7
+                                        TextBlock @458.7,2016 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,2016 118x20.7 font=16 w=700 fg=#b3b3b3 text="(通用 USB 音频)"
+                                  Grid @444,2052.7 761.3x20.7
+                                    Grid @444,2052.7 761.3x20.7
+                                      Border @444,2057.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2052.7 746.7x20.7
+                                        TextBlock @458.7,2052.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,2052.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,2089.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,2106.7 742x18
+                                    Border @462.7,2108.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,2106.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,2140.7 761.3x20.7
+                                    Grid @444,2140.7 761.3x20.7
+                                      Border @444,2145.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2140.7 746.7x20.7
+                                        TextBlock @458.7,2140.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,2140.7 230x20.7 font=16 w=700 fg=#b3b3b3 text="VB-Audio Voicemeeter VAIO"
+                                  Grid @444,2177.3 761.3x20.7
+                                    Grid @444,2177.3 761.3x20.7
+                                      Border @444,2182 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2177.3 746.7x20.7
+                                        TextBlock @458.7,2177.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,2177.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,2214 761.3x20.7
+                                    Grid @444,2214 761.3x20.7
+                                      Border @444,2218.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2214 746.7x20.7
+                                        TextBlock @458.7,2214 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,2214 154x20.7 font=16 w=700 fg=#b3b3b3 text="VB-Audio Software"
+                                  Grid @444,2250.7 761.3x20.7
+                                    Grid @444,2250.7 761.3x20.7
+                                      Border @444,2255.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2250.7 746.7x20.7
+                                        TextBlock @458.7,2250.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,2250.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,2287.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,2304.7 742x18
+                                    Border @462.7,2306.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,2304.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,2338.7 761.3x20.7
+                                    Grid @444,2338.7 761.3x20.7
+                                      Border @444,2343.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2338.7 746.7x20.7
+                                        TextBlock @458.7,2338.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,2338.7 216x20.7 font=16 w=700 fg=#b3b3b3 text="PicoStreamingMicrophone"
+                                  Grid @444,2375.3 761.3x20.7
+                                    Grid @444,2375.3 761.3x20.7
+                                      Border @444,2380 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2375.3 746.7x20.7
+                                        TextBlock @458.7,2375.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,2375.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,2412 761.3x20.7
+                                    Grid @444,2412 761.3x20.7
+                                      Border @444,2416.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2412 746.7x20.7
+                                        TextBlock @458.7,2412 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,2412 278.7x20.7 font=16 w=700 fg=#b3b3b3 text="Qingdao Pico Technology Co., Ltd."
+                                  Grid @444,2448.7 761.3x20.7
+                                    Grid @444,2448.7 761.3x20.7
+                                      Border @444,2453.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2448.7 746.7x20.7
+                                        TextBlock @458.7,2448.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,2448.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,2485.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,2502.7 742x18
+                                    Border @462.7,2504.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,2502.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,2536.7 761.3x20.7
+                                    Grid @444,2536.7 761.3x20.7
+                                      Border @444,2541.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2536.7 746.7x20.7
+                                        TextBlock @458.7,2536.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,2536.7 190.7x20.7 font=16 w=700 fg=#b3b3b3 text="Pico Streaming Speaker"
+                                  Grid @444,2573.3 761.3x20.7
+                                    Grid @444,2573.3 761.3x20.7
+                                      Border @444,2578 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2573.3 746.7x20.7
+                                        TextBlock @458.7,2573.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,2573.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,2610 761.3x20.7
+                                    Grid @444,2610 761.3x20.7
+                                      Border @444,2614.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2610 746.7x20.7
+                                        TextBlock @458.7,2610 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,2610 40x20.7 font=16 w=700 fg=#b3b3b3 text="PICO"
+                                  Grid @444,2646.7 761.3x20.7
+                                    Grid @444,2646.7 761.3x20.7
+                                      Border @444,2651.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2646.7 746.7x20.7
+                                        TextBlock @458.7,2646.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,2646.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,2683.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,2700.7 742x18
+                                    Border @462.7,2702.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,2700.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,2734.7 761.3x20.7
+                                    Grid @444,2734.7 761.3x20.7
+                                      Border @444,2739.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2734.7 746.7x20.7
+                                        TextBlock @458.7,2734.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,2734.7 179.3x20.7 font=16 w=700 fg=#b3b3b3 text="Virtual Desktop Audio"
+                                  Grid @444,2771.3 761.3x20.7
+                                    Grid @444,2771.3 761.3x20.7
+                                      Border @444,2776 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2771.3 746.7x20.7
+                                        TextBlock @458.7,2771.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,2771.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,2808 761.3x20.7
+                                    Grid @444,2808 761.3x20.7
+                                      Border @444,2812.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2808 746.7x20.7
+                                        TextBlock @458.7,2808 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,2808 164x20.7 font=16 w=700 fg=#b3b3b3 text="Virtual Desktop, Inc."
+                                  Grid @444,2844.7 761.3x20.7
+                                    Grid @444,2844.7 761.3x20.7
+                                      Border @444,2849.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2844.7 746.7x20.7
+                                        TextBlock @458.7,2844.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,2844.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,2881.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,2898.7 742x18
+                                    Border @462.7,2900.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,2898.7 720x18 font=13 w=700 fg=#ffffff text="Sound Card"
+                                  Grid @444,2932.7 761.3x20.7
+                                    Grid @444,2932.7 761.3x20.7
+                                      Border @444,2937.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2932.7 746.7x20.7
+                                        TextBlock @458.7,2932.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Adapter"
+                                        TextBlock @736,2932.7 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="Voicemod Virtual Audio Device (WDM)"
+                                  Grid @444,2969.3 761.3x20.7
+                                    Grid @444,2969.3 761.3x20.7
+                                      Border @444,2974 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,2969.3 746.7x20.7
+                                        TextBlock @458.7,2969.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Controller Hardware ID"
+                                        TextBlock @736,2969.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,3006 761.3x20.7
+                                    Grid @444,3006 761.3x20.7
+                                      Border @444,3010.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,3006 746.7x20.7
+                                        TextBlock @458.7,3006 277.3x20.7 font=16 w=700 fg=#ffffff text="High Definition Audio Codec"
+                                        TextBlock @736,3006 113.3x20.7 font=16 w=700 fg=#b3b3b3 text="Voicemod S.L."
+                                  Grid @444,3042.7 761.3x20.7
+                                    Grid @444,3042.7 761.3x20.7
+                                      Border @444,3047.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,3042.7 746.7x20.7
+                                        TextBlock @458.7,3042.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Audio Codec Hardware ID"
+                                        TextBlock @736,3042.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                AdornerLayer @352.7,72.7 890x550
+                              ScrollBar @1242.7,72.7 17.3x550 font=14 w=400 bg=#ffffff/00
+                                Grid @1242.7,72.7 17.3x550
+                                  Track#PART_Track @1242.7,72.7 17.3x550
+                                    Thumb @1242.7,72.7 17.3x100 font=14 w=400 bg=#f0f0f0
+                                      Border @1244.7,72.7 13.3x100 bg=#333b4d radius=4
+      AdornerLayer @0,0 1280x900

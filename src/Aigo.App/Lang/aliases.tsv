@@ -1,0 +1,1157 @@
+ Please Add a Control or Background!	theme.dialogTitle.addControl
+*請確保上傳的 PNG/JPG/MP4 文件不超過20MB.	upload.materialTipsContent
+*请确保上传的 PNG/JPG/MP4 文件不超过20MB	upload.materialTipsContent
+About	about.about1
+Add Text	theme.addText
+Align	theme.align
+Always On Top	pet.alwaysOnTop
+Apply Theme	theme.useTheme
+Arc Width	theme.arcWidth
+Audio Adapter	SystemSpecification.audioItem1
+Audio Codec Hardware ID	SystemSpecification.audioItem4
+Audio Controller Hardware ID	SystemSpecification.audioItem2
+Back	btn.back
+Background	theme.BgImgSet
+Background Color	pet.backgroundColor
+Background Switched	theme.dialogTitle.bgChanged
+Background Switching...	theme.dialogTitle.bgChanging
+Bar Chart	theme.barChart
+Bold	theme.bold
+CPU	device.cpu
+CPU Brand Name	SystemSpecification.cpuItem7
+CPU FAN	sysInfo.cpuFan
+CPU FAN 轉速	sysInfo.cpuFan
+CPU FAN 转速	sysInfo.cpuFan
+CPU Fans Speed	theme.dataSource.cpuFansSpeed
+CPU HFM (Base)	SystemSpecification.cpuItem14
+CPU HFM(베이스)	SystemSpecification.cpuItem15
+CPU HZ	sysInfo.cpuHz
+CPU Hz	sysInfo.cpuHz
+CPU ID	SystemSpecification.cpuItem6
+CPU LFM (Minimum)	SystemSpecification.cpuItem13
+CPU LFM(최소)	SystemSpecification.cpuItem14
+CPU Name	theme.dataSource.cpuName
+CPU Platform	SystemSpecification.cpuItem10
+CPU Power	theme.dataSource.cpuPower
+CPU Temperature	sysInfo.cpuTemp
+CPU Thermal Design Power (TDP)	SystemSpecification.cpuItem9
+CPU Turbo Max	SystemSpecification.cpuItem15
+CPU Usage	sysInfo.cpuUsage
+CPU Vendor	SystemSpecification.cpuItem8
+CPU 名稱	theme.dataSource.cpuName
+CPU 공급업체	SystemSpecification.cpuItem9
+CPU 브랜드 이름	SystemSpecification.cpuItem8
+CPU 사용량	sysInfo.cpuUsage
+CPU 열설계 전력(TDP)	SystemSpecification.cpuItem10
+CPU 온도	sysInfo.cpuTemp
+CPU 코어 수	SystemSpecification.cpuItem12
+CPU 터보 최대치	SystemSpecification.cpuItem16
+CPU 파워	theme.dataSource.cpuPower
+CPU 플랫폼	SystemSpecification.cpuItem11
+CPU佔用	sysInfo.cpuUsage
+CPU使用	sysInfo.use
+CPU使用率	theme.dataSource.cpuRate
+CPU功率	theme.dataSource.cpuPower
+CPU占用	sysInfo.cpuUsage
+CPU厂商	SystemSpecification.cpuItem8
+CPU原始頻率	SystemSpecification.cpuItem5
+CPU原始频率	SystemSpecification.cpuItem5
+CPU品牌名称	SystemSpecification.cpuItem7
+CPU品牌名稱	SystemSpecification.cpuItem7
+CPU型号	theme.dataSource.cpuName
+CPU平台	SystemSpecification.cpuItem10
+CPU廠商	SystemSpecification.cpuItem8
+CPU最低频率	SystemSpecification.cpuItem13
+CPU最大超频	SystemSpecification.cpuItem15
+CPU最高频率	SystemSpecification.cpuItem14
+CPU核心數	SystemSpecification.cpuItem11
+CPU核数	SystemSpecification.cpuItem11
+CPU温度	sysInfo.cpuTemp
+CPU溫度	sysInfo.cpuTemp
+CPU線程數	SystemSpecification.cpuItem12
+CPU线程数	SystemSpecification.cpuItem12
+CPU超頻極限	SystemSpecification.cpuItem15
+CPU頻率	sysInfo.cpuHz
+CPU频率	sysInfo.cpuHz
+Cancel	btn.cancel
+Characters	theme.characters
+Chart	theme.chart
+Chart Type	theme.chartType
+Check	setting.checkVersionBtn
+Check for Updates	setting.checkVersion
+Checking for updates...	setting.checkVersionLoading
+Click here to select a file	upload.fileTips2
+Click to upload	upload.fileTips3
+Click to view.	upload.tips2
+Close	btn.close
+Close Button	setting.closeBtn
+Color	theme.color
+Comfirm	theme.comfirm
+Command Sent	setting.sendCommand
+Computer Brand Name	SystemSpecification.motherboardItem1
+Confirm	btn.confirm
+Confirm deletion of this theme?	theme.deleteTips
+Confirm to delete it?	theme.deleteBgTips
+Control	theme.controlSelect
+Control Info	theme.controlInfo
+Control Name	theme.controlName
+Controls List	theme.controlList
+Copy	theme.copy
+Copy Image	pet.copyImage
+Create Theme	theme.createNewTheme
+Current Controls	theme.currentControlList
+Current Theme	theme.currentTheme
+Curved Strip	theme.arc
+Custom Theme	theme.customTheme
+Data	theme.data
+Data Source	theme.dataSource.dataSource
+Date	theme.dataSource.date
+Delete	theme.delete
+Deletion failed	theme.deleteError
+Device	tab.device
+Device List	serial.deviceList
+Device Not Connected	setting.noDevice
+Device Sleep	setting.sleep
+Disk Name	theme.dataSource.diskName
+Disk Temperature	theme.dataSource.diskTemp
+Download	sysInfo.download
+Download Speed	sysInfo.downloadSpeed
+Downloading update	setting.downloadingUpdate
+Drag and drop files here to upload	upload.fileTips1
+Drive A	theme.dataSource.A:
+Drive B	theme.dataSource.B:
+Drive C	theme.dataSource.C:
+Drive Capacity	SystemSpecification.diskItem3
+Drive Capacity [MB]	SystemSpecification.diskItem4
+Drive D	theme.dataSource.D:
+Drive E	theme.dataSource.E:
+Drive F	theme.dataSource.F:
+Drive G	theme.dataSource.G:
+Drive H	theme.dataSource.H:
+Drive I	theme.dataSource.I:
+Drive J	theme.dataSource.J:
+Drive K	theme.dataSource.K:
+Drive L	theme.dataSource.L:
+Drive M	theme.dataSource.M:
+Drive Model	SystemSpecification.diskItem1
+Drive N	theme.dataSource.N:
+Drive O	theme.dataSource.O:
+Drive P	theme.dataSource.P:
+Drive Q	theme.dataSource.Q:
+Drive R	theme.dataSource.R:
+Drive S	theme.dataSource.S:
+Drive Serial Number	SystemSpecification.diskItem2
+Drive T	theme.dataSource.T:
+Drive U	theme.dataSource.U:
+Drive V	theme.dataSource.V:
+Drive W	theme.dataSource.W:
+Drive X	theme.dataSource.X:
+Drive Y	theme.dataSource.Y:
+Drive Z	theme.dataSource.Z:
+Edit Theme	theme.themeEdit
+End Angle	theme.endAngle
+End Color	theme.endColor
+English	setting.lang_en
+Exit	setting.exit
+Exit Completely	pet.exitCompletely
+Export	setting.export
+FAQ	setting.faq
+FPS	theme.dataSource.framerate
+Fan	sysInfo.gpuFan
+Fan Control	serial.fanControl
+Fan Speed Control	serial.fanSpeedControl
+File	navbar.file
+File Transfer	serial.fileTrans
+File Upload	serial.fileManage
+File processing	serial.fileProcessing
+Filleted Corner	theme.filletedCorner
+Firmware Update	setting.firmwareUpdate
+Fixed Mode	pet.fixedMode
+Font Size	theme.fontSize
+GPU	device.gpu
+GPU Fans Speed	theme.dataSource.gpuFansSpeed
+GPU HZ	sysInfo.gpuHz
+GPU Hot Spot Temperature	theme.dataSource.gpuHotSpotTemp
+GPU Hz	sysInfo.gpuHz
+GPU Name	theme.dataSource.gpuName
+GPU Power	theme.dataSource.gpuPower
+GPU Temperature	sysInfo.gpuTemp
+GPU Usage	sysInfo.gpuUsage
+GPU 名稱	theme.dataSource.gpuName
+GPU 熱點溫度	theme.dataSource.gpuHotSpotTemp
+GPU 사용량	sysInfo.gpuUsage
+GPU 온도	sysInfo.gpuTemp
+GPU 파워	theme.dataSource.gpuPower
+GPU 팬	sysInfo.gpuFan
+GPU 팬 속도	theme.dataSource.gpuFansSpeed
+GPU佔用	sysInfo.gpuUsage
+GPU使用率	theme.dataSource.gpuRate
+GPU功率	theme.dataSource.gpuPower
+GPU占用	sysInfo.gpuUsage
+GPU型号	theme.dataSource.gpuName
+GPU温度	sysInfo.gpuTemp
+GPU溫度	sysInfo.gpuTemp
+GPU热点温度	theme.dataSource.gpuHotSpotTemp
+GPU頻率	sysInfo.gpuHz
+GPU频率	sysInfo.gpuHz
+GPU風扇轉速	sysInfo.gpuFan
+GPU風扇速度	theme.dataSource.gpuFansSpeed
+GPU风扇速度	theme.dataSource.gpuFansSpeed
+HH:MM	theme.dataSource.time2
+HH:MM:SS	theme.dataSource.time
+Hard Drive	device.hardDrive
+Hard disk	sysInfo.hardDiskUse
+Hardware	tab.hardware
+Hardware Load	pet.hardwareLoad
+Hardware Version	setting.hardwareVersion
+Height	theme.height
+High Definition Audio Codec	SystemSpecification.audioItem3
+Horizontally	theme.horizontally
+Icon	theme.img
+Import	theme.importTheme
+Import Failed	theme.importError
+Import Successful	theme.importSuccess
+Import Upgrade	setting.importUpdatePgk
+Import successful!	theme.dialogTitle.importRsult
+Inclination	theme.italicAngle
+Initial Angle	theme.initialAngle
+Initial Color	theme.startColor
+Invalid Theme	theme.importErrorMsg
+Is the cropping box restricted within the material range	serial.materialCroppingDescription
+Italic	theme.italic
+Keep Screen On	setting.timeoutNotClose
+Language	setting.lang
+Launch with Software	pet.launchWithsoftware
+Line	theme.line
+Line Chart	theme.lineChart
+Line Width	theme.lineWidth
+Log	navbar.log
+MAC Address	SystemSpecification.networkItem3
+MAC 주소	SystemSpecification.networkItem3
+MAC地址	SystemSpecification.networkItem3
+Main HardDisk Free	theme.dataSource.availablePrimaryDisk
+Main HardDisk Total	theme.dataSource.primaryDiskSize
+Main HardDisk Usage	theme.dataSource.primaryDiskRate
+Main HardDisk Used	theme.dataSource.UsedPrimaryDisk
+Material Added	serial.materialAdded
+Material Cropping	serial.materialCroppingTitle
+Max	theme.max
+Max TickCount	theme.maxTickCount
+Maximum Link Speed	SystemSpecification.networkItem4
+Meme	pet.meme
+Memory	device.memory
+Memory Channels Active	SystemSpecification.memoryItem4
+Memory Channels Supported	SystemSpecification.memoryItem3
+Memory Free	theme.dataSource.availableRAM
+Memory Speed	SystemSpecification.memory1Item4
+Memory Total	theme.dataSource.RAMSize
+Memory Type	SystemSpecification.memory1Item3
+Memory Usage	sysInfo.memUsage
+Memory Used	theme.dataSource.UsedRAM
+Min	theme.min
+Minimize	setting.minWidth
+Module Manufacturer	SystemSpecification.memory1Item5
+Module Number	SystemSpecification.memory1Item1
+Module Part Number	SystemSpecification.memory1Item6
+Module Size	SystemSpecification.memory1Item2
+Monitor	device.monitor
+Monitor Name	SystemSpecification.monitorItem1
+Monitor Name (Manuf)	SystemSpecification.monitorItem2
+Monitor Resolution	SystemSpecification.monitorItem4
+Motherboard	device.board
+Motherboard Chipset	SystemSpecification.motherboardItem2
+Motherboard Name	theme.dataSource.motherboard
+My Theme	theme.themeList
+NET	sysInfo.network
+Network Card	SystemSpecification.networkItem1
+New version available	setting.hasNewVersion
+No	btn.no
+Number Of Logical Processors	SystemSpecification.cpuItem3
+Number Of Processor Cores	SystemSpecification.cpuItem2
+Number Of Processor Packages (Physical)	SystemSpecification.cpuItem1
+Number of CPU Cores	SystemSpecification.cpuItem11
+Number of Logical CPUs	SystemSpecification.cpuItem12
+Open	setting.open
+Original Processor Frequency	SystemSpecification.cpuItem5
+Overview	tab.overview
+Pet Setting	tab.pet
+Please Choose A Theme !	theme.dialogTitle.chooseATheme
+Please enter text	pet.pleaseEnterText
+Please input control name	theme.inputControlName
+Please make sure the uploaded PNG/JPG/MP4 files do not exceed 20MB	upload.materialTipsContent
+Please save as another！	theme.dialogTitle.saveAsOther
+Please save the current theme first.	theme.nosaveTips2
+Please save the theme first !	theme.dialogTitle.saveTheme
+Please select  data source	theme.selectDataSource
+Please select a background first	theme.saveErrorMsg
+Please select font size	theme.selectFontSize
+Please select typeface	theme.selectTypeface
+Preset themes cannot be deleted!	theme.dialogTitle.undeletable
+Preset themes cannot be edited!	theme.dialogTitle.uneditable
+Processor Name	SystemSpecification.cpuItem4
+Prohibit deleting materials that have been used!	theme.dialogTitle.mediaIsUsed
+Pump Speed	theme.dataSource.waterPumpSpeed
+Question1	faq.title1
+Question2	faq.title2
+Question3	faq.title3
+Question4	faq.title4
+Question5	faq.title5
+Question6	faq.title6
+Question7	faq.title7
+Radius	theme.radius
+Recent Used Theme	theme.recentUseTheme
+Recover	pet.recover
+Request timeout! 	theme.dialogTitle.reqTimeOut
+Reset	theme.reset
+Reset code has been sent	serial.hasSendResetCode
+Revoke	theme.revoke
+Rotation Angle	theme.rotationAngle
+Save	theme.save
+Save As	pet.saveAs
+Save Theme	theme.saveTheme
+Save failed	theme.saveError
+Save will overwrite the original theme, are you sure to save?	theme.dialogTitle.coverTheme
+Screen	setting.screenOptions
+Screen Angle Control	serial.screenAngleControl
+Screen Brightness Control	serial.screenBrightnessControl
+Screen Control	serial.screenControl
+Screen Off When Exiting App	setting.timeoutOptions
+Screen Resolution	serial.resolution
+Select	theme.clickSelectImg
+Select Background	theme.bgMedia
+Select Icon	theme.selectImg
+Serial Number	SystemSpecification.monitorItem3
+Set	setting.set
+Set Failed	pet.setFailed
+Set Successfully	pet.setSuccess
+Setting	navbar.setting
+Show	setting.look
+Show Main Window	pet.showMainWindow
+Software Version	setting.appVersion
+Sound Card	device.soundCard
+Start Edit	serial.startEdit
+Start with Windows	setting.startup
+Status Bar	theme.bar
+Supported file formats: png, jpg, mp4 ...	upload.supportFiles
+Switch	pet.switch
+Switch Background	theme.switchBgImg
+System Volume	theme.dataSource.volume
+Temperature Unit	setting.tempUnit
+Text	theme.text
+Text Border Color	pet.textBorderColor
+Text Color	pet.textColor
+The Current Theme is in use and cannot be deleted!	theme.dialogTitle.inUseundeletable
+The current theme has not been saved. Do you want to switch themes?	theme.nosaveTips
+The device display turns off when Windows is locked	setting.lockWindowTurnOffScreen
+Theme	tab.theme
+Theme Imported Successfully	theme.importSuccessMsg
+Theme In Use	theme.dialogTitle.themeUsing
+Theme Name	theme.themeName
+Theme Preview	theme.themePreview
+Theme Selection	theme.themeChoose
+Theme Used	theme.dialogTitle.themeUsed
+Theme was Used	theme.dialogTitle.themeIsUsing
+This Theme is already in use	theme.deleteThemeErrorMsg
+This background is already in use	theme.deleteErrorMsg
+This will clear the current control and cannot be undone!	theme.tips2
+Tip	theme.tips
+Total Memory Size	SystemSpecification.memoryItem1
+Total Memory Size [MB]	SystemSpecification.memoryItem2
+Transfer complete!	upload.tips1
+Turn Screen Off	setting.timeoutClose
+Typeface	theme.typeface
+Underline	theme.underline
+Update	btn.update
+Update complete!	setting.updateSuccess
+Upload	sysInfo.upload
+Upload Background	theme.addbackground
+Upload Speed	sysInfo.uploadSpeed
+Uploading file...	upload.uploading
+Use	pet.use
+Vendor Description	SystemSpecification.networkItem2
+Version	setting.version
+Vertical	theme.verticalCenter
+Video Card	SystemSpecification.gpuItem3
+Video Chipset	SystemSpecification.gpuItem1
+Video Memory	SystemSpecification.gpuItem2
+Wake Device	setting.awake
+Wallpaper	pet.wallpaper
+Week(cn)	theme.dataSource.week
+Week(en)	theme.dataSource.week2
+Whether To Change Theme Background ?	theme.dialogTitle.whetherToUseThemeBg
+Whether To Reset Theme ?	theme.dialogTitle.whetherToResetTheme
+Whether To Save Theme?	theme.dialogTitle.whetherToSaveTheme
+Whether To Use Theme ?	theme.dialogTitle.whetherToUseTheme
+Whether to Delete this Theme?	theme.dialogTitle.whetherToDeleteTheme
+Whether to save as theme?	theme.dialogTitle.whetherToSaveAsTheme
+Width	theme.width
+X-coordinate	theme.xCoord
+X좌표	theme.xCoord
+Y-coordinate	theme.yCoord
+Yes	btn.yes
+Your material does not meet the requirements.	upload.materialTipsTitle
+Y좌표	theme.yCoord
+Zoom	pet.zoom
+add characters	theme.addCharacters
+content	faq.content1
+device	serial.device
+device was connected	device.connected
+device was disconnected	device.disconnected
+exit	navbar.exit
+free	sysInfo.free
+hard disk	sysInfo.hardDisk
+language change	navbar.changeLang
+memory	sysInfo.memory
+network speed	sysInfo.speed
+reset	serial.reset
+show log	navbar.showLog
+system information	sysInfo.sysInfo
+total	sysInfo.total
+total size	sysInfo.totalSize
+transfer speed	sysInfo.transferSpeed
+update	serial.update
+used	sysInfo.used
+used size	sysInfo.useSize
+week	theme.dataSource.week2
+x坐标	theme.xCoord
+x坐標	theme.xCoord
+y坐标	theme.yCoord
+y坐標	theme.yCoord
+上传	sysInfo.upload
+上传背景	theme.addbackground
+上传速度	sysInfo.uploadSpeed
+上傳	sysInfo.upload
+上傳速度	sysInfo.uploadSpeed
+下划线	theme.underline
+下劃線	theme.underline
+下載	sysInfo.download
+下載更新中	setting.downloadingUpdate
+下載速度	sysInfo.downloadSpeed
+下载	sysInfo.download
+下载更新中	setting.downloadingUpdate
+下载速度	sysInfo.downloadSpeed
+主板	device.board
+主板名称	SystemSpecification.motherboardItem1
+主板名稱	SystemSpecification.motherboardItem1
+主板型号	theme.dataSource.motherboard
+主板芯片	SystemSpecification.motherboardItem2
+主機板	device.board
+主機板型號	theme.dataSource.motherboard
+主硬盘使用率	theme.dataSource.primaryDiskRate
+主硬盘可用量	theme.dataSource.availablePrimaryDisk
+主硬盘已用量	theme.dataSource.UsedPrimaryDisk
+主硬盘总量	theme.dataSource.primaryDiskSize
+主硬盤使用率	theme.dataSource.primaryDiskRate
+主硬盤可用量	theme.dataSource.availablePrimaryDisk
+主硬盤已用量	theme.dataSource.UsedPrimaryDisk
+主硬盤總量	theme.dataSource.primaryDiskSize
+主題使用	theme.themeUse
+主題使用中...	theme.dialogTitle.themeUsing
+主題列表	theme.themeList
+主題名稱	theme.themeName
+主題已使用	theme.dialogTitle.themeUsed
+主題無效	theme.importErrorMsg
+主題編輯	tab.theme
+主題编辑	tab.theme
+主題選擇	theme.themeChoose
+主題預覽	theme.themePreview
+主题使用	theme.themeUse
+主题使用中...	theme.dialogTitle.themeUsing
+主题列表	theme.themeList
+主题名称	theme.themeName
+主题已使用	theme.dialogTitle.themeUsed
+主题无效	theme.importErrorMsg
+主题选择	theme.themeChoose
+主题预览	theme.themePreview
+亮度設定	serial.screenBrightnessControl
+亮度设置	serial.screenBrightnessControl
+休眠&喚醒	setting.screenOptions
+传输完成！	upload.uploadSuccess
+传输速度	sysInfo.transferSpeed
+使用	pet.use
+保存	theme.save
+保存主題	theme.saveTheme
+保存主題错误	theme.saveError
+保存主题	theme.saveTheme
+保存主题失败	theme.saveError
+保存将覆盖原主题，确定保存吗？	theme.dialogTitle.coverTheme
+保存將覆蓋原主題，確定保存嗎？	theme.dialogTitle.coverTheme
+倾斜	theme.italic
+倾斜角度	theme.italicAngle
+傳輸完成！	upload.uploadSuccess
+傳輸速度	sysInfo.transferSpeed
+傾斜	theme.italic
+傾斜角度	theme.italicAngle
+內存使用率	theme.dataSource.RAMRate
+关于	about.about1
+关闭	btn.close
+内存	device.memory
+内存使用率	theme.dataSource.RAMRate
+内存占用	sysInfo.memUsage
+内存容量	SystemSpecification.memory1Item2
+内存类型	SystemSpecification.memory1Item3
+内容	faq.content1
+分辨率	SystemSpecification.monitorItem4
+切换背景	theme.switchBgImg
+切換背景	theme.switchBgImg
+创建主题	theme.createNewTheme
+删除	theme.delete
+删除主题	theme.deleteTheme
+删除失败	theme.deleteError
+刪除	theme.delete
+刪除主題	theme.deleteTheme
+刪除失敗	theme.deleteError
+刪除已被使用	theme.deleteThemeErrorMsg
+剩余	sysInfo.free
+剩餘	sysInfo.free
+創建主題	theme.createNewTheme
+加粗	theme.bold
+匯入主題成功	theme.importSuccessMsg
+匯入失敗	theme.importError
+匯入成功	theme.importSuccess
+升級	serial.update
+升级	serial.update
+半径	theme.radius
+半徑	theme.radius
+单击此处选择一个文件	upload.fileTips2
+厂商	SystemSpecification.memory1Item5
+发现新版本	setting.hasNewVersion
+取消	btn.cancel
+另存为	pet.saveAs
+另存為	pet.saveAs
+可用内存	theme.dataSource.availableRAM
+名称	SystemSpecification.cpuItem1
+名處理器稱	SystemSpecification.cpuItem4
+否	btn.no
+唤醒设备	setting.awake
+喚醒設備	setting.awake
+固件升级	setting.firmwareUpdate
+固定模式	pet.fixedMode
+图标	theme.img
+图表	theme.chart
+图表类型	theme.chartType
+圆弧宽度	theme.arcWidth
+圆角	theme.filletedCorner
+圓弧寬度	theme.arcWidth
+圓角	theme.filletedCorner
+圖標	theme.img
+圖表	theme.chart
+圖表類型	theme.chartType
+垂直居中	theme.verticalCenter
+型号	SystemSpecification.diskItem1
+壁紙	pet.wallpaper
+壁纸	pet.wallpaper
+声卡	device.soundCard
+处理器个數	SystemSpecification.cpuItem1
+处理器名称	SystemSpecification.cpuItem4
+复制	theme.copy
+复制图档	pet.copyImage
+字体	theme.typeface
+字号大小	theme.fontSize
+字號大小	theme.fontSize
+字體	theme.typeface
+完全退出	pet.exitCompletely
+容量	SystemSpecification.diskItem3
+容量[MB]	SystemSpecification.diskItem4
+宽度	theme.width
+寬度	theme.width
+对齐	theme.align
+导入主題	theme.importTheme
+导入主题	theme.importTheme
+导入主题成功	theme.importSuccessMsg
+导入升级包	setting.importUpdatePgk
+导入失败	theme.importError
+导入成功	theme.importSuccess
+导入成功！	theme.dialogTitle.importRsult
+导出	setting.export
+导出主題	theme.exportTheme
+导出主题	theme.exportTheme
+将会清空当前控件,不能撤销！	theme.tips2
+将文件拖到此处上传	upload.fileTips1
+將會清除當前控件,無法撤銷！	theme.tips2
+將檔案拖到此處上傳	upload.fileTips1
+對齊	theme.align
+導入升級包	setting.importUpdatePgk
+導入成功！	theme.dialogTitle.importRsult
+導出	setting.export
+屏幕控制	serial.screenControl
+屏幕最小化	setting.minWidth
+屏幕选项	setting.screenOptions
+屏端版本	setting.hardwareVersion
+已使用	sysInfo.used
+已使用大小	sysInfo.useSize
+已发送指令	setting.sendCommand
+已发送重启指令	serial.hasSendResetCode
+已用内存	theme.dataSource.UsedRAM
+已發送重啟指令	serial.hasSendResetCode
+序列号	SystemSpecification.diskItem2
+应用主题	theme.useTheme
+开关	pet.switch
+开始编辑	serial.startEdit
+开机自启动	setting.startup
+弧形条	theme.arc
+弧形條	theme.arc
+当前主题	theme.currentTheme
+当前主题未保存，是否切换主题	theme.nosaveTips
+当前主题正在使用	theme.dialogTitle.themeIsUsing
+当前主题正在使用不可删除！	theme.dialogTitle.inUseundeletable
+当前控件	theme.currentControlList
+当前素材被引用，不可删除！	theme.dialogTitle.mediaIsUsed
+復位	serial.reset
+总内存	theme.dataSource.RAMSize
+总内存容量	SystemSpecification.memoryItem1
+总内存容量[MB]	SystemSpecification.memoryItem2
+总大小	sysInfo.totalSize
+总数	sysInfo.total
+恢复	pet.recover
+恢復	pet.recover
+您的材料不符合要求	upload.materialTipsTitle
+應用主題	theme.useTheme
+打开	setting.open
+打開	setting.open
+指令已發送	setting.sendCommand
+控件信息	theme.controlInfo
+控件列表	theme.controlList
+控件名称	theme.controlName
+控件名稱	theme.controlName
+控件詳情	theme.controlInfo
+控件选择	theme.controlSelect
+控件選擇	theme.controlSelect
+提示	theme.tips
+插槽	SystemSpecification.memoryItem3
+撤銷	theme.revoke
+撤销	theme.revoke
+支持上传文件为：png,jpg,mp4...	upload.supportFiles
+支援上傳檔案為：png,jpg,mp4...	upload.supportFiles
+散热风扇速度	theme.dataSource.cpuFansSpeed
+散熱風扇速度	theme.dataSource.cpuFansSpeed
+数据	theme.data
+数据源	theme.dataSource.dataSource
+數據	theme.data
+數據源	theme.dataSource.dataSource
+文件	navbar.file
+文件上传中......	upload.uploading
+文件传输	serial.fileTrans
+文件处理中	serial.fileProcessing
+文件處理中	serial.fileProcessing
+文字	theme.characters
+文字边框顏色	pet.textBorderColor
+文字邊框顏色	pet.textBorderColor
+文字顏色	pet.textColor
+文本	theme.text
+文파일 업로드 중...	upload.uploading
+旋轉角度	theme.rotationAngle
+旋转角度	theme.rotationAngle
+日志	navbar.log
+日志展示	navbar.showLog
+日期	theme.dataSource.date
+日誌	navbar.log
+日誌展示	navbar.showLog
+时分	theme.dataSource.time2
+时分秒	theme.dataSource.time
+星期	theme.dataSource.week
+是	btn.yes
+是否使用主題?	theme.dialogTitle.whetherToUseTheme
+是否使用主题?	theme.dialogTitle.whetherToUseTheme
+是否保存主題？	theme.dialogTitle.whetherToSaveTheme
+是否保存主题？	theme.dialogTitle.whetherToSaveTheme
+是否切换背景?	theme.dialogTitle.whetherToUseThemeBg
+是否切換背景?	theme.dialogTitle.whetherToUseThemeBg
+是否删除该主题？	theme.dialogTitle.whetherToDeleteTheme
+是否刪除該主題？	theme.dialogTitle.whetherToDeleteTheme
+是否另存主題？	theme.dialogTitle.whetherToSaveAsTheme
+是否另存主题？	theme.dialogTitle.whetherToSaveAsTheme
+是否重置主題？	theme.dialogTitle.whetherToResetTheme
+是否重置主题？	theme.dialogTitle.whetherToResetTheme
+是否限制裁剪框在素材範圍内	serial.materialCroppingDescription
+是否限制裁剪框在素材范围内	serial.materialCroppingDescription
+显卡	device.gpu
+显卡名称	SystemSpecification.gpuItem3
+显卡芯片	SystemSpecification.gpuItem1
+显卡风扇转速	sysInfo.gpuFan
+显存	SystemSpecification.gpuItem2
+显示主窗口	pet.showMainWindow
+显示器	device.monitor
+显示器(厂商)	SystemSpecification.monitorItem2
+显示器名称	SystemSpecification.monitorItem1
+時分	theme.dataSource.time2
+時分秒	theme.dataSource.time
+更新	btn.update
+更新完成！	setting.updateSuccess
+最上层显示	pet.alwaysOnTop
+最上層顯示	pet.alwaysOnTop
+最大值	theme.max
+最大刻度数	theme.maxTickCount
+最大刻度數	theme.maxTickCount
+最小值	theme.min
+最近使用主題	theme.recentUseTheme
+查看	setting.look
+柱状图	theme.barChart
+柱狀圖	theme.barChart
+核心数	SystemSpecification.cpuItem2
+核心數	SystemSpecification.cpuItem2
+桌宠設定	tab.pet
+桌宠设置	tab.pet
+梗图	pet.meme
+梗圖	pet.meme
+检查升级	setting.checkVersion
+检查更新中......	setting.checkVersionLoading
+模块编号	SystemSpecification.memory1Item1
+檔案	navbar.file
+檔案上傳中......	upload.uploading
+檔案傳輸	serial.fileTrans
+檢查升級	setting.checkVersion
+檢查更新中......	setting.checkVersionLoading
+水冷主題	tab.theme2
+水平居中	theme.horizontally
+水泵速度	theme.dataSource.waterPumpSpeed
+添加文本	theme.addCharacters
+温度单位	setting.tempUnit
+溫度單位	setting.tempUnit
+激活插槽	SystemSpecification.memoryItem4
+点击上传	upload.fileTips3
+点击查看	upload.tips2
+热设计功耗(TDP)	SystemSpecification.cpuItem9
+熱功耗(TDP)	SystemSpecification.cpuItem9
+版本号	setting.version
+版本更新	setting.checkVersionBtn
+版本號	setting.version
+状态条	theme.bar
+状态概览	tab.overview
+狀態條	theme.bar
+狀態概覽	tab.overview
+獲取最新版本	setting.getLatest
+當前主題	theme.currentTheme
+當前主題未保存，是否切換主題？	theme.nosaveTips
+當前主題正在使用	theme.dialogTitle.themeIsUsing
+當前主題正在使用不可刪除！	theme.dialogTitle.inUseundeletable
+當前控件	theme.currentControlList
+當前素材被引用，不可刪除！	theme.dialogTitle.mediaIsUsed
+疑問一	faq.title1
+疑問七	faq.title7
+疑問三	faq.title3
+疑問二	faq.title2
+疑問五	faq.title5
+疑問六	faq.title6
+疑問四	faq.title4
+疑难解答	setting.faq
+疑難解答	setting.faq
+發現新版本	setting.hasNewVersion
+硬件信息	tab.hardware
+硬件负载	pet.hardwareLoad
+硬盘	device.hardDrive
+硬盘占用	sysInfo.hardDiskUse
+硬盘型号	theme.dataSource.diskName
+硬盘温度	theme.dataSource.diskTemp
+硬碟	device.hardDrive
+硬碟佔用	sysInfo.hardDiskUse
+硬體資訊	tab.hardware
+硬體负載	pet.hardwareLoad
+确定	btn.confirm
+确认	theme.comfirm
+确认删除该主题？	theme.deleteTips
+确认删除？	theme.deleteBgTips
+確定	btn.confirm
+確定刪除此主題嗎？	theme.deleteTips
+確認	theme.comfirm
+確認刪除？	theme.deleteBgTips
+磁碟機型號	theme.dataSource.diskName
+磁碟機溫度	theme.dataSource.diskTemp
+简体中文	setting.lang_zh
+簡體中文	setting.lang_zh
+系統資訊	sysInfo.sysInfo
+系統音量	theme.dataSource.volume
+系统信息	sysInfo.sysInfo
+系统锁定后设备休眠	setting.lockWindowTurnOffScreen
+系统音量	theme.dataSource.volume
+素材已上传至背景库	upload.tips1
+素材已上傳至背景庫	upload.tips1
+素材已添加	serial.materialAdded
+素材裁剪	serial.materialCroppingTitle
+結束角度	theme.endAngle
+結束顏色	theme.endColor
+網卡	device.netCard
+網絡	sysInfo.network
+網速	sysInfo.speed
+線圖	theme.lineChart
+線段寬度	theme.lineWidth
+線程數	SystemSpecification.cpuItem3
+編輯主題	theme.themeEdit
+縮放	pet.zoom
+總内存	theme.dataSource.RAMSize
+總大小	sysInfo.totalSize
+總數	sysInfo.total
+线图	theme.lineChart
+线段宽度	theme.lineWidth
+线程数	SystemSpecification.cpuItem3
+结束角度	theme.endAngle
+结束颜色	theme.endColor
+编码器硬件ID	SystemSpecification.audioItem4
+编辑主题	theme.themeEdit
+缩放	pet.zoom
+网卡	device.netCard
+网络	sysInfo.network
+网速	sysInfo.speed
+聲卡	device.soundCard
+背景切换中...	theme.dialogTitle.bgChanging
+背景切換中...	theme.dialogTitle.bgChanging
+背景已切换	theme.dialogTitle.bgChanged
+背景已切換	theme.dialogTitle.bgChanged
+背景未选择	theme.saveErrorMsg
+背景未選擇	theme.saveErrorMsg
+背景素材上传	serial.fileManage
+背景素材上傳	serial.fileManage
+背景設置	theme.BgImgSet
+背景设置	theme.BgImgSet
+背景顏色	pet.backgroundColor
+背景颜色	theme.bgColor
+自定义主题	theme.customTheme
+自定義主題	theme.customTheme
+获取最新版本	setting.getLatest
+複製	theme.copy
+複製圖片	pet.copyImage
+角度設定	serial.screenAngleControl
+角度设置	serial.screenAngleControl
+解析度	serial.resolution
+記憶體	device.memory
+記憶體佔用	sysInfo.memUsage
+設備	serial.device
+設備休眠	setting.sleep
+設備列表	serial.deviceList
+設備未連接	setting.noDevice
+設備資訊	tab.device
+設定	navbar.setting
+設置失敗	pet.setFailed
+設置成功	pet.setSuccess
+該背景已被使用	theme.deleteErrorMsg
+語言	setting.lang
+語言切換	navbar.changeLang
+請先保存主題	theme.dialogTitle.saveTheme
+請先保存當前	theme.nosaveTips2
+請求超時！	theme.dialogTitle.reqTimeOut
+請添加控件或背景!	theme.dialogTitle.addControl
+請輸入控件名稱	theme.inputControlName
+請輸入文字	pet.pleaseEnterText
+請選擇一個主題！	theme.dialogTitle.chooseATheme
+請選擇字號	theme.selectFontSize
+請選擇字體	theme.selectTypeface
+請選擇數據源	theme.selectDataSource
+设备	serial.device
+设备休眠	setting.sleep
+设备信息	tab.device
+设备列表	serial.deviceList
+设备已断开	device.disconnected
+设备已斷開	device.disconnected
+设备已连接	device.connected
+设备已連接	device.connected
+设备未连接	setting.noDevice
+设备重置	serial.reset
+设置	navbar.setting
+设置失败	pet.setFailed
+设置成功	pet.setSuccess
+该主题使用中	theme.deleteThemeErrorMsg
+该背景已被使用	theme.deleteErrorMsg
+语言	setting.lang
+语言切换	navbar.changeLang
+请先保存主题	theme.dialogTitle.saveTheme
+请先保存当前主题	theme.nosaveTips2
+请求超时！	theme.dialogTitle.reqTimeOut
+请添加控件或背景!	theme.dialogTitle.addControl
+请输入控件名称	theme.inputControlName
+请输入文字	pet.pleaseEnterText
+请选择一个主题！	theme.dialogTitle.chooseATheme
+请选择字体	theme.selectTypeface
+请选择字号	theme.selectFontSize
+请选数据源	theme.selectDataSource
+起始角度	theme.initialAngle
+起始顏色	theme.startColor
+起始颜色	theme.startColor
+軟體版本	setting.appVersion
+轉速設定	serial.fanSpeedControl
+转速设置	serial.fanSpeedControl
+软件版本	setting.appVersion
+近期使用的主题	theme.recentUseTheme
+返回	btn.back
+连接速度	SystemSpecification.networkItem4
+退出	navbar.exit
+退出按钮	setting.closeBtn
+退出軟件	setting.exit
+退出软件	setting.exit
+退出软件不息屏	setting.timeoutNotClose
+退出软件息屏	setting.timeoutClose
+退出软件设置	setting.timeoutOptions
+选择	theme.clickSelectImg
+选择图标	theme.selectImg
+选择背景	theme.bgMedia
+速度	SystemSpecification.memory1Item4
+選擇	theme.clickSelectImg
+選擇圖標	theme.selectImg
+選擇背景	theme.bgMedia
+重置	theme.reset
+锁定Windows設備休眠	setting.lockWindowTurnOffScreen
+開始編輯	serial.startEdit
+開機自啟動	setting.startup
+開關	pet.switch
+關於	about.about1
+關閉	btn.close
+關閉按鈕	setting.closeBtn
+问题一	faq.title1
+问题七	faq.title7
+问题三	faq.title3
+问题二	faq.title2
+问题五	faq.title5
+问题六	faq.title6
+问题四	faq.title4
+随软件启动	pet.launchWithsoftware
+隨軟件啟動	pet.launchWithsoftware
+離開應用程式不息屏	setting.timeoutNotClose
+離開應用程式息屏	setting.timeoutClose
+離開應用程式是否息屏	setting.timeoutOptions
+零件编号	SystemSpecification.memory1Item6
+韌體升級	setting.firmwareUpdate
+音频硬件ID	SystemSpecification.audioItem2
+音频编码器	SystemSpecification.audioItem3
+音频适配器	SystemSpecification.audioItem1
+預設主題不可刪除！	theme.dialogTitle.undeletable
+預設主題不可编辑！	theme.dialogTitle.uneditable
+預設主題只能另存！	theme.dialogTitle.saveAsOther
+顏色	theme.color
+顯卡名稱	SystemSpecification.gpuItem3
+顯卡芯片	SystemSpecification.gpuItem1
+顯卡記憶體	SystemSpecification.gpuItem2
+顯示主視窗	pet.showMainWindow
+顯示卡	device.gpu
+顯示器	device.monitor
+预设主题不可删除！	theme.dialogTitle.undeletable
+预设主题不可编辑！	theme.dialogTitle.uneditable
+预设主题只能另存！	theme.dialogTitle.saveAsOther
+颜色	theme.color
+風扇控制	serial.fanControl
+风扇控制	serial.fanControl
+高度	theme.height
+點擊上傳	upload.fileTips3
+點擊查看	upload.tips2
+點擊此處選擇一個檔案	upload.fileTips2
+가로 화면	serial.rowScreen
+가져오기 성공!	theme.dialogTitle.importRsult
+개요	tab.overview
+고선명 오디오 코덱	SystemSpecification.audioItem3
+곡선 띠	theme.arc
+공급업체 설명	SystemSpecification.networkItem2
+귀하의 자료가 요구 사항을 충족하지 않습니다.	upload.materialTipsTitle
+그래픽 유형	SystemSpecification.gpuItem4
+글꼴 크기	theme.fontSize
+글자크기를선택해주세요	theme.selectFontSize
+기록	navbar.log
+기록 표시	navbar.showLog
+기본 하드 디스크 사용량	theme.dataSource.uploadSpeed
+기본 하드 디스크 합계	theme.dataSource.downloadSpeed
+기울기	theme.italicAngle
+끝 각도	theme.endAngle
+끝 색	theme.endColor
+날짜	theme.dataSource.date
+내보내기	setting.log
+내용	faq.content1
+냉각 팬 속도	theme.dataSource.cpuFansSpeed
+네트워크	sysInfo.network
+네트워크 속도	sysInfo.speed
+네트워크 카드	SystemSpecification.networkItem1
+논리 프로세서 수	SystemSpecification.cpuItem3
+논리적 CPU 수	SystemSpecification.cpuItem13
+높이	theme.height
+다른 이름으로 저장	theme.saveAs
+다른 이름으로 저장하십시오.	theme.dialogTitle.saveAsOther
+다운로드	sysInfo.download
+다운로드 속도	sysInfo.downloadSpeed
+닫기	btn.close
+닫기 버튼	setting.closeBtn
+데이터	theme.data
+데이터 소스	theme.dataSource.dataSource
+데이터 소스를 선택하십시오	theme.selectDataSource
+뒤로	btn.back
+드라이브 모델	SystemSpecification.diskItem1
+드라이브 용량	SystemSpecification.diskItem3
+드라이브 용량 [MB]	SystemSpecification.diskItem4
+드라이브 일련 번호	SystemSpecification.diskItem2
+리셋	serial.reset
+마더보드 칩셋	SystemSpecification.motherboardItem2
+메모리	device.memory
+메모리 사용량	sysInfo.memUsage
+메모리 속도	SystemSpecification.memory1Item4
+메모리 유형	SystemSpecification.memory1Item3
+메모리 잔량	theme.dataSource.availableRAM
+메모리 채널 활성화	SystemSpecification.memoryItem4
+메모리 합계	theme.dataSource.RAMSize
+메인 하드 디스크 잔량	theme.dataSource.availablePrimaryDisk
+메인보드	device.board
+모니터	device.monitor
+모니터 이름	SystemSpecification.monitorItem1
+모니터 이름(생산자)	SystemSpecification.monitorItem2
+모듈 번호	SystemSpecification.memory1Item1
+모듈 부품 번호	SystemSpecification.memory1Item6
+모듈 제조업체	SystemSpecification.memory1Item5
+모듈 크기	SystemSpecification.memory1Item2
+문자	theme.characters
+문자 추가	theme.addCharacters
+미리 설정된 테마는 삭제할 수 없습니다!	theme.dialogTitle.undeletable
+미리 설정된 테마는 편집할 수 없습니다!	theme.dialogTitle.uneditable
+밑줄	theme.underline
+반지름	theme.radius
+배경 선택	theme.bgMedia
+배경 세트	theme.BgImgSet
+배경 전환	theme.switchBgImg
+배경색	theme.bgColor
+백그라운드 전환...	theme.dialogTitle.bgChanging
+백그라운드 전환됨	theme.dialogTitle.bgChanged
+버전	setting.version
+볼드	theme.bold
+비디오 메모리	SystemSpecification.gpuItem2
+비디오 칩셋	SystemSpecification.gpuItem1
+비디오 카드	SystemSpecification.gpuItem3
+사용 중인 테마	theme.dialogTitle.themeUsing
+사용된 기본 하드 디스크	theme.dataSource.UsedPrimaryDisk
+사용된 메모리	theme.dataSource.UsedRAM
+사용된 크기	sysInfo.useSize
+사용된 테마	theme.dialogTitle.themeUsed
+사용됨	sysInfo.used
+사용자 정의 테마	theme.customTheme
+사운드 카드	device.soundCard
+삭제	theme.delete
+상태 표시줄	theme.bar
+새 버전 사용 가능	setting.hasNewVersion
+색상	theme.color
+서체	theme.typeface
+서체를 선택해주세요	theme.selectTypeface
+선도	theme.lineChart
+선택 아이콘 클릭	theme.clickSelectImg
+선택하십시오	navbar.select
+설정	navbar.setting
+세그먼트 너비	theme.lineWidth
+세로 화면	serial.colScreen
+소재 내에서 자르기 상자 제한 여부	serial.materialCroppingDescription
+스크린 컨트롤	serial.screenControl
+시간	theme.dataSource.time
+시스템 정보	sysInfo.sysInfo
+아니오	btn.no
+아이콘	theme.img
+아이콘 선택	theme.selectImg
+언어	setting.lang
+언어변경	navbar.changeLang
+업데이트	btn.update
+업데이트 다운로드 중	setting.downloadingUpdate
+업데이트 완료!	setting.updateSuccess
+업데이트 확인	setting.checkVersion
+업데이트 확인 중...	setting.checkVersionLoading
+업로드	sysInfo.upload
+업로드 속도	sysInfo.uploadSpeed
+업로드된 PNG/JPG/MP4/AVI 파일은 20MB를 초과하지 않고 해상도가 1080p 이하인지 확인하시기 바랍니다.	upload.materialTipsContent
+업로드하려면 클릭하십시오	upload.fileTips3
+업로드할 파일을 여기로 끌어다 놓기	upload.fileTips1
+열기	setting.open
+영어	setting.lang_en
+예	btn.yes
+오디오 어댑터	SystemSpecification.audioItem1
+오디오 컨트롤러 하드웨어 ID	SystemSpecification.audioItem2
+오디오 코덱 하드웨어 ID	SystemSpecification.audioItem4
+온도 단위	setting.tempUnit
+요청 시간 초과!	theme.dialogTitle.reqTimeOut
+원본 프로세서 주파수	SystemSpecification.cpuItem5
+원본 프로세서 주파수[MHz]	SystemSpecification.cpuItem6
+윈도우와 함께 시작	setting.startup
+이 테마를 삭제하시겠습니까?	theme.dialogTitle.whetherToDeleteTheme
+이탤릭	theme.italic
+일련 번호	SystemSpecification.monitorItem3
+일주일	theme.dataSource.week
+자료 추가됨	serial.materialAdded
+자료 크롭	serial.materialCroppingTitle
+잔여	sysInfo.free
+장치	tab.device
+장치 연결이 해제되었습니다	device.disconnected
+장치가 연결되었습니다	device.connected
+저장	theme.save
+저장하면 원래 테마를 덮어씁니다. 저장하시겠습니까?	theme.dialogTitle.coverTheme
+전송 속도	sysInfo.transferSpeed
+전송 완료!	upload.uploadSuccess
+정렬	theme.align
+제어명을 입력해주세요	theme.inputControlName
+종료	navbar.exit
+주상도	theme.barChart
+중국어(간체)	setting.lang_zh
+지원되는 메모리 채널	SystemSpecification.memoryItem3
+지원되는 파일 형식: png, jpg, mp4, avi...	upload.supportFiles
+질문1	faq.title1
+질문2	faq.title2
+질문3	faq.title3
+질문4	faq.title4
+질문5	faq.title5
+질문6	faq.title6
+질문7	faq.title7
+차트	theme.chart
+차트 유형	theme.chartType
+채워진 모서리	theme.filletedCorner
+체크	setting.checkVersionBtn
+초기 각도	theme.initialAngle
+초기 색상	theme.startColor
+총 메모리 크기	SystemSpecification.memoryItem1
+총 메모리 크기[MB]	SystemSpecification.memoryItem2
+총사이즈	sysInfo.totalSize
+총합	sysInfo.total
+최근 사용 테마	theme.recentUseTheme
+최대	theme.max
+최대 눈금	theme.maxTickCount
+최대 링크 속도	SystemSpecification.networkItem4
+최소	theme.min
+최소화	setting.minWidth
+취소	btn.cancel
+컨트롤 또는 배경을 추가하십시오!	theme.dialogTitle.addControl
+컨트롤 선택	theme.controlSelect
+컨트롤 이름	theme.controlName
+컴퓨터 브랜드 이름	SystemSpecification.motherboardItem1
+클립의 배율을 선택하십시오.	upload.selectRatio
+테마 가져오기	theme.importTheme
+테마 내보내기	theme.exportTheme
+테마 미리보기	theme.themePreview
+테마 배경을 변경하시겠습니까?	theme.dialogTitle.whetherToUseThemeBg
+테마 삭제	theme.deleteTheme
+테마 선택	theme.themeChoose
+테마 편집	theme.themeEdit
+테마가 사용되었습니다	theme.dialogTitle.themeIsUsing
+테마로 저장하겠습니까?	theme.dialogTitle.whetherToSaveAsTheme
+테마를 리셋 하시겠습니까?	theme.dialogTitle.whetherToResetTheme
+테마를 먼저 저장해 주세요!	theme.dialogTitle.saveTheme
+테마를 사용하시겠습니까?	theme.dialogTitle.whetherToUseTheme
+테마를 선택해주세요!	theme.dialogTitle.chooseATheme
+테마를 저장 하시겠습니까?	theme.dialogTitle.whetherToSaveTheme
+텍스트	theme.text
+텍스트 추가	theme.addText
+파일	navbar.file
+파일 관리	serial.fileManage
+파일 전송	serial.fileTrans
+파일 처리중	serial.fileProcessing
+파일을 먼저 업로드하십시오！	upload.uploadFile
+파일을 선택하려면 여기를 클릭하십시오	upload.fileTips2
+팬 속도 조절	serial.fanSpeedControl
+팬 컨트롤	serial.fanControl
+펌프	sysInfo.cpuFan
+펌프 속도	theme.dataSource.waterPumpSpeed
+편집 시작	serial.startEdit
+폭	theme.width
+표시	setting.look
+프로세서 이름	SystemSpecification.cpuItem4
+프로세서 코어 수	SystemSpecification.cpuItem2
+프로세서 패키지 수(물리적)	SystemSpecification.cpuItem1
+하드 드라이브	device.hardDrive
+하드 디스크	sysInfo.hardDisk
+하드디스크 사용량	sysInfo.hardDiskUse
+하드웨어	tab.hardware
+해상도	SystemSpecification.monitorItem4
+현재 소재가 인용되어 삭제불가!	theme.dialogTitle.mediaIsUsed
+현재 장치	navbar.currentDevice
+현재 장치 없음	navbar.noDevice
+현재 테마	theme.currentTheme
+현재 테마가 사용 중이므로 삭제할 수 없습니다!	theme.dialogTitle.inUseundeletable
+호 너비	theme.arcWidth
+화면 각도 조절	serial.screenAngleControl
+화면 밝기 조절	serial.screenBrightnessControl
+확인	btn.confirm
+회전 각도	theme.rotationAngle

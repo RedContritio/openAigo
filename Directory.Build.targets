@@ -1,0 +1,44 @@
+<Project>
+
+  <!-- 本项目仅面向 Windows x64（net11.0-windows + PlatformTarget=x64）：
+       构建输出跳过 Android / Linux / macOS / ARM64 / x86 运行库及原生 MonoPosixHelper，
+       减少 build/out 冗余体积约 30%。 -->
+  <Target Name="PruneNonWinX64RuntimeAssets" AfterTargets="ResolvePackageAssets;ResolveReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+        Condition="$([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\android', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\linux', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\osx', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\maccatalyst', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\unix', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\win-arm64', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.DestinationSubDirectory)').StartsWith('runtimes\win-x86', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').Contains('MonoPosixHelper'))" />
+      <None Remove="@(None)"
+        Condition="$([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\android', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\linux', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\osx', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\maccatalyst', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\unix', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\win-arm64', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes\win-x86', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(None.Filename)').Contains('MonoPosixHelper'))" />
+    </ItemGroup>
+  </Target>
+
+  <!-- 同步裁剪 dotnet publish 阶段的非 Windows x64 产物 -->
+  <Target Name="PruneNonWinX64PublishAssets" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\android', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\linux', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\osx', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\maccatalyst', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\unix', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\win-arm64', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes\win-x86', System.StringComparison.OrdinalIgnoreCase))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.Filename)').Contains('MonoPosixHelper'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,59 @@
+## Index-1efd847e.js  30085 bytes
+   comp : Index
+   cn   : 开始录制 / 结束录制 / 视频展示 / 视频源选择 / 请选择屏幕 / 请选择录制屏幕
+## Index-93b35d9b.js  4317 bytes
+   comp : Index
+## Index-9af9d6ec.js  2811 bytes
+   comp : Index
+## Index-aa8e0017.js  33933 bytes
+   comp : Index
+   cn   : 删除
+## Index-e6d37966.js  8504 bytes
+   comp : Index, ThemeEditor
+   cn   : 未检测到设备连接
+## Index-f911b9b9.js  32615 bytes
+   comp : Circle, Index, LineProgress, Net
+## Loading-31cbb8cf.js  1856 bytes
+   comp : Dialog, Loading
+## apiHelper-34861b6e.js  128949 bytes
+   comp : ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AsyncComponentWrapper, Back, BaseTransition, Calendar, CaretRight, CaretTop
+## back-132d4819.js  77 bytes
+## captureView-5ea1c507.js  1965 bytes
+## formatThemeData-03ad5e52.js  718 bytes
+## graph-6a2ba91f.js  3417 bytes
+   cn   : 播放视频出错 / 更新数据出错 / 更新画布 / 添加画布 / 移除画布
+## index-25bf9207.js  21661 bytes
+   comp : ElBadge, ElConfigProvider, ElIcon, ElMessage
+## index-7d471f67.js  9536 bytes
+   cn   : 繁體中文 / 警告
+## index-921d588a.js  1026657 bytes
+   cn   : 一月 / 七月 / 三月 / 主题河流图 / 九月 / 二月 / 五月 / 仪表盘图 / 保存为图片 / 保持选择 / 全选 / 八月 / 六月 / 关系图
+## index-cafd6d54.js  161416 bytes
+   comp : ElCheckbox, ElCheckboxButton, ElCheckboxGroup, ElCollectionItem, ElFocusTrap, ElOnlyChild, ElPopover, ElPopper, ElPopperArrow, ElPopperContent
+   cn   : 一月 / 七月 / 三月 / 上个月 / 上传 / 上传背景 / 上传速度 / 上個月 / 上傳 / 上傳速度 / 下个月 / 下個月 / 下划线 / 下劃線
+## index-cc5d21b0.js  44414 bytes
+   i18n : btn, serial
+   cn   : 添加成功 / 添加素材
+## index-d1235a07.js  4863 bytes
+## index-ed981a3e.js  18832 bytes
+   comp : BackgroundDrawer, ThemeEditor
+   cn   : 未检测到设备连接
+## index.vue_vue_type_script_setup_true_lang-7787de15.js  569596 bytes
+   comp : INC, TextNode
+   cn   : 一体化软件版本 / 亮度 / 传递按键编码 / 伽马矫正 / 动画控制 / 变量指针 / 复位类型 / 宋体 / 对比度 / 屏幕的旋转方向 / 帧率 / 异常记录 / 异常记录页面序号 / 当前页面序号
+## main-45b86b52.js  700026 bytes
+   comp : DatePickerMonthRange, DateTable, DropdownItemImpl, ElAlert, ElAside, ElAutoResizer, ElAvatar, ElBreadcrumb, ElBreadcrumbItem, ElButton
+   cn   : 主题加载中 / 取消 / 确定 / 这个是内容
+## meme-8a850a8b.js  292491 bytes
+   i18n : pet
+   cn   : 微软雅黑
+## normal-4e3cef8e.js  902 bytes
+## notice-05966268.js  169 bytes
+## pet-e6f92f65.js  12376 bytes
+## renderer-87df6132.js  8930 bytes
+## role-45e7e7b9.js  507 bytes
+   cn   : 角色
+## themeData-f850a538.js  32567 bytes
+   cn   : 添加文本 / 阿里巴巴普惠体
+## wallpaper-76294b8c.js  1697 bytes
+   i18n : pet

@@ -1,0 +1,24 @@
+# 本地素材（体积大 / 版权原因，不入库）
+_local/
+# 录包目录只在仓库根上：写成 `session/` 会连 src/Aigo.Transport/Session/ 一起忽略
+# （Windows 上大小写不敏感），那会把 Link.cs、Backdrop.cs 漏出仓库。
+/session/
+*.bin
+payload.7z
+aigo158/
+aigo-instr/
+
+# 构建产物：全部生成物统一在 build/ 下（build/out 产物、build/obj 中间产物）
+build/
+*.exe
+*.pdb
+bin/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统
+Thumbs.db
+.DS_Store
+docs.bak/

@@ -1,0 +1,97 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 64x20.7 font=16 w=400 fg=#ffffff text="状态概览"
+                    Border @27.3,274.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="硬件信息"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 64x20.7 font=16 w=400 fg=#ffffff text="设备信息"
+                    Border @27.3,469.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="设置"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Border @200,41.3 1049.3x858.7 bg=LinearGradientBrush border=2 #2e303e radius=13
+                    ScrollViewer @250,135.3 997.3x670 font=14 w=400
+                      Grid @250,135.3 997.3x670
+                        Rectangle @1247.3,805.3 0x0
+                        ScrollContentPresenter @250,135.3 997.3x670
+                          StackPanel @250,135.3 997.3x670
+                            Grid @250,179.3 928x32
+                              Border @250,188.7 13.3x13.3 bg=#2e303e radius=13
+                              TextBlock @272,186 28x18.7 font=14 w=400 fg=#ffffff text="语言"
+                              Border @1072,179.3 106x32 bg=#000000 radius=16
+                                StackPanel @1082.7,186 84x18.7
+                                  TextBlock @1082.7,186 56x18.7 font=14 w=400 fg=#b3b3b3 text="简体中文"
+                                  Path @1156.7,193.3 10x6
+                            Grid @250,255.3 928x32
+                              Border @250,264.7 13.3x13.3 bg=#2e303e radius=13
+                              TextBlock @272,262 56x18.7 font=14 w=400 fg=#ffffff text="温度单位"
+                              Border @1114,255.3 64x32 bg=#000000 radius=16
+                                StackPanel @1124.7,262 42x18.7
+                                  TextBlock @1124.7,262 14x18.7 font=14 w=400 fg=#b3b3b3 text="℃"
+                                  Path @1156.7,269.3 10x6
+                            Grid @250,331.3 928x32
+                              Border @250,340.7 13.3x13.3 bg=#2e303e radius=13
+                              TextBlock @272,338 70x18.7 font=14 w=400 fg=#ffffff text="开机自启动"
+                              Border @1100,331.3 78x32 bg=#000000 radius=16
+                                StackPanel @1110.7,338 56x18.7
+                                  TextBlock @1110.7,338 28x18.7 font=14 w=400 fg=#b3b3b3 text="打开"
+                                  Path @1156.7,345.3 10x6
+                            Grid @250,407.3 928x29.3
+                              Border @250,415.3 13.3x13.3 bg=#2e303e radius=13
+                              TextBlock @272,412.7 28x18.7 font=14 w=400 fg=#ffffff text="日志"
+                              Button @1092,407.3 86x29.3 font=13 w=400 bg=#10111d
+                                Border @1092,407.3 86x29.3 bg=#10111d border=1 #2e303e radius=14
+                                  ContentPresenter @1121.3,413.3 26.7x18
+                                    TextBlock @1121.3,413.3 26.7x18 font=13 w=400 fg=#b3b3b3 text="导出"
+                            Grid @250,480.7 928x29.3
+                              Border @250,488.7 13.3x13.3 bg=#2e303e radius=13
+                              TextBlock @272,486 56x18.7 font=14 w=400 fg=#ffffff text="软件版本"
+                              TextBlock @993.3,488.7 69.3x13.3 font=10 w=400 fg=#b3b3b3 text="版本号：V1.0.0"
+                              Button @1076,480.7 102x29.3 font=13 w=400 bg=#10111d
+                                Border @1076,480.7 102x29.3 bg=#10111d border=1 #2e303e radius=14
+                                  ContentPresenter @1086.7,486.7 80x18
+                                    TextBlock @1086.7,486.7 80x18 font=13 w=400 fg=#b3b3b3 text="获取最新版本"
+                            Grid @250,554 928x32
+                              Border @250,563.3 13.3x13.3 bg=#2e303e radius=13
+                              TextBlock @272,560.7 126x18.7 font=14 w=400 fg=#ffffff text="系统锁定后设备休眠"
+                              Border @1100,554 78x32 bg=#000000 radius=16
+                                StackPanel @1110.7,560.7 56x18.7
+                                  TextBlock @1110.7,560.7 28x18.7 font=14 w=400 fg=#b3b3b3 text="关闭"
+                                  Path @1156.7,568 10x6
+                          AdornerLayer @250,135.3 997.3x670
+      AdornerLayer @0,0 1280x900

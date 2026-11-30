@@ -1,0 +1,96 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 64x20.7 font=16 w=400 fg=#ffffff text="状态概览"
+                    Border @27.3,274.7 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="硬件信息"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 64x20.7 font=16 w=400 fg=#ffffff text="设备信息"
+                    Border @27.3,469.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="设置"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 92x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 80x538.7
+                            Border @203.3,79.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @226,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 80x38 bg=#fe01ce radius=9
+                              TextBlock @227.3,132 32x20.7 font=16 w=700 fg=#ffffff text="显卡"
+                            Border @203.3,167.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,176 32x20.7 font=16 w=700 fg=#ffffff text="主板"
+                            Border @203.3,211.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,220 32x20.7 font=16 w=700 fg=#ffffff text="内存"
+                            Border @203.3,255.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,264 32x20.7 font=16 w=700 fg=#ffffff text="硬盘"
+                            Border @203.3,299.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,308 48x20.7 font=16 w=700 fg=#ffffff text="显示器"
+                            Border @203.3,343.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,352 32x20.7 font=16 w=700 fg=#ffffff text="网卡"
+                            Border @203.3,387.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,396 32x20.7 font=16 w=700 fg=#ffffff text="声卡"
+                        Border @289.3,72.7 970.7x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @289.3,72.7 970.7x550 font=14 w=400
+                            Grid @289.3,72.7 970.7x550
+                              Rectangle @1260,622.7 0x0
+                              ScrollContentPresenter @289.3,72.7 970.7x550
+                                StackPanel#Content @327.3,110.7 894.7x482.7
+                                  Grid @399.3,126.7 822.7x18
+                                    Border @399.3,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,126.7 800.7x18 font=13 w=700 fg=#ffffff text="显卡"
+                                  Grid @380.7,160.7 841.3x20.7
+                                    Grid @380.7,160.7 841.3x20.7
+                                      Border @380.7,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,160.7 826.7x20.7
+                                        TextBlock @395.3,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="显卡芯片"
+                                        TextBlock @672.7,160.7 230.7x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA GeForce RTX 5070 Ti"
+                                  Grid @380.7,197.3 841.3x20.7
+                                    Grid @380.7,197.3 841.3x20.7
+                                      Border @380.7,202 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,197.3 826.7x20.7
+                                        TextBlock @395.3,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="显存"
+                                        TextBlock @672.7,197.3 72x20.7 font=16 w=700 fg=#b3b3b3 text="15.92 GB"
+                                  Grid @380.7,234 841.3x20.7
+                                    Grid @380.7,234 841.3x20.7
+                                      Border @380.7,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,234 826.7x20.7
+                                        TextBlock @395.3,234 277.3x20.7 font=16 w=700 fg=#ffffff text="显卡名称"
+                                        TextBlock @672.7,234 230.7x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA GeForce RTX 5070 Ti"
+                                AdornerLayer @289.3,72.7 970.7x550
+      AdornerLayer @0,0 1280x900

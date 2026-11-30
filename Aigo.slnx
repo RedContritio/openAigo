@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Aigo.Core/Aigo.Core.csproj" />
+    <Project Path="src/Aigo.Hardware/Aigo.Hardware.csproj" />
+    <Project Path="src/Aigo.Render/Aigo.Render.csproj" />
+    <Project Path="src/Aigo.Transport/Aigo.Transport.csproj" />
+    <Project Path="src/Aigo.App/Aigo.App.csproj" />
+    <Project Path="src/Aigo.Probe/Aigo.Probe.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aigo.Tests/Aigo.Tests.csproj" />
+  </Folder>
+</Solution>

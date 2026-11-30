@@ -1,0 +1,439 @@
+SystemSpecification.audioItem1	音频适配器	Audio Adapter	音频适配器	오디오 어댑터
+SystemSpecification.audioItem2	音频硬件ID	Audio Controller Hardware ID	音频硬件ID	오디오 컨트롤러 하드웨어 ID
+SystemSpecification.audioItem3	音频编码器	High Definition Audio Codec	音频编码器	고선명 오디오 코덱
+SystemSpecification.audioItem4	编码器硬件ID	Audio Codec Hardware ID	编码器硬件ID	오디오 코덱 하드웨어 ID
+SystemSpecification.cpuItem1	名称	Number Of Processor Packages (Physical)	处理器个數	프로세서 패키지 수(물리적)
+SystemSpecification.cpuItem10	CPU平台	CPU Platform	CPU平台	CPU 열설계 전력(TDP)
+SystemSpecification.cpuItem11	CPU核数	Number of CPU Cores	CPU核心數	CPU 플랫폼
+SystemSpecification.cpuItem12	CPU线程数	Number of Logical CPUs	CPU線程數	CPU 코어 수
+SystemSpecification.cpuItem13	CPU最低频率	CPU LFM (Minimum)	CPU最低频率	논리적 CPU 수
+SystemSpecification.cpuItem14	CPU最高频率	CPU HFM (Base)	CPU最高频率	CPU LFM(최소)
+SystemSpecification.cpuItem15	CPU最大超频	CPU Turbo Max	CPU超頻極限	CPU HFM(베이스)
+SystemSpecification.cpuItem16	CPU 터보 최대치	CPU 터보 최대치	CPU 터보 최대치	CPU 터보 최대치
+SystemSpecification.cpuItem2	核心数	Number Of Processor Cores	核心數	프로세서 코어 수
+SystemSpecification.cpuItem3	线程数	Number Of Logical Processors	線程數	논리 프로세서 수
+SystemSpecification.cpuItem4	处理器名称	Processor Name	名處理器稱	프로세서 이름
+SystemSpecification.cpuItem5	CPU原始频率	Original Processor Frequency	CPU原始頻率	원본 프로세서 주파수
+SystemSpecification.cpuItem6	CPU ID	CPU ID	CPU ID	원본 프로세서 주파수[MHz]
+SystemSpecification.cpuItem7	CPU品牌名称	CPU Brand Name	CPU品牌名稱	CPU ID
+SystemSpecification.cpuItem8	CPU厂商	CPU Vendor	CPU廠商	CPU 브랜드 이름
+SystemSpecification.cpuItem9	热设计功耗(TDP)	CPU Thermal Design Power (TDP)	熱功耗(TDP)	CPU 공급업체
+SystemSpecification.diskItem1	型号	Drive Model	型号	드라이브 모델
+SystemSpecification.diskItem2	序列号	Drive Serial Number	序列号	드라이브 일련 번호
+SystemSpecification.diskItem3	容量	Drive Capacity	容量	드라이브 용량
+SystemSpecification.diskItem4	容量[MB]	Drive Capacity [MB]	容量[MB]	드라이브 용량 [MB]
+SystemSpecification.gpuItem1	显卡芯片	Video Chipset	顯卡芯片	비디오 칩셋
+SystemSpecification.gpuItem2	显存	Video Memory	顯卡記憶體	비디오 메모리
+SystemSpecification.gpuItem3	显卡名称	Video Card	顯卡名稱	비디오 카드
+SystemSpecification.gpuItem4	그래픽 유형	그래픽 유형	그래픽 유형	그래픽 유형
+SystemSpecification.memory1Item1	模块编号	Module Number	模块编号	모듈 번호
+SystemSpecification.memory1Item2	内存容量	Module Size	内存容量	모듈 크기
+SystemSpecification.memory1Item3	内存类型	Memory Type	内存类型	메모리 유형
+SystemSpecification.memory1Item4	速度	Memory Speed	速度	메모리 속도
+SystemSpecification.memory1Item5	厂商	Module Manufacturer	厂商	모듈 제조업체
+SystemSpecification.memory1Item6	零件编号	Module Part Number	零件编号	모듈 부품 번호
+SystemSpecification.memoryItem1	总内存容量	Total Memory Size	总内存容量	총 메모리 크기
+SystemSpecification.memoryItem2	总内存容量[MB]	Total Memory Size [MB]	总内存容量[MB]	총 메모리 크기[MB]
+SystemSpecification.memoryItem3	插槽	Memory Channels Supported	插槽	지원되는 메모리 채널
+SystemSpecification.memoryItem4	激活插槽	Memory Channels Active	激活插槽	메모리 채널 활성화
+SystemSpecification.monitorItem1	显示器名称	Monitor Name	显示器名称	모니터 이름
+SystemSpecification.monitorItem2	显示器(厂商)	Monitor Name (Manuf)	显示器(厂商)	모니터 이름(생산자)
+SystemSpecification.monitorItem3	序列号	Serial Number	序列号	일련 번호
+SystemSpecification.monitorItem4	分辨率	Monitor Resolution	分辨率	해상도
+SystemSpecification.motherboardItem1	主板名称	Computer Brand Name	主板名稱	컴퓨터 브랜드 이름
+SystemSpecification.motherboardItem2	主板芯片	Motherboard Chipset	主板芯片	마더보드 칩셋
+SystemSpecification.networkItem1	名称	Network Card	名称	네트워크 카드
+SystemSpecification.networkItem2	厂商	Vendor Description	厂商	공급업체 설명
+SystemSpecification.networkItem3	MAC地址	MAC Address	MAC地址	MAC 주소
+SystemSpecification.networkItem4	连接速度	Maximum Link Speed	连接速度	최대 링크 속도
+about.about1	关于	About	關於	About
+btn.back	返回	Back	返回	뒤로
+btn.cancel	取消	Cancel	取消	취소
+btn.close	关闭	Close	關閉	닫기
+btn.confirm	确定	Confirm	確定	확인
+btn.no	否	No	No	아니오
+btn.update	更新	Update	更新	업데이트
+btn.yes	是	Yes	Yes	예
+device.board	主板	Motherboard	主機板	메인보드
+device.connected	设备已连接	device was connected	设备已連接	장치가 연결되었습니다
+device.cpu	CPU	CPU	CPU	CPU
+device.disconnected	设备已断开	device was disconnected	设备已斷開	장치 연결이 해제되었습니다
+device.gpu	显卡	GPU	顯示卡	GPU
+device.hardDrive	硬盘	Hard Drive	硬碟	하드 드라이브
+device.memory	内存	Memory	記憶體	메모리
+device.monitor	显示器	Monitor	顯示器	모니터
+device.netCard	网卡	Network Card	網卡	네트워크 카드
+device.soundCard	声卡	Sound Card	聲卡	사운드 카드
+faq.content1	内容	content	内容	내용
+faq.content2	内容	content	内容	내용
+faq.content3	内容	content	内容	내용
+faq.content4	内容	content	内容	내용
+faq.content5	内容	content	内容	내용
+faq.content6	内容	content	内容	내용
+faq.content7	内容	content	内容	내용
+faq.title1	问题一	Question1	疑問一	질문1
+faq.title2	问题二	Question2	疑問二	질문2
+faq.title3	问题三	Question3	疑問三	질문3
+faq.title4	问题四	Question4	疑問四	질문4
+faq.title5	问题五	Question5	疑問五	질문5
+faq.title6	问题六	Question6	疑問六	질문6
+faq.title7	问题七	Question7	疑問七	질문7
+navbar.changeLang	语言切换	language change	語言切換	언어변경
+navbar.currentDevice	현재 장치	현재 장치	현재 장치	현재 장치
+navbar.exit	退出	exit	退出	종료
+navbar.file	文件	File	檔案	파일
+navbar.log	日志	Log	日誌	기록
+navbar.noDevice	현재 장치 없음	현재 장치 없음	현재 장치 없음	현재 장치 없음
+navbar.select	선택하십시오	선택하십시오	선택하십시오	선택하십시오
+navbar.setting	设置	Setting	設定	설정
+navbar.showLog	日志展示	show log	日誌展示	기록 표시
+pet.alwaysOnTop	最上层显示	Always On Top	最上層顯示	最上层显示
+pet.backgroundColor	背景顏色	Background Color	背景顏色	背景顏色
+pet.close	关闭	Close	關閉	关闭
+pet.copyImage	复制图档	Copy Image	複製圖片	复制图档
+pet.exitCompletely	完全退出	Exit Completely	完全退出	完全退出
+pet.fixedMode	固定模式	Fixed Mode	固定模式	固定模式
+pet.hardwareLoad	硬件负载	Hardware Load	硬體负載	硬件负载
+pet.launchWithsoftware	随软件启动	Launch with Software	隨軟件啟動	随软件启动
+pet.meme	梗图	Meme	梗圖	梗图
+pet.pleaseEnterText	请输入文字	Please enter text	請輸入文字	请输入文字
+pet.recover	恢复	Recover	恢復	恢复
+pet.saveAs	另存为	Save As	另存為	另存为
+pet.setFailed	设置失败	Set Failed	設置失敗	设置失败
+pet.setSuccess	设置成功	Set Successfully	設置成功	设置成功
+pet.showMainWindow	显示主窗口	Show Main Window	顯示主視窗	显示主窗口
+pet.switch	开关	Switch	開關	开关
+pet.textBorderColor	文字边框顏色	Text Border Color	文字邊框顏色	文字边框顏色
+pet.textColor	文字顏色	Text Color	文字顏色	文字顏色
+pet.use	使用	Use	使用	使用
+pet.wallpaper	壁纸	Wallpaper	壁紙	壁纸
+pet.zoom	缩放	Zoom	縮放	缩放
+serial.colScreen	세로 화면	세로 화면	세로 화면	세로 화면
+serial.device	设备	device	設備	设备
+serial.deviceList	设备列表	Device List	設備列表	设备列表
+serial.fanControl	风扇控制	Fan Control	風扇控制	팬 컨트롤
+serial.fanSpeedControl	转速设置	Fan Speed Control	轉速設定	팬 속도 조절
+serial.fileManage	背景素材上传	File Upload	背景素材上傳	파일 관리
+serial.fileProcessing	文件处理中	File processing	文件處理中	파일 처리중
+serial.fileTrans	文件传输	File Transfer	檔案傳輸	파일 전송
+serial.hasSendResetCode	已发送重启指令	Reset code has been sent	已發送重啟指令	已发送重启指令
+serial.materialAdded	素材已添加	Material Added	素材已添加	자료 추가됨
+serial.materialCroppingDescription	是否限制裁剪框在素材范围内	Is the cropping box restricted within the material range	是否限制裁剪框在素材範圍内	소재 내에서 자르기 상자 제한 여부
+serial.materialCroppingTitle	素材裁剪	Material Cropping	素材裁剪	자료 크롭
+serial.reset	设备重置	reset	復位	리셋
+serial.resolution	分辨率	Screen Resolution	解析度	分辨率
+serial.rowScreen	가로 화면	가로 화면	가로 화면	가로 화면
+serial.screenAngleControl	角度设置	Screen Angle Control	角度設定	화면 각도 조절
+serial.screenBrightnessControl	亮度设置	Screen Brightness Control	亮度設定	화면 밝기 조절
+serial.screenControl	屏幕控制	Screen Control	屏幕控制	스크린 컨트롤
+serial.startEdit	开始编辑	Start Edit	開始編輯	편집 시작
+serial.update	升级	update	升級	업데이트
+setting.about	关于	About	關於	About
+setting.appVersion	软件版本	Software Version	軟體版本	软件版本
+setting.awake	唤醒设备	Wake Device	喚醒設備	唤醒设备
+setting.checkVersion	检查升级	Check for Updates	檢查升級	업데이트 확인
+setting.checkVersionBtn	版本更新	Check	版本更新	체크
+setting.checkVersionLoading	检查更新中......	Checking for updates...	檢查更新中......	업데이트 확인 중...
+setting.close	关闭	Close	關閉	닫기
+setting.closeBtn	退出按钮	Close Button	關閉按鈕	닫기 버튼
+setting.downloadingUpdate	下载更新中	Downloading update	下載更新中	업데이트 다운로드 중
+setting.exit	退出软件	Exit	退出軟件	종료
+setting.export	导出	Export	導出	기록
+setting.faq	疑难解答	FAQ	疑難解答	FAQ
+setting.firmwareUpdate	固件升级	Firmware Update	韌體升級	固件升级
+setting.getLatest	获取最新版本	Check for Updates	獲取最新版本	获取最新版本
+setting.hardwareVersion	屏端版本	Hardware Version	屏端版本	屏端版本
+setting.hasNewVersion	发现新版本	New version available	發現新版本	새 버전 사용 가능
+setting.importUpdatePgk	导入升级包	Import Upgrade	導入升級包	导入升级包
+setting.lang	语言	Language	語言	언어
+setting.lang_en	English	English	English	영어
+setting.lang_zh	简体中文	简体中文	簡體中文	중국어(간체)
+setting.lockWindowTurnOffScreen	系统锁定后设备休眠	The device display turns off when Windows is locked	锁定Windows設備休眠	系统锁定后设备休眠
+setting.log	日志	Log	日誌	내보내기
+setting.look	查看	Show	查看	표시
+setting.minWidth	屏幕最小化	Minimize	屏幕最小化	최소화
+setting.noDevice	设备未连接	Device Not Connected	設備未連接	设备未连接
+setting.open	打开	Open	打開	열기
+setting.screenOptions	屏幕选项	Screen	休眠&喚醒	屏幕选项
+setting.sendCommand	已发送指令	Command Sent	指令已發送	已发送指令
+setting.set	设置	Set	設定	设置
+setting.sleep	设备休眠	Device Sleep	設備休眠	设备休眠
+setting.startup	开机自启动	Start with Windows	開機自啟動	윈도우와 함께 시작
+setting.tempUnit	温度单位	Temperature Unit	溫度單位	온도 단위
+setting.timeoutClose	退出软件息屏	Turn Screen Off	離開應用程式息屏	退出软件息屏
+setting.timeoutNotClose	退出软件不息屏	Keep Screen On	離開應用程式不息屏	退出软件不息屏
+setting.timeoutOptions	退出软件设置	Screen Off When Exiting App	離開應用程式是否息屏	退出软件设置
+setting.updateSuccess	更新完成！	Update complete!	更新完成！	업데이트 완료!
+setting.version	版本号	Version	版本號	버전
+sysInfo.cpuFan	CPU FAN 转速	CPU FAN	CPU FAN 轉速	펌프
+sysInfo.cpuHz	CPU频率	CPU HZ	CPU頻率	CPU Hz
+sysInfo.cpuTemp	CPU温度	CPU Temperature	CPU溫度	CPU 온도
+sysInfo.cpuUsage	CPU占用	CPU Usage	CPU佔用	CPU 사용량
+sysInfo.download	下载	Download	下載	다운로드
+sysInfo.downloadSpeed	下载速度	Download Speed	下載速度	다운로드 속도
+sysInfo.free	剩余	free	剩餘	잔여
+sysInfo.gpuFan	显卡风扇转速	Fan	GPU風扇轉速	GPU 팬
+sysInfo.gpuHz	GPU频率	GPU HZ	GPU頻率	GPU Hz
+sysInfo.gpuTemp	GPU温度	GPU Temperature	GPU溫度	GPU 온도
+sysInfo.gpuUsage	GPU占用	GPU Usage	GPU佔用	GPU 사용량
+sysInfo.hardDisk	硬盘	hard disk	硬碟	하드 디스크
+sysInfo.hardDiskUse	硬盘占用	Hard disk	硬碟佔用	하드디스크 사용량
+sysInfo.memUsage	内存占用	Memory Usage	記憶體佔用	메모리 사용량
+sysInfo.memory	内存	memory	記憶體	메모리
+sysInfo.network	网络	NET	網絡	네트워크
+sysInfo.speed	网速	network speed	網速	네트워크 속도
+sysInfo.sysInfo	系统信息	system information	系統資訊	시스템 정보
+sysInfo.total	总数	total	總數	총합
+sysInfo.totalSize	总大小	total size	總大小	총사이즈
+sysInfo.transferSpeed	传输速度	transfer speed	傳輸速度	전송 속도
+sysInfo.upload	上传	Upload	上傳	업로드
+sysInfo.uploadSpeed	上传速度	Upload Speed	上傳速度	업로드 속도
+sysInfo.use	CPU使用	CPU HZ	CPU使用	CPU使用
+sysInfo.useSize	已使用大小	used size	已使用大小	사용된 크기
+sysInfo.used	已使用	used	已使用	사용됨
+tab.device	设备信息	Device	設備資訊	장치
+tab.hardware	硬件信息	Hardware	硬體資訊	하드웨어
+tab.overview	状态概览	Overview	狀態概覽	개요
+tab.pet	桌宠设置	Pet Setting	桌宠設定	桌宠设置
+tab.setting	设置	Setting	設定	설정
+tab.theme	主題编辑	Theme	主題編輯	主題编辑
+tab.theme2	水冷主題	水冷主題	水冷主題	水冷主題
+theme.BgImgSet	背景设置	Background	背景設置	배경 세트
+theme.addCharacters	添加文本	add characters	添加文本	문자 추가
+theme.addText	添加文本	Add Text	添加文本	텍스트 추가
+theme.addbackground	上传背景	Upload Background	上传背景	上传背景
+theme.align	对齐	Align	對齊	정렬
+theme.arc	弧形条	Curved Strip	弧形條	곡선 띠
+theme.arcWidth	圆弧宽度	Arc Width	圓弧寬度	호 너비
+theme.bar	状态条	Status Bar	狀態條	상태 표시줄
+theme.barChart	柱状图	Bar Chart	柱狀圖	주상도
+theme.bgColor	背景颜色	Background Color	背景顏色	배경색
+theme.bgMedia	选择背景	Select Background	選擇背景	배경 선택
+theme.bold	加粗	Bold	加粗	볼드
+theme.cancel	取消	Cancel	取消	취소
+theme.characters	文字	Characters	文字	문자
+theme.chart	图表	Chart	圖表	차트
+theme.chartType	图表类型	Chart Type	圖表類型	차트 유형
+theme.clickSelectImg	选择	Select	選擇	선택 아이콘 클릭
+theme.color	颜色	Color	顏色	색상
+theme.comfirm	确认	Comfirm	確認	확인
+theme.controlInfo	控件信息	Control Info	控件詳情	控件信息
+theme.controlList	控件列表	Controls List	控件列表	控件列表
+theme.controlName	控件名称	Control Name	控件名稱	컨트롤 이름
+theme.controlSelect	控件选择	Control	控件選擇	컨트롤 선택
+theme.copy	复制	Copy	複製	复制
+theme.createNewTheme	创建主题	Create Theme	創建主題	创建主题
+theme.currentControlList	当前控件	Current Controls	當前控件	当前控件
+theme.currentTheme	当前主题	Current Theme	當前主題	현재 테마
+theme.customTheme	自定义主题	Custom Theme	自定義主題	사용자 정의 테마
+theme.data	数据	Data	數據	데이터
+theme.dataSource.A:	Drive A	Drive A	Drive A	Drive A
+theme.dataSource.B:	Drive B	Drive B	Drive B	Drive B
+theme.dataSource.C:	Drive C	Drive C	Drive C	Drive C
+theme.dataSource.D:	Drive D	Drive D	Drive D	Drive D
+theme.dataSource.E:	Drive E	Drive E	Drive E	Drive E
+theme.dataSource.F:	Drive F	Drive F	Drive F	Drive F
+theme.dataSource.G:	Drive G	Drive G	Drive G	Drive G
+theme.dataSource.H:	Drive H	Drive H	Drive H	Drive H
+theme.dataSource.I:	Drive I	Drive I	Drive I	Drive I
+theme.dataSource.J:	Drive J	Drive J	Drive J	Drive J
+theme.dataSource.K:	Drive K	Drive K	Drive K	Drive K
+theme.dataSource.L:	Drive L	Drive L	Drive L	Drive L
+theme.dataSource.M:	Drive M	Drive M	Drive M	Drive M
+theme.dataSource.N:	Drive N	Drive N	Drive N	Drive N
+theme.dataSource.O:	Drive O	Drive O	Drive O	Drive O
+theme.dataSource.P:	Drive P	Drive P	Drive P	Drive P
+theme.dataSource.Q:	Drive Q	Drive Q	Drive Q	Drive Q
+theme.dataSource.R:	Drive R	Drive R	Drive R	Drive R
+theme.dataSource.RAMRate	内存使用率	Memory Usage	內存使用率	메모리 사용량
+theme.dataSource.RAMSize	总内存	Memory Total	總内存	메모리 합계
+theme.dataSource.S:	Drive S	Drive S	Drive S	Drive S
+theme.dataSource.T:	Drive T	Drive T	Drive T	Drive T
+theme.dataSource.U:	Drive U	Drive U	Drive U	Drive U
+theme.dataSource.UsedPrimaryDisk	主硬盘已用量	Main HardDisk Used	主硬盤已用量	사용된 기본 하드 디스크
+theme.dataSource.UsedRAM	已用内存	Memory Used	已用内存	사용된 메모리
+theme.dataSource.V:	Drive V	Drive V	Drive V	Drive V
+theme.dataSource.W:	Drive W	Drive W	Drive W	Drive W
+theme.dataSource.X:	Drive X	Drive X	Drive X	Drive X
+theme.dataSource.Y:	Drive Y	Drive Y	Drive Y	Drive Y
+theme.dataSource.Z:	Drive Z	Drive Z	Drive Z	Drive Z
+theme.dataSource.availablePrimaryDisk	主硬盘可用量	Main HardDisk Free	主硬盤可用量	메인 하드 디스크 잔량
+theme.dataSource.availableRAM	可用内存	Memory Free	可用内存	메모리 잔량
+theme.dataSource.cpuFansSpeed	散热风扇速度	CPU Fans Speed	散熱風扇速度	냉각 팬 속도
+theme.dataSource.cpuHz	CPU频率	CPU Hz	CPU頻率	CPU Hz
+theme.dataSource.cpuName	CPU型号	CPU Name	CPU 名稱	CPU型号
+theme.dataSource.cpuPower	CPU功率	CPU Power	CPU功率	CPU 파워
+theme.dataSource.cpuRate	CPU使用率	CPU Usage	CPU使用率	CPU 사용량
+theme.dataSource.cpuTemp	CPU温度	CPU Temperature	CPU溫度	CPU 온도
+theme.dataSource.dataSource	数据源	Data Source	數據源	데이터 소스
+theme.dataSource.date	日期	Date	日期	날짜
+theme.dataSource.diskName	硬盘型号	Disk Name	磁碟機型號	硬盘型号
+theme.dataSource.diskTemp	硬盘温度	Disk Temperature	磁碟機溫度	硬盘温度
+theme.dataSource.downloadSpeed	下载速度	Download Speed	下載速度	기본 하드 디스크 합계
+theme.dataSource.framerate	FPS	FPS	FPS	FPS
+theme.dataSource.gpuFansSpeed	GPU风扇速度	GPU Fans Speed	GPU風扇速度	GPU 팬 속도
+theme.dataSource.gpuHotSpotTemp	GPU热点温度	GPU Hot Spot Temperature	GPU 熱點溫度	GPU热点温度
+theme.dataSource.gpuHz	GPU频率	GPU Hz	GPU頻率	GPU Hz
+theme.dataSource.gpuName	GPU型号	GPU Name	GPU 名稱	GPU型号
+theme.dataSource.gpuPower	GPU功率	GPU Power	GPU功率	GPU 파워
+theme.dataSource.gpuRate	GPU使用率	GPU Usage	GPU使用率	GPU 사용량
+theme.dataSource.gpuTemp	GPU温度	GPU Temperature	GPU溫度	GPU 온도
+theme.dataSource.motherboard	主板型号	Motherboard Name	主機板型號	主板型号
+theme.dataSource.primaryDiskRate	主硬盘使用率	Main HardDisk Usage	主硬盤使用率	업로드 속도
+theme.dataSource.primaryDiskSize	主硬盘总量	Main HardDisk Total	主硬盤總量	다운로드 속도
+theme.dataSource.time	时分秒	HH:MM:SS	時分秒	시간
+theme.dataSource.time2	时分	HH:MM	時分	时分
+theme.dataSource.uploadSpeed	上传速度	Upload Speed	上傳速度	기본 하드 디스크 사용량
+theme.dataSource.volume	系统音量	System Volume	系統音量	系统音量
+theme.dataSource.waterPumpSpeed	水泵速度	Pump Speed	水泵速度	펌프 속도
+theme.dataSource.week	星期	Week(cn)	星期	일주일
+theme.dataSource.week2	week	Week(en)	week	week
+theme.delete	删除	Delete	刪除	삭제
+theme.deleteBgTips	确认删除？	Confirm to delete it?	確認刪除？	确认删除？
+theme.deleteError	删除失败	Deletion failed	刪除失敗	删除失败
+theme.deleteErrorMsg	该背景已被使用	This background is already in use	該背景已被使用	该背景已被使用
+theme.deleteTheme	删除主题	Delete	刪除主題	테마 삭제
+theme.deleteThemeErrorMsg	该主题使用中	This Theme is already in use	刪除已被使用	该主题使用中
+theme.deleteTips	确认删除该主题？	Confirm deletion of this theme?	確定刪除此主題嗎？	确认删除该主题？
+theme.dialogTitle.addControl	请添加控件或背景!	 Please Add a Control or Background!	請添加控件或背景!	컨트롤 또는 배경을 추가하십시오!
+theme.dialogTitle.bgChanged	背景已切换	Background Switched	背景已切換	백그라운드 전환됨
+theme.dialogTitle.bgChanging	背景切换中...	Background Switching...	背景切換中...	백그라운드 전환...
+theme.dialogTitle.chooseATheme	请选择一个主题！	Please Choose A Theme !	請選擇一個主題！	테마를 선택해주세요!
+theme.dialogTitle.coverTheme	保存将覆盖原主题，确定保存吗？	Save will overwrite the original theme, are you sure to save?	保存將覆蓋原主題，確定保存嗎？	저장하면 원래 테마를 덮어씁니다. 저장하시겠습니까?
+theme.dialogTitle.importRsult	导入成功！	Import successful!	導入成功！	가져오기 성공!
+theme.dialogTitle.inUseundeletable	当前主题正在使用不可删除！	The Current Theme is in use and cannot be deleted!	當前主題正在使用不可刪除！	현재 테마가 사용 중이므로 삭제할 수 없습니다!
+theme.dialogTitle.mediaIsUsed	当前素材被引用，不可删除！	Prohibit deleting materials that have been used!	當前素材被引用，不可刪除！	현재 소재가 인용되어 삭제불가!
+theme.dialogTitle.reqTimeOut	请求超时！	Request timeout! 	請求超時！	요청 시간 초과!
+theme.dialogTitle.saveAsOther	预设主题只能另存！	Please save as another！	預設主題只能另存！	다른 이름으로 저장하십시오.
+theme.dialogTitle.saveTheme	请先保存主题	Please save the theme first !	請先保存主題	테마를 먼저 저장해 주세요!
+theme.dialogTitle.themeIsUsing	当前主题正在使用	Theme was Used	當前主題正在使用	테마가 사용되었습니다
+theme.dialogTitle.themeUsed	主题已使用	Theme Used	主題已使用	사용된 테마
+theme.dialogTitle.themeUsing	主题使用中...	Theme In Use	主題使用中...	사용 중인 테마
+theme.dialogTitle.undeletable	预设主题不可删除！	Preset themes cannot be deleted!	預設主題不可刪除！	미리 설정된 테마는 삭제할 수 없습니다!
+theme.dialogTitle.uneditable	预设主题不可编辑！	Preset themes cannot be edited!	預設主題不可编辑！	미리 설정된 테마는 편집할 수 없습니다!
+theme.dialogTitle.whetherToDeleteTheme	是否删除该主题？	Whether to Delete this Theme?	是否刪除該主題？	이 테마를 삭제하시겠습니까?
+theme.dialogTitle.whetherToResetTheme	是否重置主题？	Whether To Reset Theme ?	是否重置主題？	테마를 리셋 하시겠습니까?
+theme.dialogTitle.whetherToSaveAsTheme	是否另存主题？	Whether to save as theme?	是否另存主題？	테마로 저장하겠습니까?
+theme.dialogTitle.whetherToSaveTheme	是否保存主题？	Whether To Save Theme?	是否保存主題？	테마를 저장 하시겠습니까?
+theme.dialogTitle.whetherToUseTheme	是否使用主题?	Whether To Use Theme ?	是否使用主題?	테마를 사용하시겠습니까?
+theme.dialogTitle.whetherToUseThemeBg	是否切换背景?	Whether To Change Theme Background ?	是否切換背景?	테마 배경을 변경하시겠습니까?
+theme.endAngle	结束角度	End Angle	結束角度	끝 각도
+theme.endColor	结束颜色	End Color	結束顏色	끝 색
+theme.exportTheme	导出主题	Export	导出主題	테마 내보내기
+theme.filletedCorner	圆角	Filleted Corner	圓角	채워진 모서리
+theme.fontSize	字号大小	Font Size	字號大小	글꼴 크기
+theme.height	高度	Height	高度	높이
+theme.horizontally	水平居中	Horizontally	水平居中	水平居中
+theme.img	图标	Icon	圖標	아이콘
+theme.importError	导入失败	Import Failed	匯入失敗	导入失败
+theme.importErrorMsg	主题无效	Invalid Theme	主題無效	主题无效
+theme.importSuccess	导入成功	Import Successful	匯入成功	导入成功
+theme.importSuccessMsg	导入主题成功	Theme Imported Successfully	匯入主題成功	导入主题成功
+theme.importTheme	导入主题	Import	导入主題	테마 가져오기
+theme.initialAngle	起始角度	Initial Angle	起始角度	초기 각도
+theme.inputControlName	请输入控件名称	Please input control name	請輸入控件名稱	제어명을 입력해주세요
+theme.italic	倾斜	Italic	傾斜	이탤릭
+theme.italicAngle	倾斜角度	Inclination	傾斜角度	기울기
+theme.line	Line	Line	Line	Line
+theme.lineChart	线图	Line Chart	線圖	선도
+theme.lineColor	颜色	Color	顏色	색상
+theme.lineWidth	线段宽度	Line Width	線段寬度	세그먼트 너비
+theme.max	最大值	Max	最大值	최대
+theme.maxTickCount	最大刻度数	Max TickCount	最大刻度數	최대 눈금
+theme.min	最小值	Min	最小值	최소
+theme.nosaveTips	当前主题未保存，是否切换主题	The current theme has not been saved. Do you want to switch themes?	當前主題未保存，是否切換主題？	当前主题未保存，是否切换主题
+theme.nosaveTips2	请先保存当前主题	Please save the current theme first.	請先保存當前	请先保存当前主题
+theme.radius	半径	Radius	半徑	반지름
+theme.recentUseTheme	近期使用的主题	Recent Used Theme	最近使用主題	최근 사용 테마
+theme.reset	重置	Reset	重置	리셋
+theme.revoke	撤销	Revoke	撤銷	취소
+theme.rotationAngle	旋转角度	Rotation Angle	旋轉角度	회전 각도
+theme.save	保存	Save	保存	저장
+theme.saveAs	另存为	Save As	另存為	다른 이름으로 저장
+theme.saveError	保存主题失败	Save failed	保存主題错误	保存主题失败
+theme.saveErrorMsg	背景未选择	Please select a background first	背景未選擇	背景未选择
+theme.saveTheme	保存主题	Save Theme	保存主題	保存主题
+theme.selectDataSource	请选数据源	Please select  data source	請選擇數據源	데이터 소스를 선택하십시오
+theme.selectFontSize	请选择字号	Please select font size	請選擇字號	글자크기를선택해주세요
+theme.selectImg	选择图标	Select Icon	選擇圖標	아이콘 선택
+theme.selectTypeface	请选择字体	Please select typeface	請選擇字體	서체를 선택해주세요
+theme.selectbg	选择背景	Select Background	選擇背景	选择背景
+theme.startColor	起始颜色	Initial Color	起始顏色	초기 색상
+theme.switchBgImg	切换背景	Switch Background	切換背景	배경 전환
+theme.text	文本	Text	文本	텍스트
+theme.themeChoose	主题选择	Theme Selection	主題選擇	테마 선택
+theme.themeEdit	编辑主题	Edit Theme	編輯主題	테마 편집
+theme.themeList	主题列表	My Theme	主題列表	主题列表
+theme.themeName	主题名称	Theme Name	主題名稱	主题名称
+theme.themePreview	主题预览	Theme Preview	主題預覽	테마 미리보기
+theme.themeUse	主题使用	Use	主題使用	사용된 테마
+theme.tips	提示	Tip	提示	提示
+theme.tips2	将会清空当前控件,不能撤销！	This will clear the current control and cannot be undone!	將會清除當前控件,無法撤銷！	将会清空当前控件,不能撤销！
+theme.typeface	字体	Typeface	字體	서체
+theme.underline	下划线	Underline	下劃線	밑줄
+theme.useTheme	应用主题	Apply Theme	應用主題	应用主题
+theme.verticalCenter	垂直居中	Vertical	垂直居中	垂直居中
+theme.width	宽度	Width	寬度	폭
+theme.xCoord	x坐标	X-coordinate	x坐標	X좌표
+theme.yCoord	y坐标	Y-coordinate	y坐標	Y좌표
+upload.fileTips1	将文件拖到此处上传	Drag and drop files here to upload	將檔案拖到此處上傳	업로드할 파일을 여기로 끌어다 놓기
+upload.fileTips2	单击此处选择一个文件	Click here to select a file	點擊此處選擇一個檔案	파일을 선택하려면 여기를 클릭하십시오
+upload.fileTips3	点击上传	Click to upload	點擊上傳	업로드하려면 클릭하십시오
+upload.materialTipsContent	*请确保上传的 PNG/JPG/MP4 文件不超过20MB	Please make sure the uploaded PNG/JPG/MP4 files do not exceed 20MB	*請確保上傳的 PNG/JPG/MP4 文件不超過20MB.	업로드된 PNG/JPG/MP4/AVI 파일은 20MB를 초과하지 않고 해상도가 1080p 이하인지 확인하시기 바랍니다.
+upload.materialTipsTitle	您的材料不符合要求	Your material does not meet the requirements.	您的材料不符合要求	귀하의 자료가 요구 사항을 충족하지 않습니다.
+upload.selectRatio	클립의 배율을 선택하십시오.	클립의 배율을 선택하십시오.	클립의 배율을 선택하십시오.	클립의 배율을 선택하십시오.
+upload.supportFiles	支持上传文件为：png,jpg,mp4...	Supported file formats: png, jpg, mp4 ...	支援上傳檔案為：png,jpg,mp4...	지원되는 파일 형식: png, jpg, mp4, avi...
+upload.tips1	素材已上传至背景库	Transfer complete!	素材已上傳至背景庫	素材已上传至背景库
+upload.tips2	点击查看	Click to view.	點擊查看	点击查看
+upload.uploadFile	파일을 먼저 업로드하십시오！	파일을 먼저 업로드하십시오！	파일을 먼저 업로드하십시오！	파일을 먼저 업로드하십시오！
+upload.uploadSuccess	传输完成！	Transfer complete!	傳輸完成！	전송 완료!
+upload.uploading	文件上传中......	Uploading file...	檔案上傳中......	文파일 업로드 중...
+
+sysInfo.close	关闭	Close	關閉	닫기
+最小化	最小化	Minimize	最小化	최소화
+层级	层级	Layer	層級	레이어
+状态	状态	Status	狀態	상태
+原因	原因	Reason	原因	원인
+本编辑器尚未支持这一项。	本编辑器尚未支持这一项。	This option is not supported in this editor yet.	本編輯器尚未支援此項目。	이 항목은 현재 편집기에서 지원되지 않습니다.
+本机未提供该类目硬件信息	本机未提供该类目硬件信息	No hardware information available for this category.	本機未提供此類目硬體資訊	이 범주의 하드웨어 정보가 없습니다.
+没有读到硬件信息	没有读到硬件信息	Unable to read hardware information	無法讀取硬體資訊	하드웨어 정보를 읽을 수 없습니다
+正在读取硬件信息…	正在读取硬件信息…	Reading hardware information...	正在讀取硬體資訊…	하드웨어 정보를 읽는 중...
+硬件信息读取失败	硬件信息读取失败	Failed to read hardware information	硬體資訊讀取失敗	하드웨어 정보 읽기 실패
+编辑器初始化失败：\n	编辑器初始化失败：\n	Editor initialization failed:\n	編輯器初始化失敗：\n	편집기 초기화 실패:\n
+界面加载失败：\n	界面加载失败：\n	Failed to load UI:\n	介面載入失敗：\n	UI 로드 실패:\n
+样式加载失败：\n	样式加载失败：\n	Failed to load styles:\n	樣式載入失敗：\n	스타일 로드 실패:\n
+页面打开失败：	页面打开失败：	Failed to open page: 	頁面開啟失敗：	페이지 열기 실패: 
+裁剪失败：\n	裁剪失败：\n	Crop failed:\n	裁切失敗：\n	자르기 실패:\n
+上传失败：\n	上传失败：\n	Upload failed:\n	上傳失敗：\n	업로드 실패:\n
+导出失败：	导出失败：	Export failed: 	匯出失敗：	내보내기 실패: 
+发送失败：	发送失败：	Send failed: 	傳送失敗：	전송 실패: 
+渲染失败：	渲染失败：	Render failed: 	算繪失敗：	렌더링 실패: 
+读不到 store.json：\n	读不到 store.json：\n	Cannot read store.json:\n	無法讀取 store.json：\n	store.json을 읽을 수 없습니다:\n
+未成功读取，已拒绝覆盖	未成功读取，已拒绝覆盖	Initial read failed; overwrite refused	未成功讀取，已拒絕覆寫	초기 읽기에 실패하여 덮어쓰기가 거부되었습니다
+store.json 已被其它程序修改，仍要覆盖吗？	store.json 已被其它程序修改，仍要覆盖吗？	store.json was modified by another program. Overwrite anyway?	store.json 已被其他程式修改，仍要覆寫嗎？	store.json이 다른 프로그램에 의해 수정되었습니다. 덮어쓰시겠습니까?
+读不到素材：	读不到素材：	Cannot read media file: 	無法讀取素材：	미디어 파일을 읽을 수 없습니다: 
+文件已丢失	文件已丢失	File missing	檔案已遺失	파일 없음
+主题名已存在：	主题名已存在：	Theme name already exists: 	主題名稱已存在：	테마 이름이 이미 존재합니다: 
+固件升级已禁用（芯片烧录工具为闭源组件）	固件升级已禁用（芯片烧录工具为闭源组件）	Firmware update is disabled (proprietary flashing tool excluded)	韌體升級已停用（晶片燒錄工具為閉源元件）	펌웨어 업데이트 비활성화됨(독점 플래싱 도구 제외)
+固件升级已禁用（芯片烧录工具为闭源组件）。	固件升级已禁用（芯片烧录工具为闭源组件）。	Firmware update is disabled (proprietary flashing tool excluded).	韌體升級已停用（晶片燒錄工具為閉源元件）。	펌웨어 업데이트가 비활성화되었습니다(독점 플래싱 도구 제외).
+打开面板设置	打开面板设置	Open Panel Settings	開啟面板設定	패널 설정 열기
+开始推流	开始推流	Start Streaming	開始推流	스트리밍 시작
+停止推流	停止推流	Stop Streaming	停止推流	스트리밍 중지
+正在推流	正在推流	Streaming	正在推流	스트리밍 중
+正在推送	正在推送	Pushing theme	正在推送	테마 전송 중
+已暂停	已暂停	Paused	已暫停	일시 중지됨
+等待设备连接	等待设备连接	Waiting for device	等待裝置連線	장치 연결 대기 중
+未检测到设备连接	未检测到设备连接	No device detected	未偵測到裝置連線	연결된 장치가 감지되지 않았습니다
+随 Windows 启动	随 Windows 启动	Start with Windows	隨 Windows 啟動	Windows 시작 시 실행
+日志已导出	日志已导出	Log exported	日誌已匯出	로그 내보내기 완료
+无法启动 schtasks.exe	无法启动 schtasks.exe	Failed to start schtasks.exe	無法啟動 schtasks.exe	schtasks.exe를 시작할 수 없습니다
+配置开机自启超时	配置开机自启超时	Configuring startup timed out	設定開機自啟逾時	시작 프로그램 설정 시간 초과
+创建开机自启任务失败	创建开机自启任务失败	Failed to create startup task	建立開機自啟工作失敗	시작 작업 생성 실패
+拖动框内移动，拖四角或四边缩放；比例锁定主题比例	拖动框内移动，拖四角或四边缩放；比例锁定主题比例	Drag inside to move; drag corners or edges to resize (aspect ratio locked)	拖曳框內移動，拖曳四角或四邊縮放；比例鎖定主題比例	상자 안을 드래그하여 이동, 모서리/변을 드래그하여 크기 조절(비율 고정)
+选区 {0:0}×{1:0} 像素 → 输出 {2}×{3}	选区 {0:0}×{1:0} 像素 → 输出 {2}×{3}	Selection {0:0}×{1:0} px → Output {2}×{3}	選區 {0:0}×{1:0} 像素 → 輸出 {2}×{3}	선택 영역 {0:0}×{1:0} px → 출력 {2}×{3}
+选区和素材没有交集	选区和素材没有交集	Selection does not overlap media	選區與素材沒有交集	선택 영역이 미디어와 겹치지 않습니다
+暂不支持 SVG 图标，请选择 PNG / JPG / GIF 图片。	暂不支持 SVG 图标，请选择 PNG / JPG / GIF 图片。	SVG icons are not supported yet. Please select a PNG, JPG, or GIF image.	暫不支援 SVG 圖示，請選擇 PNG / JPG / GIF 圖片。	SVG 아이콘은 지원되지 않습니다. PNG, JPG 또는 GIF 이미지를 선택하세요.
+需要 ffmpeg 才能裁剪视频	需要 ffmpeg 才能裁剪视频	ffmpeg is required to crop video	需要 ffmpeg 才能裁切影片	동영상을 자르려면 ffmpeg가 필요합니다
+ffmpeg 启动失败	ffmpeg 启动失败	Failed to start ffmpeg	ffmpeg 啟動失敗	ffmpeg 시작 실패
+ffmpeg 裁剪超时	ffmpeg 裁剪超时	ffmpeg crop timed out	ffmpeg 裁切逾時	ffmpeg 자르기 시간 초과
+ffmpeg 没有产出文件	ffmpeg 没有产出文件	ffmpeg produced no output file	ffmpeg 未產出檔案	ffmpeg가 출력 파일을 생성하지 않았습니다

@@ -1,0 +1,200 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @12.7,0 152x900
+                  Image#Slogan @26,29.3 125.3x125.3
+                  StackPanel#NavMenu @22,154 134x486.7
+                    Border @22,177.3 134x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @22,192 134x22
+                        Image @42,194 20x18
+                        TextBlock @82,192.7 72x20.7 font=16 w=400 fg=#ffffff text="Overview"
+                    Border @22,274.7 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,289.3 134x22
+                        Image @42.7,289.3 18.7x22
+                        TextBlock @82,290 74x20.7 font=16 w=400 fg=#ffffff text="Hardware"
+                    Border @22,372 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,386.7 134x22
+                        Image @42,389.3 20x16.7
+                        TextBlock @82,387.3 51.3x20.7 font=16 w=400 fg=#ffffff text="Device"
+                    Border @22,469.3 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,484 134x22
+                        Image @42,485.3 20x20
+                        TextBlock @82,484.7 52.7x20.7 font=16 w=400 fg=#ffffff text="Theme"
+                    Border @22,566.7 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,581.3 134x22
+                        Image @42,582.7 20x20
+                        TextBlock @82,582 54.7x20.7 font=16 w=400 fg=#ffffff text="Setting"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid @217.3,76.7 1022.7x770
+                    Grid @217.3,76.7 1022.7x770.7
+                      Canvas @217.3,76.7 1022.7x589.3
+                        Canvas @217.3,76.7 1022.7x589.3
+                          Canvas @226.7,87.3 150x188
+                            Path @226.7,87.3 148x188
+                            Path @226.7,87.3 142.7x188
+                          Canvas @249.3,148.7 330.7x122
+                            Canvas @249.3,148.7 0x0
+                              Path @249.3,148.7 299.3x68
+                              Path @249.3,148.7 342.7x87.3
+                              Path @249.3,148.7 98x138.7
+                          Canvas @293.3,227.3 340x417.3
+                            Canvas @293.3,227.3 0x0
+                              Path @293.3,227.3 340x417.3
+                          Canvas @273.3,211.3 337.3x453.3
+                            Path @273.3,211.3 337.3x453.3
+                          Canvas @384,374.7 182x4
+                            Path @384,374.7 180x2.7
+                          Canvas @266.7,351.3 126x314
+                            Path @266.7,351.3 124x314
+                            Path @266.7,351.3 119.3x314
+                          Canvas @872,148.7 330.7x122
+                            Canvas @872,148.7 0x0
+                              Path @872,148.7 262.7x68
+                              Path @872,148.7 57.3x87.3
+                              Path @872,148.7 346.7x138.7
+                          Canvas @1076,87.3 150x188
+                            Path @1076,87.3 145.3x188
+                            Path @1076,87.3 150x188
+                          Canvas @841.3,211.3 338x453.3
+                            Path @841.3,211.3 338x453.3
+                          Canvas @819.3,227.3 340x417.3
+                            Canvas @819.3,227.3 0x0
+                              Path @819.3,227.3 338.7x417.3
+                          Canvas @895.3,374.7 182x4
+                            Path @895.3,374.7 180x2.7
+                          Canvas @620,351.3 218x302.7
+                            Path @620,351.3 215.3x302.7
+                            Path @620,351.3 197.3x292
+                          Canvas @1060,351.3 126x314
+                            Path @1060,351.3 121.3x314
+                            Path @1060,351.3 126x314
+                          Canvas @628,192.7 196x196
+                            Ellipse @628,192.7 196x196
+                        Image @522.7,14.7 412x394
+                        Ellipse @614.7,178.7 224x224
+                        Ellipse @637.3,202 178x178
+                        Canvas @655.3,219.3 142x142
+                          Path @655.3,219.3 0x0
+                        Canvas @646.7,210.7 160x160
+                          Path @646.7,210.7 0x0
+                        Canvas @637.3,202 178x178
+                          Path @637.3,202 114x10.7
+                        Canvas @628,192.7 196x196
+                          Path @628,192.7 147.3x19.3
+                        StackPanel @425.3,275.3 52.7x62.7
+                          TextBlock @425.3,275.3 29.3x62.7 font=48 w=700 fg=#ffffff text="8"
+                          TextBlock @456.7,301.3 21.3x30.7 font=24 w=400 fg=#fe01ce text="%"
+                        TextBlock @436,340.7 88.7x20.7 font=16 w=700 fg=#663ffe text="CPU Usage"
+                        StackPanel @997.3,275.3 52.7x62.7
+                          TextBlock @997.3,275.3 29.3x62.7 font=48 w=700 fg=#ffffff text="4"
+                          TextBlock @1028.7,301.3 21.3x30.7 font=24 w=400 fg=#fe01ce text="%"
+                        TextBlock @942.7,340.7 90x20.7 font=16 w=700 fg=#663ffe text="GPU Usage"
+                        StackPanel @696,262.7 58x41.3
+                          TextBlock @696,262.7 34.7x41.3 font=32 w=700 fg=#ffffff text="—"
+                          TextBlock @732.7,267.3 21.3x30.7 font=24 w=400 fg=#fe01ce text="%"
+                        TextBlock @628.7,306 200x16 font=12 w=700 fg=#663ffe text="memory"
+                        StackPanel @703.3,490.7 66.7x93.3
+                          TextBlock @703.3,490.7 66.7x16 font=12 w=700 fg=#663ffe text="Hard disk"
+                          TextBlock @703.3,516.7 66.7x16 font=12 w=400 fg=#ffffff text="—"
+                          StackPanel @703.3,542.7 66.7x41.3
+                            TextBlock @703.3,542.7 34.7x41.3 font=32 w=700 fg=#ffffff text="—"
+                            TextBlock @740,542.7 30x41.3 font=32 w=700 fg=#fe01ce text="%"
+                        StackPanel @406.7,400.7 170x40.7
+                          Grid @406.7,400.7 170x20.7
+                            TextBlock @406.7,400.7 101.3x20.7 font=12 w=400 fg=#ffffff text="CPU Temperature"
+                            StackPanel @539.3,400.7 37.3x20.7
+                              TextBlock @539.3,400.7 20x20.7 font=16 w=700 fg=#ffffff text="56"
+                              TextBlock @564.7,400.7 12x20.7 font=12 w=400 fg=#fe01ce text="°C"
+                          Grid @406.7,421.3 170x20
+                            Border @416.7,426.7 150x10 bg=#111320 radius=5
+                            Border @416.7,426.7 84x10 bg=LinearGradientBrush radius=5
+                        StackPanel @421.3,454 170x40.7
+                          Grid @421.3,454 170x20.7
+                            TextBlock @421.3,454 44x20.7 font=12 w=400 fg=#ffffff text="CPU HZ"
+                            StackPanel @519.3,454 72x20.7
+                              TextBlock @519.3,454 40x20.7 font=16 w=700 fg=#ffffff text="5012"
+                              TextBlock @564.7,454 26.7x20.7 font=12 w=400 fg=#fe01ce text="MHz"
+                          Grid @421.3,474.7 170x20
+                            Border @431.3,480 150x10 bg=#111320 radius=5
+                            Border @431.3,480 150x10 bg=LinearGradientBrush radius=5
+                        StackPanel @446.7,507.3 170x40.7
+                          Grid @446.7,507.3 170x20.7
+                            TextBlock @446.7,507.3 52.7x20.7 font=12 w=400 fg=#ffffff text="CPU FAN"
+                            StackPanel @567.3,507.3 49.3x20.7
+                              TextBlock @567.3,507.3 17.3x20.7 font=16 w=700 fg=#ffffff text="—"
+                              TextBlock @590,507.3 26.7x20.7 font=12 w=400 fg=#fe01ce text="RPM"
+                          Grid @446.7,528 170x20
+                            Border @456.7,533.3 150x10 bg=#111320 radius=5
+                            Border @456.7,533.3 0x10 bg=LinearGradientBrush radius=5
+                        StackPanel @874.7,400.7 170x40.7
+                          Grid @874.7,400.7 170x20.7
+                            TextBlock @874.7,400.7 102x20.7 font=12 w=400 fg=#ffffff text="GPU Temperature"
+                            StackPanel @1007.3,400.7 37.3x20.7
+                              TextBlock @1007.3,400.7 20x20.7 font=16 w=700 fg=#ffffff text="42"
+                              TextBlock @1032.7,400.7 12x20.7 font=12 w=400 fg=#fe01ce text="°C"
+                          Grid @874.7,421.3 170x20
+                            Border @884.7,426.7 150x10 bg=#111320 radius=5
+                            Border @884.7,426.7 63.3x10 bg=LinearGradientBrush radius=5
+                        StackPanel @859.3,454 170x40.7
+                          Grid @859.3,454 170x20.7
+                            TextBlock @859.3,454 44.7x20.7 font=12 w=400 fg=#ffffff text="GPU HZ"
+                            StackPanel @957.3,454 72x20.7
+                              TextBlock @957.3,454 40x20.7 font=16 w=700 fg=#ffffff text="2550"
+                              TextBlock @1002.7,454 26.7x20.7 font=12 w=400 fg=#fe01ce text="MHz"
+                          Grid @859.3,474.7 170x20
+                            Border @869.3,480 150x10 bg=#111320 radius=5
+                            Border @869.3,480 127.3x10 bg=LinearGradientBrush radius=5
+                        StackPanel @834.7,507.3 170x40.7
+                          Grid @834.7,507.3 170x20.7
+                            TextBlock @834.7,507.3 20.7x20.7 font=12 w=400 fg=#ffffff text="Fan"
+                            StackPanel @955.3,507.3 49.3x20.7
+                              TextBlock @955.3,507.3 17.3x20.7 font=16 w=700 fg=#ffffff text="—"
+                              TextBlock @978,507.3 26.7x20.7 font=12 w=400 fg=#fe01ce text="RPM"
+                          Grid @834.7,528 170x20
+                            Border @844.7,533.3 150x10 bg=#111320 radius=5
+                            Border @844.7,533.3 0x10 bg=LinearGradientBrush radius=5
+                        TextBlock @451.3,564.7 200x20.7 font=16 w=400 fg=#ff01cb text="AMD Ryzen 9 9950X3D"
+                        TextBlock @824,564.7 200x20.7 font=16 w=400 fg=#ff01cb text="NVIDIA GeForce RTX 5070 Ti"
+                      Grid @217.3,666 1022.7x181.3
+                        Border @246,676.7 965.3x160 bg=LinearGradientBrush radius=15
+                          Border @248.7,679.3 959.3x154 bg=LinearGradientBrush radius=13
+                            StackPanel @248.7,679.3 959.3x154
+                              StackPanel @256.7,687.3 942.7x20.7
+                                Ellipse @256.7,689.3 17.3x17.3
+                                TextBlock @284,687.3 42x20.7 font=16 w=700 fg=#ffffff text=" NET "
+                              StackPanel @310.7,716.7 836x93.3
+                                StackPanel @310.7,716.7 401.3x93.3
+                                  Border @310.7,716.7 401.3x65.3 bg=#000000
+                                  StackPanel @310.7,792 401.3x18
+                                    Rectangle @310.7,792 13.3x18
+                                    TextBlock @328.7,792 61.3x18 font=12 w=400 fg=#ffffff text="Download:"
+                                    TextBlock @394.7,792 12x18 font=12 w=400 fg=#ffffff text="—"
+                                    TextBlock @412,792 8x18 font=10 w=400 fg=#fe01ce text="/s"
+                                StackPanel @712,716.7 33.3x93.3
+                                StackPanel @745.3,716.7 401.3x93.3
+                                  Border @745.3,716.7 401.3x65.3 bg=#000000
+                                  StackPanel @745.3,792 401.3x18
+                                    Rectangle @745.3,792 13.3x18
+                                    TextBlock @763.3,792 44.7x18 font=12 w=400 fg=#ffffff text="Upload:"
+                                    TextBlock @812.7,792 12x18 font=12 w=400 fg=#ffffff text="—"
+                                    TextBlock @830.7,792 8x18 font=10 w=400 fg=#fe01ce text="/s"
+      AdornerLayer @0,0 1280x900

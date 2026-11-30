@@ -1,0 +1,54 @@
+<Project>
+
+  <!-- 所有工程共用的设置。工程特有的东西不许写在这儿。 -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- 只要 64 位：PlatformTarget 决定 /platform 与 apphost，够了。
+         别加 <Platforms>x64</Platforms>（那是 VS 的解决方案配置映射，这里用不到）。
+         注意 build/obj/<工程>/ 下会同时有 Debug/ 和 x64/Debug/ —— 实测与上一行无关，
+         是 dotnet build Aigo.slnx 对工程再求值一次留下的缓存（单工程编译只有一棵树），
+         整个 build/ 都被忽略，不影响产物。 -->
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+
+    <!-- 可空注解按工程逐个改；全局一刀切会让真正的警告淹在几百条 CS86xx 里。 -->
+    <Nullable>disable</Nullable>
+
+    <!-- 现有源码把每个 using 都写出来；开隐式 using 会让编译器和文件对"什么在作用域里"各说一套。 -->
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <Deterministic>true</Deterministic>
+    <!-- 注释是写给人读的，不产出 XML 文档：打开它以后，TreatWarningsAsErrors 会为缺文档的成员
+         报 CS1591，几百条一起炸。 -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+
+    <!-- 这棵树是干净编译的，从今往后一条警告就是一个缺陷。 -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- 默认 Release：restore 与日常构建都用优化后的配置；断点调试用 -c Debug（按工程）。 -->
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+
+    <!-- 所有生成物都在 build/ 下，根目录只剩源码与文档：
+           build/out/            六个工程共用的产物目录
+           build/obj/<工程名>/   中间产物（SDK 会在下面再按配置分 Debug / Release） -->
+    <OutputPath>$(MSBuildThisFileDirectory)build\out\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
+    <!-- 中间产物只改根目录，**不覆盖 IntermediateOutputPath**：那个属性由 SDK 拼成
+         `$(BaseIntermediateOutputPath)$(Configuration)\`，手工覆盖会让 Debug 与 Release
+         共用一份 obj，切换配置时增量状态互相污染（陈旧 tlog/cache 会让编译跳过该做的事）。 -->
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)build\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+</Project>
+
+
+
+
+

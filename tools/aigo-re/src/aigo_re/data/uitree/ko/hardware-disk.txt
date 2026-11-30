@@ -1,0 +1,163 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 32x20.7 font=16 w=400 fg=#ffffff text="개요"
+                    Border @27.3,274.7 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="하드웨어"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 32x20.7 font=16 w=400 fg=#ffffff text="장치"
+                    Border @27.3,469.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="설정"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 144.7x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 132.7x538.7
+                            Border @203.3,79.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @252.7,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @252,132 35.3x20.7 font=16 w=700 fg=#ffffff text="GPU"
+                            Border @203.3,167.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @238,176 64x20.7 font=16 w=700 fg=#ffffff text="메인보드"
+                            Border @203.3,211.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @246,220 48x20.7 font=16 w=700 fg=#ffffff text="메모리"
+                            Border @203.3,255.3 132.7x38 bg=#fe01ce radius=9
+                              TextBlock @219.3,264 100.7x20.7 font=16 w=700 fg=#ffffff text="하드 드라이브"
+                            Border @203.3,299.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @246,308 48x20.7 font=16 w=700 fg=#ffffff text="모니터"
+                            Border @203.3,343.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,352 100.7x20.7 font=16 w=700 fg=#ffffff text="네트워크 카드"
+                            Border @203.3,387.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,396 84.7x20.7 font=16 w=700 fg=#ffffff text="사운드 카드"
+                        Border @342,72.7 918x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @342,72.7 918x550 font=14 w=400
+                            Grid @342,72.7 918x550
+                              Rectangle @1242.7,622.7 17.3x0
+                              ScrollContentPresenter @342,72.7 900.7x550
+                                StackPanel#Content @380,110.7 824.7x577.3
+                                  Grid @452,126.7 752.7x18
+                                    Border @452,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,126.7 730.7x18 font=13 w=700 fg=#ffffff text="하드 드라이브"
+                                  Grid @433.3,160.7 772x20.7
+                                    Grid @433.3,160.7 772x20.7
+                                      Border @433.3,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,160.7 757.3x20.7
+                                        TextBlock @448,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 모델"
+                                        TextBlock @725.3,160.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,197.3 772x20.7
+                                    Grid @433.3,197.3 772x20.7
+                                      Border @433.3,202 5.3x12 bg=#fe01ce
+                                      StackPanel @448,197.3 757.3x20.7
+                                        TextBlock @448,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 일련 번호"
+                                        TextBlock @725.3,197.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,234 772x20.7
+                                    Grid @433.3,234 772x20.7
+                                      Border @433.3,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,234 757.3x20.7
+                                        TextBlock @448,234 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 용량"
+                                        TextBlock @725.3,234 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,270.7 772x20.7
+                                    Grid @433.3,270.7 772x20.7
+                                      Border @433.3,275.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,270.7 757.3x20.7
+                                        TextBlock @448,270.7 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 용량 [MB]"
+                                        TextBlock @725.3,270.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,307.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,324.7 752.7x18
+                                    Border @452,326.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,324.7 730.7x18 font=13 w=700 fg=#ffffff text="하드 드라이브"
+                                  Grid @433.3,358.7 772x20.7
+                                    Grid @433.3,358.7 772x20.7
+                                      Border @433.3,363.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,358.7 757.3x20.7
+                                        TextBlock @448,358.7 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 모델"
+                                        TextBlock @725.3,358.7 185.3x20.7 font=16 w=700 fg=#b3b3b3 text="ZHITAI TiPlus7100 2TB"
+                                  Grid @433.3,395.3 772x20.7
+                                    Grid @433.3,395.3 772x20.7
+                                      Border @433.3,400 5.3x12 bg=#fe01ce
+                                      StackPanel @448,395.3 757.3x20.7
+                                        TextBlock @448,395.3 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 일련 번호"
+                                        TextBlock @725.3,395.3 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="0000_0000_0000_0000_A428_B701_5882_0003."
+                                  Grid @433.3,432 772x20.7
+                                    Grid @433.3,432 772x20.7
+                                      Border @433.3,436.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,432 757.3x20.7
+                                        TextBlock @448,432 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 용량"
+                                        TextBlock @725.3,432 92x20.7 font=16 w=700 fg=#b3b3b3 text="1907.73 GB"
+                                  Grid @433.3,468.7 772x20.7
+                                    Grid @433.3,468.7 772x20.7
+                                      Border @433.3,473.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,468.7 757.3x20.7
+                                        TextBlock @448,468.7 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 용량 [MB]"
+                                        TextBlock @725.3,468.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,505.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,522.7 752.7x18
+                                    Border @452,524.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,522.7 730.7x18 font=13 w=700 fg=#ffffff text="하드 드라이브"
+                                  Grid @433.3,556.7 772x20.7
+                                    Grid @433.3,556.7 772x20.7
+                                      Border @433.3,561.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,556.7 757.3x20.7
+                                        TextBlock @448,556.7 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 모델"
+                                        TextBlock @725.3,556.7 185.3x20.7 font=16 w=700 fg=#b3b3b3 text="ZHITAI TiPlus7100 4TB"
+                                  Grid @433.3,593.3 772x20.7
+                                    Grid @433.3,593.3 772x20.7
+                                      Border @433.3,598 5.3x12 bg=#fe01ce
+                                      StackPanel @448,593.3 757.3x20.7
+                                        TextBlock @448,593.3 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 일련 번호"
+                                        TextBlock @725.3,593.3 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="0000_0000_0000_0000_A428_B701_DE63_00C5."
+                                  Grid @433.3,630 772x20.7
+                                    Grid @433.3,630 772x20.7
+                                      Border @433.3,634.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,630 757.3x20.7
+                                        TextBlock @448,630 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 용량"
+                                        TextBlock @725.3,630 92x20.7 font=16 w=700 fg=#b3b3b3 text="3815.44 GB"
+                                  Grid @433.3,666.7 772x20.7
+                                    Grid @433.3,666.7 772x20.7
+                                      Border @433.3,671.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,666.7 757.3x20.7
+                                        TextBlock @448,666.7 277.3x20.7 font=16 w=700 fg=#ffffff text="드라이브 용량 [MB]"
+                                        TextBlock @725.3,666.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                AdornerLayer @342,72.7 900.7x550
+                              ScrollBar @1242.7,72.7 17.3x550 font=14 w=400 bg=#ffffff/00
+                                Grid @1242.7,72.7 17.3x550
+                                  Track#PART_Track @1242.7,72.7 17.3x550
+                                    Thumb @1242.7,72.7 17.3x470 font=14 w=400 bg=#f0f0f0
+                                      Border @1244.7,72.7 13.3x470 bg=#333b4d radius=4
+      AdornerLayer @0,0 1280x900

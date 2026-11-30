@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 诊断命令行：协议探针、HID 扫描、渲染基准。 -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Aigo.Probe</RootNamespace>
+    <AssemblyName>AigoProbe</AssemblyName>
+    <StartupObject>Aigo.Probe.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aigo.Core\Aigo.Core.csproj" />
+    <ProjectReference Include="..\Aigo.Transport\Aigo.Transport.csproj" />
+    <ProjectReference Include="..\Aigo.Render\Aigo.Render.csproj" />
+    <ProjectReference Include="..\Aigo.Hardware\Aigo.Hardware.csproj" />
+  </ItemGroup>
+
+</Project>

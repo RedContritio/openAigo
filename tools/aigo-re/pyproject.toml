@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aigo-re"
+version = "0.1.0"
+description = "AIGO 机箱屏的逆向工具：官方客户端产物抽取、文案表流水线、AIC.FW 解析、HID 录包分析、渲染对拍"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10", "click>=8.1"]
+
+[project.scripts]
+aigo-re = "aigo_re.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# 包里的非 Python 资产：node 脚本、字典、可视树与实测证据都得跟着装进去
+aigo_re = ["**/*.js", "**/*.mjs", "data/*.json", "data/**/*.txt"]

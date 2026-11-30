@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 协议成帧、JSON、配置、日志、几何。
+       不碰 WPF、不碰 HID、不渲染：凡是要认识设备或窗口的东西都属于上面那几层。 -->
+
+  <PropertyGroup>
+    <RootNamespace>Aigo.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,78 @@
+AigoEdit.cs:192	样式加载失败：\n
+AigoEdit.cs:206	界面加载失败：\n
+AigoEdit.cs:266	编辑器初始化失败：\n
+AigoEdit.cs:413	御姐
+AigoEdit.cs:760	EditorWindow.xaml 未嵌入
+AigoEdit.cs:775	styles.xaml 未嵌入
+BackdropDialog.xaml:94	不使用背景
+ColorPicker.xaml:139	清空
+Crop.cs:75	读不到素材：
+Crop.cs:211	选区 {0:0}×{1:0} 像素 → 输出 {2}×{3}
+Crop.cs:351	裁剪失败：\n
+Crop.cs:389	需要 ffmpeg 才能裁剪视频
+Crop.cs:394	选区和素材没有交集
+Crop.cs:407	ffmpeg 启动失败
+Crop.cs:410	ffmpeg 没有产出文件
+CropDialog.xaml:48	拖动框内移动，拖四角缩放；比例锁定主题比例
+Ctl.cs:77	同目录下没有 AigoLive.exe，先编译 src\\AigoLive。
+Ctl.cs:130	发送失败：
+Dialogs.cs:34	 未嵌入
+Dialogs.cs:79	 未嵌入
+Dialogs.cs:92	 未嵌入
+Dialogs.cs:187	文件已丢失
+Dialogs.cs:198	背景素材|*.png;*.jpg;*.jpeg;*.mp4;*.gif;*.avi|PNG 图片|*.png
+Dialogs.cs:199	|JPG 图片|*.jpg;*.jpeg|MP4 / GIF / AVI|*.mp4;*.gif;*.avi
+Dialogs.cs:208	图片|*.png;*.jpg;*.jpeg;*.gif|所有文件|*.*
+Dialogs.cs:282	上传失败：\n
+EditorWindow.cs:1105	页面打开失败：
+EditorWindow.cs:1138	读不到 store.json：\n
+EditorWindow.cs:1363	主题名已存在：
+EditorWindow.cs:1579	新主题 
+EditorWindow.cs:1581	新主题 
+EditorWindow.cs:1689	主题文件|*.json|所有文件|*.*
+EditorWindow.cs:1718	导入主题 
+EditorWindow.cs:1735	主题文件|*.json
+EditorWindow.cs:2070	导出日志
+EditorWindow.cs:2070	日志文件|*.log|所有文件|*.*
+EditorWindow.cs:2083	日志已导出
+EditorWindow.cs:2087	导出失败：
+EditorWindow.cs:2110	固件镜像|*.img|所有文件|*.*
+EditorWindow.cs:2116	同目录下没有 AigoLive.exe，先编译 src\\AigoLive。
+EditorWindow.cs:2130	读不出镜像文件，可能不是 AIC.FW 格式。
+EditorWindow.cs:2135	镜像解析失败。
+EditorWindow.cs:2146	镜像未通过校验，不能用于升级。
+EditorWindow.cs:2154	升级期间不要断电，也不要拔 USB。继续吗？
+EditorWindow.cs:2170	固件升级失败，请看控制台输出
+EditorWindow.cs:2433	渲染失败: 
+EditorWindow.cs:2438	{0} 个控件 · 渲染 {1:0.0} ms · {2:0}×{3:0}
+EditorWindow.cs:3364	读不到 store.json：\n
+EditorWindow.cs:3364	未成功读取，已拒绝覆盖
+EditorWindow.cs:3371	已被其它程序修改
+EditorWindow.cs:3376	store.json 已被其它程序修改，仍要覆盖吗？
+EditorWindow.cs:3448	正在推送
+EditorWindow.xaml:87	最小化
+EditorWindow.xaml:234	 当前控件
+EditorWindow.xaml:264	 控件列表
+EditorWindow.xaml:319	简 / 繁
+EditorWindow.xaml:333	 控件信息
+EditorWindow.xaml:359	 主题名称
+Inspector.cs:251	阿里巴巴普惠体
+Inspector.cs:252	阿里巴巴普惠体 Medium
+Lang.cs:57	繁體中文
+Look.cs:184	本编辑器尚未支持这一项。
+SerialPanel.cs:73	未检测到设备连接
+SerialPanel.cs:397	星璨 大岚 屏显版
+SerialPanel.cs:398	星璨 辰 屏显版
+SerialPanel.cs:399	星璨 岚 屏显版
+SerialPanel.cs:400	冰魄 R360
+SerialPanel.cs:401	星璨 S360
+Settings.cs:97	打不开 Run 注册表项
+StoreFile.cs:43	store.json 顶层不是对象
+StoreFile.cs:71	store.json 已被其它程序修改
+StoreSelfTest.cs:42	已被其它程序修改
+SysInfoPanel.cs:188	没有读到硬件信息
+SysInfoPanel.cs:189	原因
+SysInfoPanel.cs:189	AigoLive.exe 不在同目录，或 WMI 查询失败
+SysInfoPanel.cs:196	状态
+SysInfoPanel.cs:196	本机 WMI 未提供该类目
+ThemeWindow.cs:91	最小化

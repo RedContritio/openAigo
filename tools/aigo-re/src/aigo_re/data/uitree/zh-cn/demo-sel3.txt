@@ -1,0 +1,352 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 64x20.7 font=16 w=400 fg=#ffffff text="状态概览"
+                    Border @27.3,274.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="硬件信息"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 64x20.7 font=16 w=400 fg=#ffffff text="设备信息"
+                    Border @27.3,469.3 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="设置"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#EditorRoot @177.3,22.7 1102.7x877.3
+                  Border#PreviewBox @248.7,58.7 960x230.7 bg=#ffffff border=1 #cccccc
+                    Grid @250,60 958x228.7
+                      Viewbox#CanvasHost @254,60 950x228.7
+                          Grid#Stage @254,60 1920x462
+                            Image#Backdrop @254,60 1920x462
+                            Image#Preview @254,60 1920x462
+                            Canvas#Overlay @254,60 1920x462
+                              Rectangle @353,208.5 499.3x140.7
+                              Rectangle @506.4,77.8 249.3x140.7
+                              Rectangle @739.1,77.8 499.3x140.7
+                              Rectangle @971.7,77.8 400x400
+                              Ellipse @1166.7,272.8 12x12
+                              Ellipse @1068,66.9 10.7x10.7
+                              Line @254,60 1650.7x36
+                              Rectangle @273.8,188.7 400x200
+                              Rectangle @506.4,188.7 200x40
+                              Rectangle @739.1,188.7 200x200
+                              Rectangle @971.7,188.7 200x4
+                  Border#Status @680.7,42.7 96x50.7 bg=#f4f4f5 border=1 #ebeef5 radius=4
+                    TextBlock#StatusText @700.7,58.7 56x18.7 font=14 w=400 fg=#909399 text="保存主题"
+                  Grid @576,314.7 306x33.3
+                    StackPanel @576,315.3 306x32
+                      TextBlock @576,322 56x18.7 font=14 w=400 fg=#ffffff text="主题列表"
+                      Border#ThemeSelect @642,315.3 240x32 bg=#22232d radius=16
+                        Grid @652.7,315.3 218x32
+                          TextBlock#ThemeSelectText @652.7,320.7 198x20.7 font=16 w=700 fg=#ffffff text="御姐"
+                          Path @858.7,328 12x6.7
+                  Grid @177.3,373.3 1102.7x341.3
+                    Grid @204.7,373.3 1047.3x341.3
+                      Grid @204.7,373.3 201.3x341.3
+                        StackPanel @204.7,373.3 201.3x20.7
+                          Ellipse @204.7,376.7 14x14
+                          TextBlock @223.3,373.3 68x20.7 font=16 w=700 fg=#ffffff text=" 当前控件"
+                        Border @204.7,404 201.3x310.7 bg=#0d0e11 border=2 #22232d
+                          ListBox#WidgetList @206.7,406 197.3x306.7 font=14 w=400 bg=#ffffff/00
+                            Border#Bd @206.7,406 197.3x306.7 bg=#ffffff/00
+                              ScrollViewer @208,407.3 195.3x304.7 font=14 w=400
+                                Grid @208,407.3 195.3x304.7
+                                  Rectangle @403.3,712 0x0
+                                  ScrollContentPresenter @208,407.3 195.3x304.7
+                                    ItemsPresenter @208,407.3 195.3x304.7
+                                      VirtualizingStackPanel @208,407.3 195.3x304.7
+                                        ListBoxItem @208,407.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,407.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @290.7,415.3 30.7x18.7
+                                              TextBlock @290.7,415.3 30.7x18.7 font=14 w=400 fg=#ffffff text="time"
+                                        ListBoxItem @208,441.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,441.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @292,449.3 28x18.7
+                                              TextBlock @292,449.3 28x18.7 font=14 w=400 fg=#ffffff text="文本"
+                                        ListBoxItem @208,475.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,475.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @292,483.3 28x18.7
+                                              TextBlock @292,483.3 28x18.7 font=14 w=400 fg=#ffffff text="数据"
+                                        ListBoxItem @208,509.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,509.3 195.3x34 bg=#22232d
+                                            ContentPresenter @284.7,517.3 42x18.7
+                                              TextBlock @284.7,517.3 42x18.7 font=14 w=400 fg=#ffffff text="弧形条"
+                                        ListBoxItem @208,543.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,543.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @292,551.3 28x18.7
+                                              TextBlock @292,551.3 28x18.7 font=14 w=400 fg=#ffffff text="图表"
+                                        ListBoxItem @208,577.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,577.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @284.7,585.3 42x18.7
+                                              TextBlock @284.7,585.3 42x18.7 font=14 w=400 fg=#ffffff text="状态条"
+                                        ListBoxItem @208,611.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,611.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @292,619.3 28x18.7
+                                              TextBlock @292,619.3 28x18.7 font=14 w=400 fg=#ffffff text="图标"
+                                        ListBoxItem @208,645.3 195.3x34 font=14 w=400 bg=#ffffff/00
+                                          Border#b @208,645.3 195.3x34 bg=#ffffff/00
+                                            ContentPresenter @292,653.3 28x18.7
+                                              TextBlock @292,653.3 28x18.7 font=14 w=400 fg=#ffffff text="Line"
+                                    AdornerLayer @208,407.3 195.3x304.7
+                      Grid @416,373.3 202x341.3
+                        StackPanel @416,373.3 202x20.7
+                          Ellipse @416,376.7 14x14
+                          TextBlock @434.7,373.3 68x20.7 font=16 w=700 fg=#ffffff text=" 控件列表"
+                        Border @416,404 202x310.7 bg=#0d0e11 border=2 #22232d
+                          StackPanel#Palette @418,406 198x204
+                            Border @418,406 198x34 bg=#ffffff/00
+                              TextBlock @500.7,412.7 32x20.7 font=16 w=400 fg=#ffffff text="文本"
+                            Border @418,440 198x34 bg=#ffffff/00
+                              TextBlock @500.7,446.7 32x20.7 font=16 w=400 fg=#ffffff text="数据"
+                            Border @418,474 198x34 bg=#ffffff/00
+                              TextBlock @492.7,480.7 48x20.7 font=16 w=400 fg=#ffffff text="弧形条"
+                            Border @418,508 198x34 bg=#ffffff/00
+                              TextBlock @492.7,514.7 48x20.7 font=16 w=400 fg=#ffffff text="状态条"
+                            Border @418,542 198x34 bg=#ffffff/00
+                              TextBlock @500.7,548.7 32x20.7 font=16 w=400 fg=#ffffff text="图表"
+                            Border @418,576 198x34 bg=#ffffff/00
+                              TextBlock @500.7,582.7 32x20.7 font=16 w=400 fg=#ffffff text="图标"
+                      Grid @628,398.7 201.3x316
+                        Button#NewButton @646,398.7 165.3x65.3 font=16 w=400 bg=LinearGradientBrush
+                          Border#b @646,398.7 165.3x65.3 bg=LinearGradientBrush border=1 #000000
+                            ContentPresenter @697.3,421.3 64x20.7
+                              TextBlock @697.3,421.3 64x20.7 font=16 w=400 fg=#b3b3b3 text="创建主题"
+                        Button#SaveButton @646,484 165.3x65.3 font=16 w=400 bg=LinearGradientBrush
+                          Border#b @646,484 165.3x65.3 bg=LinearGradientBrush border=1 #000000
+                            ContentPresenter @697.3,506.7 64x20.7
+                              TextBlock @697.3,506.7 64x20.7 font=16 w=400 fg=#b3b3b3 text="保存主题"
+                        Grid @628,569.3 201.3x62.7
+                          Button#DupButton @638,569.3 80.7x62.7 font=16 w=400 bg=LinearGradientBrush
+                            Border#b @638,569.3 80.7x62.7 bg=LinearGradientBrush border=1 #000000
+                              ContentPresenter @662.7,590.7 32x20.7
+                                TextBlock @662.7,590.7 32x20.7 font=16 w=400 fg=#b3b3b3 text="复制"
+                          Button#UndoButton @738.7,569.3 80.7x62.7 font=16 w=400 bg=LinearGradientBrush
+                            Border#b @738.7,569.3 80.7x62.7 bg=LinearGradientBrush border=1 #000000
+                              ContentPresenter @763.3,590.7 32x20.7
+                                TextBlock @763.3,590.7 32x20.7 font=16 w=400 fg=#b3b3b3 text="撤销"
+                        Grid @628,652 201.3x62.7
+                          Button#ResetButton @638,652 80.7x62.7 font=16 w=400 bg=LinearGradientBrush
+                            Border#b @638,652 80.7x62.7 bg=LinearGradientBrush border=1 #000000
+                              ContentPresenter @662.7,673.3 32x20.7
+                                TextBlock @662.7,673.3 32x20.7 font=16 w=400 fg=#b3b3b3 text="重置"
+                          Button#DelButton @738.7,652 80.7x62.7 font=16 w=400 bg=LinearGradientBrush
+                            Border#b @738.7,652 80.7x62.7 bg=LinearGradientBrush border=1 #000000
+                              ContentPresenter @763.3,673.3 32x20.7
+                                TextBlock @763.3,673.3 32x20.7 font=16 w=400 fg=#b3b3b3 text="删除"
+                      Grid @839.3,373.3 201.3x341.3
+                        StackPanel @839.3,373.3 201.3x20.7
+                          Ellipse @839.3,376.7 14x14
+                          TextBlock @858,373.3 68x20.7 font=16 w=700 fg=#ffffff text=" 控件信息"
+                        Border @839.3,404 201.3x310.7 bg=#0d0e11 border=2 #22232d
+                          ScrollViewer @851.3,416 177.3x286.7 font=14 w=400
+                            Grid @851.3,416 177.3x286.7
+                              Rectangle @1011.3,702.7 17.3x0
+                              ScrollContentPresenter @851.3,416 160x286.7
+                                StackPanel#PropHost @851.3,416 160x1266
+                                  StackPanel @851.3,416 160x62
+                                    TextBlock @851.3,416 160x22 font=14 w=400 fg=#606266 text="控件名称"
+                                    Grid @851.3,446 160x32
+                                      TextBox @851.3,446 160x32 font=14 w=400
+                                        Border @851.3,446 160x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                          ScrollViewer#PART_ContentHost @863.3,447.3 136x30 font=14 w=400 bg=#ffffff/00
+                                            Grid @863.3,447.3 136x30
+                                              Rectangle @999.3,477.3 0x0
+                                              ScrollContentPresenter @874,447.3 114x30
+                                                TextBoxView @876,447.3 110x30
+                                                AdornerLayer @874,447.3 114x30
+                                      TextBlock @863.3,452.7 148x18.7 font=14 w=400 fg=#a8abb2 text="请输入控件名称"
+                                  StackPanel @851.3,496 160x62
+                                    TextBlock @851.3,496 160x22 font=14 w=400 fg=#606266 text="数据源"
+                                    ComboBox @851.3,526 160x32 font=14 w=400 bg=LinearGradientBrush
+                                      Grid @851.3,526 160x32
+                                        ToggleButton @851.3,526 160x32 font=14 w=400 bg=#dddddd
+                                          Border @851.3,526 160x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                            Path @992,539.3 10x5.3
+                                        ContentPresenter @860.7,532.7 125.3x18.7
+                                          TextBlock @860.7,532.7 125.3x18.7 font=14 w=400 fg=#606266 text="CPU温度"
+                                  StackPanel @851.3,576 160x62
+                                    TextBlock @851.3,576 160x22 font=14 w=400 fg=#606266 text="x坐标"
+                                    TextBox @851.3,606 100x32 font=14 w=400 text="725"
+                                      Border @851.3,606 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,607.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,607.3 76x30
+                                            Rectangle @939.3,637.3 0x0
+                                            ScrollContentPresenter @874,607.3 54x30
+                                              TextBoxView @876,607.3 50x30
+                                              AdornerLayer @874,607.3 54x30
+                                  StackPanel @851.3,656 160x62
+                                    TextBlock @851.3,656 160x22 font=14 w=400 fg=#606266 text="y坐标"
+                                    TextBox @851.3,686 100x32 font=14 w=400 text="18"
+                                      Border @851.3,686 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,687.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,687.3 76x30
+                                            Rectangle @939.3,717.3 0x0
+                                            ScrollContentPresenter @874,687.3 54x30
+                                              TextBoxView @876,687.3 50x30
+                                              AdornerLayer @874,687.3 54x30
+                                  StackPanel @851.3,736 160x62
+                                    TextBlock @851.3,736 160x22 font=14 w=400 fg=#606266 text="半径"
+                                    TextBox @851.3,766 100x32 font=14 w=400 text="80"
+                                      Border @851.3,766 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,767.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,767.3 76x30
+                                            Rectangle @939.3,797.3 0x0
+                                            ScrollContentPresenter @874,767.3 54x30
+                                              TextBoxView @876,767.3 50x30
+                                              AdornerLayer @874,767.3 54x30
+                                  StackPanel @851.3,816 160x62
+                                    TextBlock @851.3,816 160x22 font=14 w=400 fg=#606266 text="圆弧宽度"
+                                    TextBox @851.3,846 100x32 font=14 w=400 text="20"
+                                      Border @851.3,846 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,847.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,847.3 76x30
+                                            Rectangle @939.3,877.3 0x0
+                                            ScrollContentPresenter @874,847.3 54x30
+                                              TextBoxView @876,847.3 50x30
+                                              AdornerLayer @874,847.3 54x30
+                                  StackPanel @851.3,896 160x62
+                                    TextBlock @851.3,896 160x22 font=14 w=400 fg=#606266 text="起始角度"
+                                    TextBox @851.3,926 100x32 font=14 w=400 text="0"
+                                      Border @851.3,926 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,927.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,927.3 76x30
+                                            Rectangle @939.3,957.3 0x0
+                                            ScrollContentPresenter @874,927.3 54x30
+                                              TextBoxView @876,927.3 50x30
+                                              AdornerLayer @874,927.3 54x30
+                                  StackPanel @851.3,976 160x62
+                                    TextBlock @851.3,976 160x22 font=14 w=400 fg=#606266 text="结束角度"
+                                    TextBox @851.3,1006 100x32 font=14 w=400 text="360"
+                                      Border @851.3,1006 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,1007.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,1007.3 76x30
+                                            Rectangle @939.3,1037.3 0x0
+                                            ScrollContentPresenter @874,1007.3 54x30
+                                              TextBoxView @876,1007.3 50x30
+                                              AdornerLayer @874,1007.3 54x30
+                                  StackPanel @851.3,1056 160x64
+                                    TextBlock @851.3,1056 160x22 font=14 w=400 fg=#606266 text="起始颜色"
+                                    Border @851.3,1086 160x34 bg=#000000 border=1 #2e303e
+                                      Border @858,1087.3 32x32 bg=- radius=4
+                                        Border @862,1091.3 24x24 bg=#ce1313 radius=2
+                                  StackPanel @851.3,1138 160x64
+                                    TextBlock @851.3,1138 160x22 font=14 w=400 fg=#606266 text="结束颜色"
+                                    Border @851.3,1168 160x34 bg=#000000 border=1 #2e303e
+                                      Border @858,1169.3 32x32 bg=- radius=4
+                                        Border @862,1173.3 24x24 bg=#ce1313 radius=2
+                                  StackPanel @851.3,1220 160x64
+                                    TextBlock @851.3,1220 160x22 font=14 w=400 fg=#606266 text="背景颜色"
+                                    Border @851.3,1250 160x34 bg=#000000 border=1 #2e303e
+                                      Border @858,1251.3 32x32 bg=- radius=4
+                                        Border @862,1255.3 24x24 bg=#cccccc radius=2
+                                  StackPanel @851.3,1302 160x62
+                                    TextBlock @851.3,1302 160x22 font=14 w=400 fg=#606266 text="最大值"
+                                    TextBox @851.3,1332 100x32 font=14 w=400 text="100"
+                                      Border @851.3,1332 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,1333.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,1333.3 76x30
+                                            Rectangle @939.3,1363.3 0x0
+                                            ScrollContentPresenter @874,1333.3 54x30
+                                              TextBoxView @876,1333.3 50x30
+                                              AdornerLayer @874,1333.3 54x30
+                                  StackPanel @851.3,1382 160x62
+                                    TextBlock @851.3,1382 160x22 font=14 w=400 fg=#606266 text="最小值"
+                                    TextBox @851.3,1412 100x32 font=14 w=400 text="0"
+                                      Border @851.3,1412 100x32 bg=#ffffff border=1 #dcdfe6 radius=4
+                                        ScrollViewer#PART_ContentHost @863.3,1413.3 76x30 font=14 w=400 bg=#ffffff/00
+                                          Grid @863.3,1413.3 76x30
+                                            Rectangle @939.3,1443.3 0x0
+                                            ScrollContentPresenter @874,1413.3 54x30
+                                              TextBoxView @876,1413.3 50x30
+                                              AdornerLayer @874,1413.3 54x30
+                                  StackPanel @851.3,1462 160x64
+                                    TextBlock @851.3,1462 160x22 font=14 w=400 fg=#606266 text="圆角"
+                                    Border @851.3,1492 34x34 bg=#000000 border=1 #2e303e
+                                      CheckBox @861.3,1502.7 14x14 font=14 w=400 bg=#ffffff
+                                        Border#box @861.3,1502.7 14x14 bg=#ffffff border=1 #dcdfe6 radius=2
+                                  StackPanel @851.3,1544 160x120
+                                    TextBlock @851.3,1544 160x22 font=14 w=400 fg=#606266 text="对齐"
+                                    WrapPanel @851.3,1574 90x90
+                                      Image @851.3,1574 25.3x25.3
+                                      Image @881.3,1574 25.3x25.3
+                                      Image @911.3,1574 25.3x25.3
+                                      Image @851.3,1604 25.3x25.3
+                                      Image @881.3,1604 25.3x25.3
+                                      Image @911.3,1604 25.3x25.3
+                                      Image @851.3,1634 25.3x25.3
+                                      Image @881.3,1634 25.3x25.3
+                                      Image @911.3,1634 25.3x25.3
+                                AdornerLayer @851.3,416 160x286.7
+                              ScrollBar @1011.3,416 17.3x286.7 font=14 w=400 bg=#000000
+                                Grid @1011.3,416 17.3x286.7
+                                  Border @1011.3,416 17.3x286.7 bg=#0d0e11
+                                  Track#PART_Track @1011.3,416 17.3x286.7
+                                    Thumb @1011.3,416 17.3x64.7 font=14 w=400 bg=#f0f0f0
+                                      Border @1012.7,416 15.3x64.7 bg=#333b4d
+                      Grid @1050.7,373.3 201.3x341.3
+                        StackPanel @1050.7,373.3 201.3x20.7
+                          Ellipse @1050.7,376.7 14x14
+                          TextBlock @1069.3,373.3 68x20.7 font=16 w=700 fg=#ffffff text=" 主题名称"
+                        Grid @1050.7,404 201.3x310.7
+                          TextBox#ThemeTitle @1050.7,404 201.3x32 font=16 w=700 text="御姐"
+                            Border @1050.7,404 201.3x32 bg=#0d0e11 border=2 #22232d radius=4
+                              ScrollViewer#PART_ContentHost @1061.3,406 179.3x28 font=16 w=700 bg=#ffffff/00
+                                Grid @1061.3,406 179.3x28
+                                  Rectangle @1240.7,434 0x0
+                                  ScrollContentPresenter @1070.7,406 161.3x28
+                                    TextBoxView @1072.7,406 157.3x28
+                                    AdornerLayer @1070.7,406 161.3x28
+                          StackPanel @1050.7,458.7 201.3x256
+                            Button#BackdropButton @1052.7,458.7 198x60 font=15 w=400 bg=LinearGradientBrush
+                              Border#b @1052.7,458.7 198x60 bg=LinearGradientBrush border=1 #000000
+                                ContentPresenter @1121.3,478.7 61.3x20
+                                  TextBlock @1121.3,478.7 61.3x20 font=15 w=400 fg=#b3b3b3 text="背景设置"
+                            Button#UploadButton @1052.7,524 198x60 font=15 w=400 bg=LinearGradientBrush
+                              Border#b @1052.7,524 198x60 bg=LinearGradientBrush border=1 #000000
+                                ContentPresenter @1121.3,544 61.3x20
+                                  TextBlock @1121.3,544 61.3x20 font=15 w=400 fg=#b3b3b3 text="上传背景"
+                            Grid @1050.7,588.7 201.3x60
+                              Button#ImportButton @1050.7,588.7 100.7x60 font=12 w=400 bg=LinearGradientBrush
+                                Border#b @1050.7,588.7 100.7x60 bg=LinearGradientBrush border=1 #000000
+                                  ContentPresenter @1077.3,611.3 48x16
+                                    TextBlock @1077.3,611.3 48x16 font=12 w=400 fg=#b3b3b3 text="导入主题"
+                              Button#ExportButton @1151.3,588.7 100.7x60 font=12 w=400 bg=LinearGradientBrush
+                                Border#b @1151.3,588.7 100.7x60 bg=LinearGradientBrush border=1 #000000
+                                  ContentPresenter @1178,611.3 48x16
+                                    TextBlock @1178,611.3 48x16 font=12 w=400 fg=#b3b3b3 text="导出主题"
+                            Button#ApplyButton @1052.7,654.7 198x60 font=15 w=400 bg=LinearGradientBrush
+                              Border#b @1052.7,654.7 198x60 bg=LinearGradientBrush border=1 #000000
+                                ContentPresenter @1121.3,674.7 61.3x20
+                                  TextBlock @1121.3,674.7 61.3x20 font=15 w=400 fg=#b3b3b3 text="应用主题"
+      AdornerLayer @0,0 1280x900

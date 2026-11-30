@@ -1,0 +1,499 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 64x20.7 font=16 w=400 fg=#ffffff text="状态概览"
+                    Border @27.3,274.7 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="硬件信息"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 64x20.7 font=16 w=400 fg=#ffffff text="设备信息"
+                    Border @27.3,469.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="设置"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 92x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 80x538.7
+                            Border @203.3,79.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @226,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,132 32x20.7 font=16 w=700 fg=#ffffff text="显卡"
+                            Border @203.3,167.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,176 32x20.7 font=16 w=700 fg=#ffffff text="主板"
+                            Border @203.3,211.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,220 32x20.7 font=16 w=700 fg=#ffffff text="内存"
+                            Border @203.3,255.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,264 32x20.7 font=16 w=700 fg=#ffffff text="硬盘"
+                            Border @203.3,299.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,308 48x20.7 font=16 w=700 fg=#ffffff text="显示器"
+                            Border @203.3,343.3 80x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,352 32x20.7 font=16 w=700 fg=#ffffff text="网卡"
+                            Border @203.3,387.3 80x38 bg=#fe01ce radius=9
+                              TextBlock @227.3,396 32x20.7 font=16 w=700 fg=#ffffff text="声卡"
+                        Border @289.3,72.7 970.7x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @289.3,72.7 970.7x550 font=14 w=400
+                            Grid @289.3,72.7 970.7x550
+                              Rectangle @1242.7,622.7 17.3x0
+                              ScrollContentPresenter @289.3,72.7 953.3x550
+                                StackPanel#Content @327.3,110.7 877.3x2952
+                                  Grid @399.3,126.7 805.3x18
+                                    Border @399.3,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,126.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,160.7 824x20.7
+                                    Grid @380.7,160.7 824x20.7
+                                      Border @380.7,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,160.7 809.3x20.7
+                                        TextBlock @395.3,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,160.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,197.3 824x20.7
+                                    Grid @380.7,197.3 824x20.7
+                                      Border @380.7,202 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,197.3 809.3x20.7
+                                        TextBlock @395.3,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,197.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,234 824x20.7
+                                    Grid @380.7,234 824x20.7
+                                      Border @380.7,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,234 809.3x20.7
+                                        TextBlock @395.3,234 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,234 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,270.7 824x20.7
+                                    Grid @380.7,270.7 824x20.7
+                                      Border @380.7,275.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,270.7 809.3x20.7
+                                        TextBlock @395.3,270.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,270.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,307.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,324.7 805.3x18
+                                    Border @399.3,326.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,324.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,358.7 824x20.7
+                                    Grid @380.7,358.7 824x20.7
+                                      Border @380.7,363.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,358.7 809.3x20.7
+                                        TextBlock @395.3,358.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,358.7 282.7x20.7 font=16 w=700 fg=#b3b3b3 text="AMD High Definition Audio Device"
+                                  Grid @380.7,395.3 824x20.7
+                                    Grid @380.7,395.3 824x20.7
+                                      Border @380.7,400 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,395.3 809.3x20.7
+                                        TextBlock @395.3,395.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,395.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,432 824x20.7
+                                    Grid @380.7,432 824x20.7
+                                      Border @380.7,436.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,432 809.3x20.7
+                                        TextBlock @395.3,432 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,432 197.3x20.7 font=16 w=700 fg=#b3b3b3 text="Advanced Micro Devices"
+                                  Grid @380.7,468.7 824x20.7
+                                    Grid @380.7,468.7 824x20.7
+                                      Border @380.7,473.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,468.7 809.3x20.7
+                                        TextBlock @395.3,468.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,468.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,505.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,522.7 805.3x18
+                                    Border @399.3,524.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,522.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,556.7 824x20.7
+                                    Grid @380.7,556.7 824x20.7
+                                      Border @380.7,561.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,556.7 809.3x20.7
+                                        TextBlock @395.3,556.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,556.7 144x20.7 font=16 w=700 fg=#b3b3b3 text="USB Audio Device"
+                                  Grid @380.7,593.3 824x20.7
+                                    Grid @380.7,593.3 824x20.7
+                                      Border @380.7,598 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,593.3 809.3x20.7
+                                        TextBlock @395.3,593.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,593.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,630 824x20.7
+                                    Grid @380.7,630 824x20.7
+                                      Border @380.7,634.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,630 809.3x20.7
+                                        TextBlock @395.3,630 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,630 118x20.7 font=16 w=700 fg=#b3b3b3 text="(通用 USB 音频)"
+                                  Grid @380.7,666.7 824x20.7
+                                    Grid @380.7,666.7 824x20.7
+                                      Border @380.7,671.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,666.7 809.3x20.7
+                                        TextBlock @395.3,666.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,666.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,703.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,720.7 805.3x18
+                                    Border @399.3,722.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,720.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,754.7 824x20.7
+                                    Grid @380.7,754.7 824x20.7
+                                      Border @380.7,759.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,754.7 809.3x20.7
+                                        TextBlock @395.3,754.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,754.7 240.7x20.7 font=16 w=700 fg=#b3b3b3 text="AMD Streaming Audio Device"
+                                  Grid @380.7,791.3 824x20.7
+                                    Grid @380.7,791.3 824x20.7
+                                      Border @380.7,796 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,791.3 809.3x20.7
+                                        TextBlock @395.3,791.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,791.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,828 824x20.7
+                                    Grid @380.7,828 824x20.7
+                                      Border @380.7,832.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,828 809.3x20.7
+                                        TextBlock @395.3,828 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,828 41.3x20.7 font=16 w=700 fg=#b3b3b3 text="AMD"
+                                  Grid @380.7,864.7 824x20.7
+                                    Grid @380.7,864.7 824x20.7
+                                      Border @380.7,869.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,864.7 809.3x20.7
+                                        TextBlock @395.3,864.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,864.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,901.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,918.7 805.3x18
+                                    Border @399.3,920.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,918.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,952.7 824x20.7
+                                    Grid @380.7,952.7 824x20.7
+                                      Border @380.7,957.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,952.7 809.3x20.7
+                                        TextBlock @395.3,952.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,952.7 150.7x20.7 font=16 w=700 fg=#b3b3b3 text="Realtek USB Audio"
+                                  Grid @380.7,989.3 824x20.7
+                                    Grid @380.7,989.3 824x20.7
+                                      Border @380.7,994 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,989.3 809.3x20.7
+                                        TextBlock @395.3,989.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,989.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,1026 824x20.7
+                                    Grid @380.7,1026 824x20.7
+                                      Border @380.7,1030.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1026 809.3x20.7
+                                        TextBlock @395.3,1026 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,1026 60x20.7 font=16 w=700 fg=#b3b3b3 text="Realtek"
+                                  Grid @380.7,1062.7 824x20.7
+                                    Grid @380.7,1062.7 824x20.7
+                                      Border @380.7,1067.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1062.7 809.3x20.7
+                                        TextBlock @395.3,1062.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,1062.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,1099.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,1116.7 805.3x18
+                                    Border @399.3,1118.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,1116.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,1150.7 824x20.7
+                                    Grid @380.7,1150.7 824x20.7
+                                      Border @380.7,1155.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1150.7 809.3x20.7
+                                        TextBlock @395.3,1150.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,1150.7 242x20.7 font=16 w=700 fg=#b3b3b3 text="Steam Streaming Microphone"
+                                  Grid @380.7,1187.3 824x20.7
+                                    Grid @380.7,1187.3 824x20.7
+                                      Border @380.7,1192 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1187.3 809.3x20.7
+                                        TextBlock @395.3,1187.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,1187.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,1224 824x20.7
+                                    Grid @380.7,1224 824x20.7
+                                      Border @380.7,1228.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1224 809.3x20.7
+                                        TextBlock @395.3,1224 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,1224 241.3x20.7 font=16 w=700 fg=#b3b3b3 text="Valve Corporation Audio DDK"
+                                  Grid @380.7,1260.7 824x20.7
+                                    Grid @380.7,1260.7 824x20.7
+                                      Border @380.7,1265.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1260.7 809.3x20.7
+                                        TextBlock @395.3,1260.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,1260.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,1297.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,1314.7 805.3x18
+                                    Border @399.3,1316.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,1314.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,1348.7 824x20.7
+                                    Grid @380.7,1348.7 824x20.7
+                                      Border @380.7,1353.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1348.7 809.3x20.7
+                                        TextBlock @395.3,1348.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,1348.7 215.3x20.7 font=16 w=700 fg=#b3b3b3 text="Steam Streaming Speakers"
+                                  Grid @380.7,1385.3 824x20.7
+                                    Grid @380.7,1385.3 824x20.7
+                                      Border @380.7,1390 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1385.3 809.3x20.7
+                                        TextBlock @395.3,1385.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,1385.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,1422 824x20.7
+                                    Grid @380.7,1422 824x20.7
+                                      Border @380.7,1426.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1422 809.3x20.7
+                                        TextBlock @395.3,1422 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,1422 241.3x20.7 font=16 w=700 fg=#b3b3b3 text="Valve Corporation Audio DDK"
+                                  Grid @380.7,1458.7 824x20.7
+                                    Grid @380.7,1458.7 824x20.7
+                                      Border @380.7,1463.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1458.7 809.3x20.7
+                                        TextBlock @395.3,1458.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,1458.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,1495.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,1512.7 805.3x18
+                                    Border @399.3,1514.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,1512.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,1546.7 824x20.7
+                                    Grid @380.7,1546.7 824x20.7
+                                      Border @380.7,1551.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1546.7 809.3x20.7
+                                        TextBlock @395.3,1546.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,1546.7 292x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA Virtual Audio Device (Wave Extensible) (WDM)"
+                                  Grid @380.7,1583.3 824x20.7
+                                    Grid @380.7,1583.3 824x20.7
+                                      Border @380.7,1588 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1583.3 809.3x20.7
+                                        TextBlock @395.3,1583.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,1583.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,1620 824x20.7
+                                    Grid @380.7,1620 824x20.7
+                                      Border @380.7,1624.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1620 809.3x20.7
+                                        TextBlock @395.3,1620 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,1620 60x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA"
+                                  Grid @380.7,1656.7 824x20.7
+                                    Grid @380.7,1656.7 824x20.7
+                                      Border @380.7,1661.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1656.7 809.3x20.7
+                                        TextBlock @395.3,1656.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,1656.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,1693.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,1710.7 805.3x18
+                                    Border @399.3,1712.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,1710.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,1744.7 824x20.7
+                                    Grid @380.7,1744.7 824x20.7
+                                      Border @380.7,1749.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1744.7 809.3x20.7
+                                        TextBlock @395.3,1744.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,1744.7 243.3x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA High Definition Audio"
+                                  Grid @380.7,1781.3 824x20.7
+                                    Grid @380.7,1781.3 824x20.7
+                                      Border @380.7,1786 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1781.3 809.3x20.7
+                                        TextBlock @395.3,1781.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,1781.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,1818 824x20.7
+                                    Grid @380.7,1818 824x20.7
+                                      Border @380.7,1822.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1818 809.3x20.7
+                                        TextBlock @395.3,1818 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,1818 60x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA"
+                                  Grid @380.7,1854.7 824x20.7
+                                    Grid @380.7,1854.7 824x20.7
+                                      Border @380.7,1859.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1854.7 809.3x20.7
+                                        TextBlock @395.3,1854.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,1854.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,1891.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,1908.7 805.3x18
+                                    Border @399.3,1910.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,1908.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,1942.7 824x20.7
+                                    Grid @380.7,1942.7 824x20.7
+                                      Border @380.7,1947.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1942.7 809.3x20.7
+                                        TextBlock @395.3,1942.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,1942.7 144x20.7 font=16 w=700 fg=#b3b3b3 text="USB Audio Device"
+                                  Grid @380.7,1979.3 824x20.7
+                                    Grid @380.7,1979.3 824x20.7
+                                      Border @380.7,1984 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,1979.3 809.3x20.7
+                                        TextBlock @395.3,1979.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,1979.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,2016 824x20.7
+                                    Grid @380.7,2016 824x20.7
+                                      Border @380.7,2020.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2016 809.3x20.7
+                                        TextBlock @395.3,2016 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,2016 118x20.7 font=16 w=700 fg=#b3b3b3 text="(通用 USB 音频)"
+                                  Grid @380.7,2052.7 824x20.7
+                                    Grid @380.7,2052.7 824x20.7
+                                      Border @380.7,2057.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2052.7 809.3x20.7
+                                        TextBlock @395.3,2052.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,2052.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,2089.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,2106.7 805.3x18
+                                    Border @399.3,2108.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,2106.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,2140.7 824x20.7
+                                    Grid @380.7,2140.7 824x20.7
+                                      Border @380.7,2145.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2140.7 809.3x20.7
+                                        TextBlock @395.3,2140.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,2140.7 230x20.7 font=16 w=700 fg=#b3b3b3 text="VB-Audio Voicemeeter VAIO"
+                                  Grid @380.7,2177.3 824x20.7
+                                    Grid @380.7,2177.3 824x20.7
+                                      Border @380.7,2182 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2177.3 809.3x20.7
+                                        TextBlock @395.3,2177.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,2177.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,2214 824x20.7
+                                    Grid @380.7,2214 824x20.7
+                                      Border @380.7,2218.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2214 809.3x20.7
+                                        TextBlock @395.3,2214 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,2214 154x20.7 font=16 w=700 fg=#b3b3b3 text="VB-Audio Software"
+                                  Grid @380.7,2250.7 824x20.7
+                                    Grid @380.7,2250.7 824x20.7
+                                      Border @380.7,2255.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2250.7 809.3x20.7
+                                        TextBlock @395.3,2250.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,2250.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,2287.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,2304.7 805.3x18
+                                    Border @399.3,2306.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,2304.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,2338.7 824x20.7
+                                    Grid @380.7,2338.7 824x20.7
+                                      Border @380.7,2343.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2338.7 809.3x20.7
+                                        TextBlock @395.3,2338.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,2338.7 216x20.7 font=16 w=700 fg=#b3b3b3 text="PicoStreamingMicrophone"
+                                  Grid @380.7,2375.3 824x20.7
+                                    Grid @380.7,2375.3 824x20.7
+                                      Border @380.7,2380 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2375.3 809.3x20.7
+                                        TextBlock @395.3,2375.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,2375.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,2412 824x20.7
+                                    Grid @380.7,2412 824x20.7
+                                      Border @380.7,2416.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2412 809.3x20.7
+                                        TextBlock @395.3,2412 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,2412 278.7x20.7 font=16 w=700 fg=#b3b3b3 text="Qingdao Pico Technology Co., Ltd."
+                                  Grid @380.7,2448.7 824x20.7
+                                    Grid @380.7,2448.7 824x20.7
+                                      Border @380.7,2453.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2448.7 809.3x20.7
+                                        TextBlock @395.3,2448.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,2448.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,2485.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,2502.7 805.3x18
+                                    Border @399.3,2504.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,2502.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,2536.7 824x20.7
+                                    Grid @380.7,2536.7 824x20.7
+                                      Border @380.7,2541.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2536.7 809.3x20.7
+                                        TextBlock @395.3,2536.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,2536.7 190.7x20.7 font=16 w=700 fg=#b3b3b3 text="Pico Streaming Speaker"
+                                  Grid @380.7,2573.3 824x20.7
+                                    Grid @380.7,2573.3 824x20.7
+                                      Border @380.7,2578 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2573.3 809.3x20.7
+                                        TextBlock @395.3,2573.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,2573.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,2610 824x20.7
+                                    Grid @380.7,2610 824x20.7
+                                      Border @380.7,2614.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2610 809.3x20.7
+                                        TextBlock @395.3,2610 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,2610 40x20.7 font=16 w=700 fg=#b3b3b3 text="PICO"
+                                  Grid @380.7,2646.7 824x20.7
+                                    Grid @380.7,2646.7 824x20.7
+                                      Border @380.7,2651.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2646.7 809.3x20.7
+                                        TextBlock @395.3,2646.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,2646.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,2683.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,2700.7 805.3x18
+                                    Border @399.3,2702.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,2700.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,2734.7 824x20.7
+                                    Grid @380.7,2734.7 824x20.7
+                                      Border @380.7,2739.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2734.7 809.3x20.7
+                                        TextBlock @395.3,2734.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,2734.7 179.3x20.7 font=16 w=700 fg=#b3b3b3 text="Virtual Desktop Audio"
+                                  Grid @380.7,2771.3 824x20.7
+                                    Grid @380.7,2771.3 824x20.7
+                                      Border @380.7,2776 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2771.3 809.3x20.7
+                                        TextBlock @395.3,2771.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,2771.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,2808 824x20.7
+                                    Grid @380.7,2808 824x20.7
+                                      Border @380.7,2812.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2808 809.3x20.7
+                                        TextBlock @395.3,2808 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,2808 164x20.7 font=16 w=700 fg=#b3b3b3 text="Virtual Desktop, Inc."
+                                  Grid @380.7,2844.7 824x20.7
+                                    Grid @380.7,2844.7 824x20.7
+                                      Border @380.7,2849.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2844.7 809.3x20.7
+                                        TextBlock @395.3,2844.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,2844.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @373.3,2881.3 785.3x1.3 bg=#2e303e
+                                  Grid @399.3,2898.7 805.3x18
+                                    Border @399.3,2900.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @421.3,2898.7 783.3x18 font=13 w=700 fg=#ffffff text="声卡"
+                                  Grid @380.7,2932.7 824x20.7
+                                    Grid @380.7,2932.7 824x20.7
+                                      Border @380.7,2937.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2932.7 809.3x20.7
+                                        TextBlock @395.3,2932.7 277.3x20.7 font=16 w=700 fg=#ffffff text="音频适配器"
+                                        TextBlock @672.7,2932.7 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="Voicemod Virtual Audio Device (WDM)"
+                                  Grid @380.7,2969.3 824x20.7
+                                    Grid @380.7,2969.3 824x20.7
+                                      Border @380.7,2974 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,2969.3 809.3x20.7
+                                        TextBlock @395.3,2969.3 277.3x20.7 font=16 w=700 fg=#ffffff text="音频硬件ID"
+                                        TextBlock @672.7,2969.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @380.7,3006 824x20.7
+                                    Grid @380.7,3006 824x20.7
+                                      Border @380.7,3010.7 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,3006 809.3x20.7
+                                        TextBlock @395.3,3006 277.3x20.7 font=16 w=700 fg=#ffffff text="音频编码器"
+                                        TextBlock @672.7,3006 113.3x20.7 font=16 w=700 fg=#b3b3b3 text="Voicemod S.L."
+                                  Grid @380.7,3042.7 824x20.7
+                                    Grid @380.7,3042.7 824x20.7
+                                      Border @380.7,3047.3 5.3x12 bg=#fe01ce
+                                      StackPanel @395.3,3042.7 809.3x20.7
+                                        TextBlock @395.3,3042.7 277.3x20.7 font=16 w=700 fg=#ffffff text="编码器硬件ID"
+                                        TextBlock @672.7,3042.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                AdornerLayer @289.3,72.7 953.3x550
+                              ScrollBar @1242.7,72.7 17.3x550 font=14 w=400 bg=#ffffff/00
+                                Grid @1242.7,72.7 17.3x550
+                                  Track#PART_Track @1242.7,72.7 17.3x550
+                                    Thumb @1242.7,72.7 17.3x100 font=14 w=400 bg=#f0f0f0
+                                      Border @1244.7,72.7 13.3x100 bg=#333b4d radius=4
+      AdornerLayer @0,0 1280x900

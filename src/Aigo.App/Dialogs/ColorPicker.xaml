@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  颜色选择器 —— 官方是 el-color-picker 的弹层，尺寸全部写死在 element-plus 里
+  （index-eec4cc62.css）：
+
+    el-color-picker__panel      padding 6px、白底、圆角 4、浅投影
+    el-color-dropdown           width 300px
+    el-color-svpanel            280×180
+    el-color-svpanel__cursor    内层 4×4 圆点、外发光 1.5px 白、translate(-2,-2)
+    el-color-hue-slider         280×12、左右各 2px 内边距
+    el-color-hue-slider__bar    red → #ff0 17% → #0f0 33% → #0ff 50% → #00f 67% → #f0f 83% → red
+    el-color-alpha-slider       280×12，底下是 12px 棋盘格（#ccc / 透明）
+    两个 __thumb                 4px 宽、满高、圆角 1、白底、1px #e4e7ed 边、0 0 2px #0009 投影
+    el-color-predefine          宽 280、上边距 8
+    el-color-predefine__color-selector  20×20、margin 0 0 8 8、圆角 4
+    el-color-dropdown__btns     上边距 12、右对齐
+
+  主题存的是 CSS 颜色串（rgba(r, g, b, a)），所以这里按 HSV 算、按同一套写法写回。
+-->
+<Window x:Class="Aigo.App.ColorPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="颜色"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#ffffff" Foreground="#606266"
+        FontFamily="Microsoft YaHei UI" FontSize="12"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+  <!-- .el-color-picker__panel：白底、padding 10、严格对齐 280px 主内容区 -->
+  <StackPanel Width="280" Margin="10">
+
+    <!-- .el-color-svpanel 280×180 -->
+    <Grid x:Name="Field" Width="280" Height="180" Background="Transparent"
+          ClipToBounds="True">
+      <Rectangle x:Name="HueFill"/>
+      <Rectangle>
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FFFFFFFF" Offset="0"/>
+            <GradientStop Color="#00FFFFFF" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <Rectangle>
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#00000000" Offset="0"/>
+            <GradientStop Color="#FF000000" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <Canvas x:Name="FieldCanvas" Background="Transparent">
+        <!-- el-color-svpanel__cursor：白环 + 深色外投影，浅色背景上清晰可见 -->
+        <Ellipse x:Name="FieldThumb" Width="8" Height="8" Fill="Transparent"
+                 Stroke="#ffffff" StrokeThickness="2">
+          <Ellipse.Effect>
+            <DropShadowEffect Color="#000000" ShadowDepth="0" BlurRadius="3" Opacity="0.85"/>
+          </Ellipse.Effect>
+        </Ellipse>
+      </Canvas>
+    </Grid>
+
+    <!-- el-color-hue-slider：280×12、左右各 2px 内边距 -->
+    <Grid Margin="0,8,0,0">
+      <Border Width="280" Height="12" Padding="2,0" Background="#ffffff"
+              HorizontalAlignment="Center">
+        <Grid x:Name="HueBar" Background="Transparent">
+          <Rectangle>
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#FF0000" Offset="0"/>
+                <GradientStop Color="#FFFF00" Offset="0.17"/>
+                <GradientStop Color="#00FF00" Offset="0.33"/>
+                <GradientStop Color="#00FFFF" Offset="0.5"/>
+                <GradientStop Color="#0000FF" Offset="0.67"/>
+                <GradientStop Color="#FF00FF" Offset="0.83"/>
+                <GradientStop Color="#FF0000" Offset="1"/>
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Canvas x:Name="HueCanvas" Background="Transparent">
+            <Rectangle x:Name="HueThumb" Width="4" Height="12" Fill="#ffffff"
+                       Stroke="#606266" StrokeThickness="1" RadiusX="1" RadiusY="1">
+              <Rectangle.Effect>
+                <DropShadowEffect Color="#000000" ShadowDepth="0" BlurRadius="2" Opacity="0.6"/>
+              </Rectangle.Effect>
+            </Rectangle>
+          </Canvas>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- el-color-alpha-slider：280×12，底下是 12px 棋盘格 -->
+    <Grid Margin="0,8,0,0">
+      <Border Width="280" Height="12" ClipToBounds="True" HorizontalAlignment="Center">
+        <Border.Background>
+          <DrawingBrush TileMode="Tile" Viewport="0,0,12,12" ViewportUnits="Absolute"
+                        Viewbox="0,0,12,12" ViewboxUnits="Absolute">
+            <DrawingBrush.Drawing>
+              <DrawingGroup>
+                <GeometryDrawing Brush="#ffffff">
+                  <GeometryDrawing.Geometry>
+                    <RectangleGeometry Rect="0,0,12,12"/>
+                  </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#cccccc">
+                  <GeometryDrawing.Geometry>
+                    <GeometryGroup>
+                      <RectangleGeometry Rect="0,0,6,6"/>
+                      <RectangleGeometry Rect="6,6,6,6"/>
+                    </GeometryGroup>
+                  </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+              </DrawingGroup>
+            </DrawingBrush.Drawing>
+          </DrawingBrush>
+        </Border.Background>
+        <Grid x:Name="AlphaBar" Background="Transparent">
+          <Rectangle x:Name="AlphaFill"/>
+          <Canvas x:Name="AlphaCanvas" Background="Transparent">
+            <Rectangle x:Name="AlphaThumb" Width="4" Height="12" Fill="#ffffff"
+                       Stroke="#606266" StrokeThickness="1" RadiusX="1" RadiusY="1">
+              <Rectangle.Effect>
+                <DropShadowEffect Color="#000000" ShadowDepth="0" BlurRadius="2" Opacity="0.6"/>
+              </Rectangle.Effect>
+            </Rectangle>
+          </Canvas>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- .el-color-predefine：宽 280、上边距 8；色块 20×20 -->
+    <WrapPanel x:Name="Presets" Width="280" Margin="0,8,0,0"/>
+
+    <!-- .el-color-dropdown__btns：色值输入框居左（12px 紧凑内边距确保完整展示 rgba(255, 255, 255, 1)），右侧取消/确定 -->
+    <Grid Margin="0,12,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <TextBox x:Name="ValueBox" Grid.Column="0" Height="26" FontSize="12" Padding="6,0" Margin="0,0,8,0"
+               VerticalContentAlignment="Center"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="CancelButton" Content="取消" IsCancel="True" Style="{StaticResource ElLinkButton}"
+                Margin="0,0,6,0"/>
+        <Button x:Name="OkButton" Content="确定" Style="{StaticResource ElSmallButton}"/>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

@@ -1,0 +1,499 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 32x20.7 font=16 w=400 fg=#ffffff text="개요"
+                    Border @27.3,274.7 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="하드웨어"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 32x20.7 font=16 w=400 fg=#ffffff text="장치"
+                    Border @27.3,469.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="설정"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 144.7x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 132.7x538.7
+                            Border @203.3,79.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @252.7,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @252,132 35.3x20.7 font=16 w=700 fg=#ffffff text="GPU"
+                            Border @203.3,167.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @238,176 64x20.7 font=16 w=700 fg=#ffffff text="메인보드"
+                            Border @203.3,211.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @246,220 48x20.7 font=16 w=700 fg=#ffffff text="메모리"
+                            Border @203.3,255.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,264 100.7x20.7 font=16 w=700 fg=#ffffff text="하드 드라이브"
+                            Border @203.3,299.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @246,308 48x20.7 font=16 w=700 fg=#ffffff text="모니터"
+                            Border @203.3,343.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,352 100.7x20.7 font=16 w=700 fg=#ffffff text="네트워크 카드"
+                            Border @203.3,387.3 132.7x38 bg=#fe01ce radius=9
+                              TextBlock @227.3,396 84.7x20.7 font=16 w=700 fg=#ffffff text="사운드 카드"
+                        Border @342,72.7 918x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @342,72.7 918x550 font=14 w=400
+                            Grid @342,72.7 918x550
+                              Rectangle @1242.7,622.7 17.3x0
+                              ScrollContentPresenter @342,72.7 900.7x550
+                                StackPanel#Content @380,110.7 824.7x2952
+                                  Grid @452,126.7 752.7x18
+                                    Border @452,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,126.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,160.7 772x20.7
+                                    Grid @433.3,160.7 772x20.7
+                                      Border @433.3,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,160.7 757.3x20.7
+                                        TextBlock @448,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,160.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,197.3 772x20.7
+                                    Grid @433.3,197.3 772x20.7
+                                      Border @433.3,202 5.3x12 bg=#fe01ce
+                                      StackPanel @448,197.3 757.3x20.7
+                                        TextBlock @448,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,197.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,234 772x20.7
+                                    Grid @433.3,234 772x20.7
+                                      Border @433.3,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,234 757.3x20.7
+                                        TextBlock @448,234 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,234 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,270.7 772x20.7
+                                    Grid @433.3,270.7 772x20.7
+                                      Border @433.3,275.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,270.7 757.3x20.7
+                                        TextBlock @448,270.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,270.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,307.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,324.7 752.7x18
+                                    Border @452,326.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,324.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,358.7 772x20.7
+                                    Grid @433.3,358.7 772x20.7
+                                      Border @433.3,363.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,358.7 757.3x20.7
+                                        TextBlock @448,358.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,358.7 282.7x20.7 font=16 w=700 fg=#b3b3b3 text="AMD High Definition Audio Device"
+                                  Grid @433.3,395.3 772x20.7
+                                    Grid @433.3,395.3 772x20.7
+                                      Border @433.3,400 5.3x12 bg=#fe01ce
+                                      StackPanel @448,395.3 757.3x20.7
+                                        TextBlock @448,395.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,395.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,432 772x20.7
+                                    Grid @433.3,432 772x20.7
+                                      Border @433.3,436.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,432 757.3x20.7
+                                        TextBlock @448,432 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,432 197.3x20.7 font=16 w=700 fg=#b3b3b3 text="Advanced Micro Devices"
+                                  Grid @433.3,468.7 772x20.7
+                                    Grid @433.3,468.7 772x20.7
+                                      Border @433.3,473.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,468.7 757.3x20.7
+                                        TextBlock @448,468.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,468.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,505.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,522.7 752.7x18
+                                    Border @452,524.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,522.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,556.7 772x20.7
+                                    Grid @433.3,556.7 772x20.7
+                                      Border @433.3,561.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,556.7 757.3x20.7
+                                        TextBlock @448,556.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,556.7 144x20.7 font=16 w=700 fg=#b3b3b3 text="USB Audio Device"
+                                  Grid @433.3,593.3 772x20.7
+                                    Grid @433.3,593.3 772x20.7
+                                      Border @433.3,598 5.3x12 bg=#fe01ce
+                                      StackPanel @448,593.3 757.3x20.7
+                                        TextBlock @448,593.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,593.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,630 772x20.7
+                                    Grid @433.3,630 772x20.7
+                                      Border @433.3,634.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,630 757.3x20.7
+                                        TextBlock @448,630 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,630 118x20.7 font=16 w=700 fg=#b3b3b3 text="(通用 USB 音频)"
+                                  Grid @433.3,666.7 772x20.7
+                                    Grid @433.3,666.7 772x20.7
+                                      Border @433.3,671.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,666.7 757.3x20.7
+                                        TextBlock @448,666.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,666.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,703.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,720.7 752.7x18
+                                    Border @452,722.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,720.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,754.7 772x20.7
+                                    Grid @433.3,754.7 772x20.7
+                                      Border @433.3,759.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,754.7 757.3x20.7
+                                        TextBlock @448,754.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,754.7 240.7x20.7 font=16 w=700 fg=#b3b3b3 text="AMD Streaming Audio Device"
+                                  Grid @433.3,791.3 772x20.7
+                                    Grid @433.3,791.3 772x20.7
+                                      Border @433.3,796 5.3x12 bg=#fe01ce
+                                      StackPanel @448,791.3 757.3x20.7
+                                        TextBlock @448,791.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,791.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,828 772x20.7
+                                    Grid @433.3,828 772x20.7
+                                      Border @433.3,832.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,828 757.3x20.7
+                                        TextBlock @448,828 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,828 41.3x20.7 font=16 w=700 fg=#b3b3b3 text="AMD"
+                                  Grid @433.3,864.7 772x20.7
+                                    Grid @433.3,864.7 772x20.7
+                                      Border @433.3,869.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,864.7 757.3x20.7
+                                        TextBlock @448,864.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,864.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,901.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,918.7 752.7x18
+                                    Border @452,920.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,918.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,952.7 772x20.7
+                                    Grid @433.3,952.7 772x20.7
+                                      Border @433.3,957.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,952.7 757.3x20.7
+                                        TextBlock @448,952.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,952.7 150.7x20.7 font=16 w=700 fg=#b3b3b3 text="Realtek USB Audio"
+                                  Grid @433.3,989.3 772x20.7
+                                    Grid @433.3,989.3 772x20.7
+                                      Border @433.3,994 5.3x12 bg=#fe01ce
+                                      StackPanel @448,989.3 757.3x20.7
+                                        TextBlock @448,989.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,989.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,1026 772x20.7
+                                    Grid @433.3,1026 772x20.7
+                                      Border @433.3,1030.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1026 757.3x20.7
+                                        TextBlock @448,1026 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,1026 60x20.7 font=16 w=700 fg=#b3b3b3 text="Realtek"
+                                  Grid @433.3,1062.7 772x20.7
+                                    Grid @433.3,1062.7 772x20.7
+                                      Border @433.3,1067.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1062.7 757.3x20.7
+                                        TextBlock @448,1062.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,1062.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,1099.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,1116.7 752.7x18
+                                    Border @452,1118.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,1116.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,1150.7 772x20.7
+                                    Grid @433.3,1150.7 772x20.7
+                                      Border @433.3,1155.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1150.7 757.3x20.7
+                                        TextBlock @448,1150.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,1150.7 242x20.7 font=16 w=700 fg=#b3b3b3 text="Steam Streaming Microphone"
+                                  Grid @433.3,1187.3 772x20.7
+                                    Grid @433.3,1187.3 772x20.7
+                                      Border @433.3,1192 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1187.3 757.3x20.7
+                                        TextBlock @448,1187.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,1187.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,1224 772x20.7
+                                    Grid @433.3,1224 772x20.7
+                                      Border @433.3,1228.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1224 757.3x20.7
+                                        TextBlock @448,1224 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,1224 241.3x20.7 font=16 w=700 fg=#b3b3b3 text="Valve Corporation Audio DDK"
+                                  Grid @433.3,1260.7 772x20.7
+                                    Grid @433.3,1260.7 772x20.7
+                                      Border @433.3,1265.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1260.7 757.3x20.7
+                                        TextBlock @448,1260.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,1260.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,1297.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,1314.7 752.7x18
+                                    Border @452,1316.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,1314.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,1348.7 772x20.7
+                                    Grid @433.3,1348.7 772x20.7
+                                      Border @433.3,1353.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1348.7 757.3x20.7
+                                        TextBlock @448,1348.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,1348.7 215.3x20.7 font=16 w=700 fg=#b3b3b3 text="Steam Streaming Speakers"
+                                  Grid @433.3,1385.3 772x20.7
+                                    Grid @433.3,1385.3 772x20.7
+                                      Border @433.3,1390 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1385.3 757.3x20.7
+                                        TextBlock @448,1385.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,1385.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,1422 772x20.7
+                                    Grid @433.3,1422 772x20.7
+                                      Border @433.3,1426.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1422 757.3x20.7
+                                        TextBlock @448,1422 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,1422 241.3x20.7 font=16 w=700 fg=#b3b3b3 text="Valve Corporation Audio DDK"
+                                  Grid @433.3,1458.7 772x20.7
+                                    Grid @433.3,1458.7 772x20.7
+                                      Border @433.3,1463.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1458.7 757.3x20.7
+                                        TextBlock @448,1458.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,1458.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,1495.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,1512.7 752.7x18
+                                    Border @452,1514.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,1512.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,1546.7 772x20.7
+                                    Grid @433.3,1546.7 772x20.7
+                                      Border @433.3,1551.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1546.7 757.3x20.7
+                                        TextBlock @448,1546.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,1546.7 292x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA Virtual Audio Device (Wave Extensible) (WDM)"
+                                  Grid @433.3,1583.3 772x20.7
+                                    Grid @433.3,1583.3 772x20.7
+                                      Border @433.3,1588 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1583.3 757.3x20.7
+                                        TextBlock @448,1583.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,1583.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,1620 772x20.7
+                                    Grid @433.3,1620 772x20.7
+                                      Border @433.3,1624.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1620 757.3x20.7
+                                        TextBlock @448,1620 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,1620 60x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA"
+                                  Grid @433.3,1656.7 772x20.7
+                                    Grid @433.3,1656.7 772x20.7
+                                      Border @433.3,1661.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1656.7 757.3x20.7
+                                        TextBlock @448,1656.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,1656.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,1693.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,1710.7 752.7x18
+                                    Border @452,1712.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,1710.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,1744.7 772x20.7
+                                    Grid @433.3,1744.7 772x20.7
+                                      Border @433.3,1749.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1744.7 757.3x20.7
+                                        TextBlock @448,1744.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,1744.7 243.3x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA High Definition Audio"
+                                  Grid @433.3,1781.3 772x20.7
+                                    Grid @433.3,1781.3 772x20.7
+                                      Border @433.3,1786 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1781.3 757.3x20.7
+                                        TextBlock @448,1781.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,1781.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,1818 772x20.7
+                                    Grid @433.3,1818 772x20.7
+                                      Border @433.3,1822.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1818 757.3x20.7
+                                        TextBlock @448,1818 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,1818 60x20.7 font=16 w=700 fg=#b3b3b3 text="NVIDIA"
+                                  Grid @433.3,1854.7 772x20.7
+                                    Grid @433.3,1854.7 772x20.7
+                                      Border @433.3,1859.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1854.7 757.3x20.7
+                                        TextBlock @448,1854.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,1854.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,1891.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,1908.7 752.7x18
+                                    Border @452,1910.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,1908.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,1942.7 772x20.7
+                                    Grid @433.3,1942.7 772x20.7
+                                      Border @433.3,1947.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1942.7 757.3x20.7
+                                        TextBlock @448,1942.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,1942.7 144x20.7 font=16 w=700 fg=#b3b3b3 text="USB Audio Device"
+                                  Grid @433.3,1979.3 772x20.7
+                                    Grid @433.3,1979.3 772x20.7
+                                      Border @433.3,1984 5.3x12 bg=#fe01ce
+                                      StackPanel @448,1979.3 757.3x20.7
+                                        TextBlock @448,1979.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,1979.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,2016 772x20.7
+                                    Grid @433.3,2016 772x20.7
+                                      Border @433.3,2020.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2016 757.3x20.7
+                                        TextBlock @448,2016 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,2016 118x20.7 font=16 w=700 fg=#b3b3b3 text="(通用 USB 音频)"
+                                  Grid @433.3,2052.7 772x20.7
+                                    Grid @433.3,2052.7 772x20.7
+                                      Border @433.3,2057.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2052.7 757.3x20.7
+                                        TextBlock @448,2052.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,2052.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,2089.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,2106.7 752.7x18
+                                    Border @452,2108.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,2106.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,2140.7 772x20.7
+                                    Grid @433.3,2140.7 772x20.7
+                                      Border @433.3,2145.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2140.7 757.3x20.7
+                                        TextBlock @448,2140.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,2140.7 230x20.7 font=16 w=700 fg=#b3b3b3 text="VB-Audio Voicemeeter VAIO"
+                                  Grid @433.3,2177.3 772x20.7
+                                    Grid @433.3,2177.3 772x20.7
+                                      Border @433.3,2182 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2177.3 757.3x20.7
+                                        TextBlock @448,2177.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,2177.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,2214 772x20.7
+                                    Grid @433.3,2214 772x20.7
+                                      Border @433.3,2218.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2214 757.3x20.7
+                                        TextBlock @448,2214 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,2214 154x20.7 font=16 w=700 fg=#b3b3b3 text="VB-Audio Software"
+                                  Grid @433.3,2250.7 772x20.7
+                                    Grid @433.3,2250.7 772x20.7
+                                      Border @433.3,2255.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2250.7 757.3x20.7
+                                        TextBlock @448,2250.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,2250.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,2287.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,2304.7 752.7x18
+                                    Border @452,2306.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,2304.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,2338.7 772x20.7
+                                    Grid @433.3,2338.7 772x20.7
+                                      Border @433.3,2343.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2338.7 757.3x20.7
+                                        TextBlock @448,2338.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,2338.7 216x20.7 font=16 w=700 fg=#b3b3b3 text="PicoStreamingMicrophone"
+                                  Grid @433.3,2375.3 772x20.7
+                                    Grid @433.3,2375.3 772x20.7
+                                      Border @433.3,2380 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2375.3 757.3x20.7
+                                        TextBlock @448,2375.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,2375.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,2412 772x20.7
+                                    Grid @433.3,2412 772x20.7
+                                      Border @433.3,2416.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2412 757.3x20.7
+                                        TextBlock @448,2412 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,2412 278.7x20.7 font=16 w=700 fg=#b3b3b3 text="Qingdao Pico Technology Co., Ltd."
+                                  Grid @433.3,2448.7 772x20.7
+                                    Grid @433.3,2448.7 772x20.7
+                                      Border @433.3,2453.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2448.7 757.3x20.7
+                                        TextBlock @448,2448.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,2448.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,2485.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,2502.7 752.7x18
+                                    Border @452,2504.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,2502.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,2536.7 772x20.7
+                                    Grid @433.3,2536.7 772x20.7
+                                      Border @433.3,2541.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2536.7 757.3x20.7
+                                        TextBlock @448,2536.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,2536.7 190.7x20.7 font=16 w=700 fg=#b3b3b3 text="Pico Streaming Speaker"
+                                  Grid @433.3,2573.3 772x20.7
+                                    Grid @433.3,2573.3 772x20.7
+                                      Border @433.3,2578 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2573.3 757.3x20.7
+                                        TextBlock @448,2573.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,2573.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,2610 772x20.7
+                                    Grid @433.3,2610 772x20.7
+                                      Border @433.3,2614.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2610 757.3x20.7
+                                        TextBlock @448,2610 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,2610 40x20.7 font=16 w=700 fg=#b3b3b3 text="PICO"
+                                  Grid @433.3,2646.7 772x20.7
+                                    Grid @433.3,2646.7 772x20.7
+                                      Border @433.3,2651.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2646.7 757.3x20.7
+                                        TextBlock @448,2646.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,2646.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,2683.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,2700.7 752.7x18
+                                    Border @452,2702.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,2700.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,2734.7 772x20.7
+                                    Grid @433.3,2734.7 772x20.7
+                                      Border @433.3,2739.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2734.7 757.3x20.7
+                                        TextBlock @448,2734.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,2734.7 179.3x20.7 font=16 w=700 fg=#b3b3b3 text="Virtual Desktop Audio"
+                                  Grid @433.3,2771.3 772x20.7
+                                    Grid @433.3,2771.3 772x20.7
+                                      Border @433.3,2776 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2771.3 757.3x20.7
+                                        TextBlock @448,2771.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,2771.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,2808 772x20.7
+                                    Grid @433.3,2808 772x20.7
+                                      Border @433.3,2812.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2808 757.3x20.7
+                                        TextBlock @448,2808 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,2808 164x20.7 font=16 w=700 fg=#b3b3b3 text="Virtual Desktop, Inc."
+                                  Grid @433.3,2844.7 772x20.7
+                                    Grid @433.3,2844.7 772x20.7
+                                      Border @433.3,2849.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2844.7 757.3x20.7
+                                        TextBlock @448,2844.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,2844.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @426,2881.3 732.7x1.3 bg=#2e303e
+                                  Grid @452,2898.7 752.7x18
+                                    Border @452,2900.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,2898.7 730.7x18 font=13 w=700 fg=#ffffff text="사운드 카드"
+                                  Grid @433.3,2932.7 772x20.7
+                                    Grid @433.3,2932.7 772x20.7
+                                      Border @433.3,2937.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2932.7 757.3x20.7
+                                        TextBlock @448,2932.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 어댑터"
+                                        TextBlock @725.3,2932.7 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="Voicemod Virtual Audio Device (WDM)"
+                                  Grid @433.3,2969.3 772x20.7
+                                    Grid @433.3,2969.3 772x20.7
+                                      Border @433.3,2974 5.3x12 bg=#fe01ce
+                                      StackPanel @448,2969.3 757.3x20.7
+                                        TextBlock @448,2969.3 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 컨트롤러 하드웨어 ID"
+                                        TextBlock @725.3,2969.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @433.3,3006 772x20.7
+                                    Grid @433.3,3006 772x20.7
+                                      Border @433.3,3010.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,3006 757.3x20.7
+                                        TextBlock @448,3006 277.3x20.7 font=16 w=700 fg=#ffffff text="고선명 오디오 코덱"
+                                        TextBlock @725.3,3006 113.3x20.7 font=16 w=700 fg=#b3b3b3 text="Voicemod S.L."
+                                  Grid @433.3,3042.7 772x20.7
+                                    Grid @433.3,3042.7 772x20.7
+                                      Border @433.3,3047.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,3042.7 757.3x20.7
+                                        TextBlock @448,3042.7 277.3x20.7 font=16 w=700 fg=#ffffff text="오디오 코덱 하드웨어 ID"
+                                        TextBlock @725.3,3042.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                AdornerLayer @342,72.7 900.7x550
+                              ScrollBar @1242.7,72.7 17.3x550 font=14 w=400 bg=#ffffff/00
+                                Grid @1242.7,72.7 17.3x550
+                                  Track#PART_Track @1242.7,72.7 17.3x550
+                                    Thumb @1242.7,72.7 17.3x100 font=14 w=400 bg=#f0f0f0
+                                      Border @1244.7,72.7 13.3x100 bg=#333b4d radius=4
+      AdornerLayer @0,0 1280x900

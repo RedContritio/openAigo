@@ -1,0 +1,153 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 64x20.7 font=16 w=400 fg=#ffffff text="状态概览"
+                    Border @27.3,274.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="硬件信息"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 64x20.7 font=16 w=400 fg=#ffffff text="设备信息"
+                    Border @27.3,469.3 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="设置"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid @177.3,22.7 1102.7x877.3
+                    Viewbox @488.7,42.7 480x115.3
+                        Border @488.7,42.7 480x115.3 bg=- border=1 #ffffff
+                          Grid @490,44 478x113.3
+                            Image @490,44 480x115.3
+                            Image @490,44 480x115.3
+                    StackPanel @434,375.3 590x428.7
+                      Grid @434,375.3 590x36
+                        StackPanel @434,384 118x18.7
+                          Border @434,386.7 14x14 bg=#2e303e
+                          TextBlock @454,384 98x18.7 font=14 w=700 fg=#ffffff text="近期使用的主题"
+                        Button @894,375.3 110x36 font=16 w=400 bg=#dddddd
+                          Border @894,375.3 110x36 bg=LinearGradientBrush border=3 #0e0b13 radius=15
+                            ContentPresenter @916.7,382.7 64x20.7
+                              TextBlock @916.7,382.7 64x20.7 font=16 w=400 fg=#ffffff text="切换背景"
+                      Border @434,431.3 596x166 bg=#000000 border=3 #0e0b13 radius=83
+                        Grid @436.7,434 590x160
+                          Button @456.7,500 16x28 font=14 w=400 bg=#ffffff/00
+                            Border @456.7,500 16x28 bg=#ffffff/00
+                          Canvas @491.3,454 480x120
+                            Canvas @171.3,454 5120x120
+                              Border @367.3,470 88x88 bg=#ffffff/00
+                                Image @367.3,503.3 88x21.3
+                              Border @527.3,470 88x88 bg=#ffffff/00
+                                Image @527.3,503.3 88x21.3
+                              Border @671.5,454.2 88x88 bg=#ffffff/00
+                                Image @671.5,499.5 88x21.3
+                              Border @847.3,470 88x88 bg=#ffffff/00
+                                Image @847.3,492.7 88x42.7
+                              Border @1007.3,470 88x88 bg=#ffffff/00
+                                Image @1007.3,492.7 88x42.7
+                              Border @1167.3,470 88x88 bg=#ffffff/00
+                                Image @1167.3,492.7 88x42.7
+                              Border @1327.3,470 88x88 bg=#ffffff/00
+                                Image @1327.3,492.7 88x42.7
+                              Border @1487.3,470 88x88 bg=#ffffff/00
+                                Image @1487.3,470 88x88
+                              Border @1647.3,470 88x88 bg=#ffffff/00
+                                Image @1647.3,470 88x88
+                              Border @1807.3,470 88x88 bg=#ffffff/00
+                                Image @1807.3,470 88x88
+                              Border @1967.3,470 88x88 bg=#ffffff/00
+                                Image @1967.3,470 88x88
+                              Border @2127.3,470 88x88 bg=#ffffff/00
+                                Image @2127.3,470 88x88
+                              Border @2287.3,470 88x88 bg=#ffffff/00
+                                Image @2287.3,470 88x88
+                              Border @2447.3,470 88x88 bg=#ffffff/00
+                                Image @2447.3,470 88x88
+                              Border @2607.3,470 88x88 bg=#ffffff/00
+                                Image @2607.3,470 88x88
+                              Border @2767.3,470 88x88 bg=#ffffff/00
+                                Image @2767.3,470 88x88
+                              Border @2927.3,470 88x88 bg=#ffffff/00
+                                Image @2927.3,470 88x88
+                              Border @3087.3,470 88x88 bg=#ffffff/00
+                                Image @3087.3,470 88x88
+                              Border @3247.3,470 88x88 bg=#ffffff/00
+                                Image @3247.3,470 88x88
+                              Border @3407.3,470 88x88 bg=#ffffff/00
+                                Image @3407.3,470 88x88
+                              Border @3567.3,470 88x88 bg=#ffffff/00
+                                Image @3567.3,470 88x88
+                              Border @3727.3,470 88x88 bg=#ffffff/00
+                                Image @3727.3,503.3 88x21.3
+                              Border @3887.3,470 88x88 bg=#ffffff/00
+                                Image @3887.3,492.7 88x42.7
+                              Border @4047.3,470 88x88 bg=#ffffff/00
+                                Image @4047.3,492.7 88x42.7
+                              Border @4207.3,470 88x88 bg=#ffffff/00
+                                Image @4207.3,470 88x88
+                              Border @4367.3,470 88x88 bg=#ffffff/00
+                                Image @4367.3,503.3 88x21.3
+                              Border @4527.3,470 88x88 bg=#ffffff/00
+                                Image @4527.3,470 88x88
+                              Border @4687.3,470 88x88 bg=#ffffff/00
+                                Image @4687.3,470 88x88
+                              Border @4847.3,470 88x88 bg=#ffffff/00
+                                Image @4847.3,470 88x88
+                              Border @5007.3,470 88x88 bg=#ffffff/00
+                                Image @5007.3,503.3 88x21.3
+                              Border @5167.3,470 88x88 bg=#ffffff/00
+                                Image @5167.3,503.3 88x21.3
+                          Button @990.7,500 16x28 font=14 w=400 bg=#ffffff/00
+                            Border @990.7,500 16x28 bg=#ffffff/00
+                      Grid @468.7,657.3 520x146.7
+                        Button @649.3,672.7 158.7x58.7 font=16 w=400 bg=#dddddd
+                          Border @649.3,672.7 158.7x58.7 bg=LinearGradientBrush border=3 #0e0b13 radius=15
+                            ContentPresenter @696,691.3 64x20.7
+                              TextBlock @696,691.3 64x20.7 font=16 w=400 fg=#b3b3b3 text="主题使用"
+                        Button @649.3,746 158.7x58.7 font=16 w=400 bg=#dddddd
+                          Border @649.3,746 158.7x58.7 bg=LinearGradientBrush border=3 #0e0b13 radius=15
+                            ContentPresenter @696,764.7 64x20.7
+                              TextBlock @696,764.7 64x20.7 font=16 w=400 fg=#b3b3b3 text="删除主题"
+                        Button @822.7,672.7 158.7x58.7 font=16 w=400 bg=#dddddd
+                          Border @822.7,672.7 158.7x58.7 bg=LinearGradientBrush border=3 #0e0b13 radius=15
+                            ContentPresenter @869.3,691.3 64x20.7
+                              TextBlock @869.3,691.3 64x20.7 font=16 w=400 fg=#b3b3b3 text="导入主题"
+                        Button @822.7,746 158.7x58.7 font=16 w=400 bg=#dddddd
+                          Border @822.7,746 158.7x58.7 bg=LinearGradientBrush border=3 #0e0b13 radius=15
+                            ContentPresenter @869.3,764.7 64x20.7
+                              TextBlock @869.3,764.7 64x20.7 font=16 w=400 fg=#b3b3b3 text="导出主题"
+                        Button @476,672.7 158.7x58.7 font=16 w=400 bg=#dddddd
+                          Border @476,672.7 158.7x58.7 bg=LinearGradientBrush border=3 #0e0b13 radius=15
+                            ContentPresenter @522.7,691.3 64x20.7
+                              TextBlock @522.7,691.3 64x20.7 font=16 w=400 fg=#b3b3b3 text="编辑主题"
+      AdornerLayer @0,0 1280x900

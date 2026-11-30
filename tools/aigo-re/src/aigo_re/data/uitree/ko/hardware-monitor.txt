@@ -1,0 +1,102 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @18,0 142x900
+                  Image#Slogan @26.7,29.3 125.3x125.3
+                  StackPanel#NavMenu @27.3,154 124x486.7
+                    Border @27.3,177.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,192 124x22
+                        Image @47.3,194 20x18
+                        TextBlock @87.3,192.7 32x20.7 font=16 w=400 fg=#ffffff text="개요"
+                    Border @27.3,274.7 124x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @27.3,289.3 124x22
+                        Image @48,289.3 18.7x22
+                        TextBlock @87.3,290 64x20.7 font=16 w=400 fg=#ffffff text="하드웨어"
+                    Border @27.3,372 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,386.7 124x22
+                        Image @47.3,389.3 20x16.7
+                        TextBlock @87.3,387.3 32x20.7 font=16 w=400 fg=#ffffff text="장치"
+                    Border @27.3,469.3 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,484 124x22
+                        Image @47.3,485.3 20x20
+                        TextBlock @87.3,484.7 64x20.7 font=16 w=400 fg=#ffffff text="主題编辑"
+                    Border @27.3,566.7 124x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @27.3,581.3 124x22
+                        Image @47.3,582.7 20x20
+                        TextBlock @87.3,582 32x20.7 font=16 w=400 fg=#ffffff text="설정"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 144.7x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 132.7x538.7
+                            Border @203.3,79.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @252.7,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @252,132 35.3x20.7 font=16 w=700 fg=#ffffff text="GPU"
+                            Border @203.3,167.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @238,176 64x20.7 font=16 w=700 fg=#ffffff text="메인보드"
+                            Border @203.3,211.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @246,220 48x20.7 font=16 w=700 fg=#ffffff text="메모리"
+                            Border @203.3,255.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,264 100.7x20.7 font=16 w=700 fg=#ffffff text="하드 드라이브"
+                            Border @203.3,299.3 132.7x38 bg=#fe01ce radius=9
+                              TextBlock @246,308 48x20.7 font=16 w=700 fg=#ffffff text="모니터"
+                            Border @203.3,343.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @219.3,352 100.7x20.7 font=16 w=700 fg=#ffffff text="네트워크 카드"
+                            Border @203.3,387.3 132.7x38 bg=#ffffff/00 radius=9
+                              TextBlock @227.3,396 84.7x20.7 font=16 w=700 fg=#ffffff text="사운드 카드"
+                        Border @342,72.7 918x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @342,72.7 918x550 font=14 w=400
+                            Grid @342,72.7 918x550
+                              Rectangle @1260,622.7 0x0
+                              ScrollContentPresenter @342,72.7 918x550
+                                StackPanel#Content @380,110.7 842x482.7
+                                  Grid @452,126.7 770x18
+                                    Border @452,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @474,126.7 748x18 font=13 w=700 fg=#ffffff text="모니터"
+                                  Grid @433.3,160.7 789.3x20.7
+                                    Grid @433.3,160.7 789.3x20.7
+                                      Border @433.3,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,160.7 774.7x20.7
+                                        TextBlock @448,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="모니터 이름"
+                                        TextBlock @725.3,160.7 62x20.7 font=16 w=700 fg=#b3b3b3 text="P2711V"
+                                  Grid @433.3,197.3 789.3x20.7
+                                    Grid @433.3,197.3 789.3x20.7
+                                      Border @433.3,202 5.3x12 bg=#fe01ce
+                                      StackPanel @448,197.3 774.7x20.7
+                                        TextBlock @448,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="모니터 이름(생산자)"
+                                        TextBlock @725.3,197.3 32.7x20.7 font=16 w=700 fg=#b3b3b3 text="LHC"
+                                  Grid @433.3,234 789.3x20.7
+                                    Grid @433.3,234 789.3x20.7
+                                      Border @433.3,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @448,234 774.7x20.7
+                                        TextBlock @448,234 277.3x20.7 font=16 w=700 fg=#ffffff text="일련 번호"
+                                        TextBlock @725.3,234 130x20.7 font=16 w=700 fg=#b3b3b3 text="0000000000000"
+                                  Grid @433.3,270.7 789.3x20.7
+                                    Grid @433.3,270.7 789.3x20.7
+                                      Border @433.3,275.3 5.3x12 bg=#fe01ce
+                                      StackPanel @448,270.7 774.7x20.7
+                                        TextBlock @448,270.7 277.3x20.7 font=16 w=700 fg=#ffffff text="해상도"
+                                        TextBlock @725.3,270.7 98.7x20.7 font=16 w=700 fg=#b3b3b3 text="3840 x 2160"
+                                AdornerLayer @342,72.7 918x550
+      AdornerLayer @0,0 1280x900

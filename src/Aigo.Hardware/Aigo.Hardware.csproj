@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 传感器、风扇、主板信息。唯一会碰厂商传感器库的工程，因此也是唯一需要提权的。 -->
+
+  <PropertyGroup>
+    <RootNamespace>Aigo.Hardware</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aigo.Core\Aigo.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" />
+    <PackageReference Include="LibreHardwareMonitorLib" />
+  </ItemGroup>
+
+</Project>

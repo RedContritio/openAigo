@@ -1,0 +1,247 @@
+window 1280x900
+Window @0,0 1280x900 font=14 w=400 bg=#ffffff/00
+  Border @0,0 1280x900 bg=#ffffff/00
+    AdornerDecorator @0,0 1280x900
+      ContentPresenter @0,0 1280x900
+        Border @0,0 1280x900 bg=#000000 radius=9
+          Grid @0,0 1280x900
+            Border @0,0 177.3x900 bg=#0b0d1a
+              Grid @0,0 177.3x900
+                Border @0,0 177.3x900 bg=RadialGradientBrush
+                StackPanel @12.7,0 152x900
+                  Image#Slogan @26,29.3 125.3x125.3
+                  StackPanel#NavMenu @22,154 134x486.7
+                    Border @22,177.3 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,192 134x22
+                        Image @42,194 20x18
+                        TextBlock @82,192.7 72x20.7 font=16 w=400 fg=#ffffff text="Overview"
+                    Border @22,274.7 134x51.3 bg=LinearGradientBrush radius=0
+                      StackPanel @22,289.3 134x22
+                        Image @42.7,289.3 18.7x22
+                        TextBlock @82,290 74x20.7 font=16 w=400 fg=#ffffff text="Hardware"
+                    Border @22,372 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,386.7 134x22
+                        Image @42,389.3 20x16.7
+                        TextBlock @82,387.3 51.3x20.7 font=16 w=400 fg=#ffffff text="Device"
+                    Border @22,469.3 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,484 134x22
+                        Image @42,485.3 20x20
+                        TextBlock @82,484.7 52.7x20.7 font=16 w=400 fg=#ffffff text="Theme"
+                    Border @22,566.7 134x51.3 bg=#ffffff/00 radius=0
+                      StackPanel @22,581.3 134x22
+                        Image @42,582.7 20x20
+                        TextBlock @82,582 54.7x20.7 font=16 w=400 fg=#ffffff text="Setting"
+            Grid @177.3,0 1102.7x900
+              Border#ChromeBar @177.3,0 1102.7x22.7 bg=LinearGradientBrush radius=0
+                StackPanel @1204,0 76x22.7
+                  Button#CloseWindowButton @1204,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1204,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1208.7,4.7 13.3x13.3
+                        Image#CloseGlyph @1208.7,4.7 13.3x13.3
+                  Button#MinButton @1242,0 22.7x22.7 font=14 w=400 bg=#ffffff/00
+                    Border#border @1242,0 22.7x22.7 bg=#ffffff/00
+                      ContentPresenter#contentPresenter @1246.7,4.7 13.3x13.3
+                        Image#MinGlyph @1247.3,4.7 12.7x13.3
+              Grid @177.3,22.7 1102.7x877.3
+                Grid#PageHost @177.3,22.7 1102.7x877.3
+                  Grid#Root @177.3,22.7 1102.7x877.3
+                    Border#Card @197.3,72.7 1062.7x550 bg=#0d0e11 radius=15
+                      Grid @197.3,72.7 1062.7x550
+                        Border @197.3,72.7 155.3x550 bg=LinearGradientBrush
+                          StackPanel#Menu @203.3,79.3 143.3x538.7
+                            Border @203.3,79.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @258,88 34x20.7 font=16 w=700 fg=#ffffff text="CPU"
+                            Border @203.3,123.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @257.3,132 35.3x20.7 font=16 w=700 fg=#ffffff text="GPU"
+                            Border @203.3,167.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @220.7,176 108.7x20.7 font=16 w=700 fg=#ffffff text="Motherboard"
+                            Border @203.3,211.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @240.7,220 68.7x20.7 font=16 w=700 fg=#ffffff text="Memory"
+                            Border @203.3,255.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @231.3,264 87.3x20.7 font=16 w=700 fg=#ffffff text="Hard Drive"
+                            Border @203.3,299.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @241.3,308 66.7x20.7 font=16 w=700 fg=#ffffff text="Monitor"
+                            Border @203.3,343.3 143.3x38 bg=#fe01ce radius=9
+                              TextBlock @219.3,352 111.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                            Border @203.3,387.3 143.3x38 bg=#ffffff/00 radius=9
+                              TextBlock @228,396 94x20.7 font=16 w=700 fg=#ffffff text="Sound Card"
+                        Border @352.7,72.7 907.3x550 bg=LinearGradientBrush radius=0
+                          ScrollViewer#Scroller @352.7,72.7 907.3x550 font=14 w=400
+                            Grid @352.7,72.7 907.3x550
+                              Rectangle @1242.7,622.7 17.3x0
+                              ScrollContentPresenter @352.7,72.7 890x550
+                                StackPanel#Content @390.7,110.7 814x1170.7
+                                  Grid @462.7,126.7 742x18
+                                    Border @462.7,128.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,126.7 720x18 font=13 w=700 fg=#ffffff text="Network Card"
+                                  Grid @444,160.7 761.3x20.7
+                                    Grid @444,160.7 761.3x20.7
+                                      Border @444,165.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,160.7 746.7x20.7
+                                        TextBlock @458.7,160.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                                        TextBlock @736,160.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,197.3 761.3x20.7
+                                    Grid @444,197.3 761.3x20.7
+                                      Border @444,202 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,197.3 746.7x20.7
+                                        TextBlock @458.7,197.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Vendor Description"
+                                        TextBlock @736,197.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,234 761.3x20.7
+                                    Grid @444,234 761.3x20.7
+                                      Border @444,238.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,234 746.7x20.7
+                                        TextBlock @458.7,234 277.3x20.7 font=16 w=700 fg=#ffffff text="MAC Address"
+                                        TextBlock @736,234 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,270.7 761.3x20.7
+                                    Grid @444,270.7 761.3x20.7
+                                      Border @444,275.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,270.7 746.7x20.7
+                                        TextBlock @458.7,270.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Maximum Link Speed"
+                                        TextBlock @736,270.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,307.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,324.7 742x18
+                                    Border @462.7,326.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,324.7 720x18 font=13 w=700 fg=#ffffff text="Network Card"
+                                  Grid @444,358.7 761.3x20.7
+                                    Grid @444,358.7 761.3x20.7
+                                      Border @444,363.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,358.7 746.7x20.7
+                                        TextBlock @458.7,358.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                                        TextBlock @736,358.7 278x20.7 font=16 w=700 fg=#b3b3b3 text="Intel(R) Ethernet Controller I226-V"
+                                  Grid @444,395.3 761.3x20.7
+                                    Grid @444,395.3 761.3x20.7
+                                      Border @444,400 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,395.3 746.7x20.7
+                                        TextBlock @458.7,395.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Vendor Description"
+                                        TextBlock @736,395.3 97.3x20.7 font=16 w=700 fg=#b3b3b3 text="以太网 802.3"
+                                  Grid @444,432 761.3x20.7
+                                    Grid @444,432 761.3x20.7
+                                      Border @444,436.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,432 746.7x20.7
+                                        TextBlock @458.7,432 277.3x20.7 font=16 w=700 fg=#ffffff text="MAC Address"
+                                        TextBlock @736,432 142x20.7 font=16 w=700 fg=#b3b3b3 text="BC:FC:E7:51:BE:6F"
+                                  Grid @444,468.7 761.3x20.7
+                                    Grid @444,468.7 761.3x20.7
+                                      Border @444,473.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,468.7 746.7x20.7
+                                        TextBlock @458.7,468.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Maximum Link Speed"
+                                        TextBlock @736,468.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,505.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,522.7 742x18
+                                    Border @462.7,524.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,522.7 720x18 font=13 w=700 fg=#ffffff text="Network Card"
+                                  Grid @444,556.7 761.3x20.7
+                                    Grid @444,556.7 761.3x20.7
+                                      Border @444,561.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,556.7 746.7x20.7
+                                        TextBlock @458.7,556.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                                        TextBlock @736,556.7 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="Bluetooth Device (Personal Area Network)"
+                                  Grid @444,593.3 761.3x20.7
+                                    Grid @444,593.3 761.3x20.7
+                                      Border @444,598 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,593.3 746.7x20.7
+                                        TextBlock @458.7,593.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Vendor Description"
+                                        TextBlock @736,593.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,630 761.3x20.7
+                                    Grid @444,630 761.3x20.7
+                                      Border @444,634.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,630 746.7x20.7
+                                        TextBlock @458.7,630 277.3x20.7 font=16 w=700 fg=#ffffff text="MAC Address"
+                                        TextBlock @736,630 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,666.7 761.3x20.7
+                                    Grid @444,666.7 761.3x20.7
+                                      Border @444,671.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,666.7 746.7x20.7
+                                        TextBlock @458.7,666.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Maximum Link Speed"
+                                        TextBlock @736,666.7 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Border @436.7,703.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,720.7 742x18
+                                    Border @462.7,722.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,720.7 720x18 font=13 w=700 fg=#ffffff text="Network Card"
+                                  Grid @444,754.7 761.3x20.7
+                                    Grid @444,754.7 761.3x20.7
+                                      Border @444,759.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,754.7 746.7x20.7
+                                        TextBlock @458.7,754.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                                        TextBlock @736,754.7 300x20.7 font=16 w=700 fg=#b3b3b3 text="MediaTek Wi-Fi 7 MT7925 Wireless LAN Card"
+                                  Grid @444,791.3 761.3x20.7
+                                    Grid @444,791.3 761.3x20.7
+                                      Border @444,796 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,791.3 746.7x20.7
+                                        TextBlock @458.7,791.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Vendor Description"
+                                        TextBlock @736,791.3 97.3x20.7 font=16 w=700 fg=#b3b3b3 text="以太网 802.3"
+                                  Grid @444,828 761.3x20.7
+                                    Grid @444,828 761.3x20.7
+                                      Border @444,832.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,828 746.7x20.7
+                                        TextBlock @458.7,828 277.3x20.7 font=16 w=700 fg=#ffffff text="MAC Address"
+                                        TextBlock @736,828 144.7x20.7 font=16 w=700 fg=#b3b3b3 text="A8:E2:91:17:96:36"
+                                  Grid @444,864.7 761.3x20.7
+                                    Grid @444,864.7 761.3x20.7
+                                      Border @444,869.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,864.7 746.7x20.7
+                                        TextBlock @458.7,864.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Maximum Link Speed"
+                                        TextBlock @736,864.7 170.7x20.7 font=16 w=700 fg=#b3b3b3 text="9223372036.85 Gbps"
+                                  Border @436.7,901.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,918.7 742x18
+                                    Border @462.7,920.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,918.7 720x18 font=13 w=700 fg=#ffffff text="Network Card"
+                                  Grid @444,952.7 761.3x20.7
+                                    Grid @444,952.7 761.3x20.7
+                                      Border @444,957.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,952.7 746.7x20.7
+                                        TextBlock @458.7,952.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                                        TextBlock @736,952.7 128.7x20.7 font=16 w=700 fg=#b3b3b3 text="Tailscale Tunnel"
+                                  Grid @444,989.3 761.3x20.7
+                                    Grid @444,989.3 761.3x20.7
+                                      Border @444,994 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,989.3 746.7x20.7
+                                        TextBlock @458.7,989.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Vendor Description"
+                                        TextBlock @736,989.3 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1026 761.3x20.7
+                                    Grid @444,1026 761.3x20.7
+                                      Border @444,1030.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1026 746.7x20.7
+                                        TextBlock @458.7,1026 277.3x20.7 font=16 w=700 fg=#ffffff text="MAC Address"
+                                        TextBlock @736,1026 17.3x20.7 font=16 w=700 fg=#b3b3b3 text="—"
+                                  Grid @444,1062.7 761.3x20.7
+                                    Grid @444,1062.7 761.3x20.7
+                                      Border @444,1067.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1062.7 746.7x20.7
+                                        TextBlock @458.7,1062.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Maximum Link Speed"
+                                        TextBlock @736,1062.7 76x20.7 font=16 w=700 fg=#b3b3b3 text="100 Gbps"
+                                  Border @436.7,1099.3 722x1.3 bg=#2e303e
+                                  Grid @462.7,1116.7 742x18
+                                    Border @462.7,1118.7 13.3x13.3 bg=#fe01ce radius=13
+                                    TextBlock @484.7,1116.7 720x18 font=13 w=700 fg=#ffffff text="Network Card"
+                                  Grid @444,1150.7 761.3x20.7
+                                    Grid @444,1150.7 761.3x20.7
+                                      Border @444,1155.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1150.7 746.7x20.7
+                                        TextBlock @458.7,1150.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Network Card"
+                                        TextBlock @736,1150.7 294.7x20.7 font=16 w=700 fg=#b3b3b3 text="Hyper-V Virtual Ethernet Adapter #2"
+                                  Grid @444,1187.3 761.3x20.7
+                                    Grid @444,1187.3 761.3x20.7
+                                      Border @444,1192 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1187.3 746.7x20.7
+                                        TextBlock @458.7,1187.3 277.3x20.7 font=16 w=700 fg=#ffffff text="Vendor Description"
+                                        TextBlock @736,1187.3 97.3x20.7 font=16 w=700 fg=#b3b3b3 text="以太网 802.3"
+                                  Grid @444,1224 761.3x20.7
+                                    Grid @444,1224 761.3x20.7
+                                      Border @444,1228.7 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1224 746.7x20.7
+                                        TextBlock @458.7,1224 277.3x20.7 font=16 w=700 fg=#ffffff text="MAC Address"
+                                        TextBlock @736,1224 142x20.7 font=16 w=700 fg=#b3b3b3 text="BC:FC:E7:51:BE:6F"
+                                  Grid @444,1260.7 761.3x20.7
+                                    Grid @444,1260.7 761.3x20.7
+                                      Border @444,1265.3 5.3x12 bg=#fe01ce
+                                      StackPanel @458.7,1260.7 746.7x20.7
+                                        TextBlock @458.7,1260.7 277.3x20.7 font=16 w=700 fg=#ffffff text="Maximum Link Speed"
+                                        TextBlock @736,1260.7 70.7x20.7 font=16 w=700 fg=#b3b3b3 text="2.5 Gbps"
+                                AdornerLayer @352.7,72.7 890x550
+                              ScrollBar @1242.7,72.7 17.3x550 font=14 w=400 bg=#ffffff/00
+                                Grid @1242.7,72.7 17.3x550
+                                  Track#PART_Track @1242.7,72.7 17.3x550
+                                    Thumb @1242.7,72.7 17.3x244.7 font=14 w=400 bg=#f0f0f0
+                                      Border @1244.7,72.7 13.3x244.7 bg=#333b4d radius=4
+      AdornerLayer @0,0 1280x900
