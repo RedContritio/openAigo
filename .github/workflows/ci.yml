@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, Test & Package (win-x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Show .NET SDK info
+        run: dotnet --info
+
+      - name: Build solution (0 warnings)
+        run: dotnet build OpenAigo.slnx -c Release --disable-build-servers -m:1
+
+      - name: Run automated tests
+        run: |
+          .\build\tests\OpenAigo.Tests.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish single-file packages
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'openaigo-stage'
+          $dist  = Join-Path $env:RUNNER_TEMP 'openaigo-dist'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+
+          $net11Dir = Join-Path $stage 'net11'
+          dotnet publish src\OpenAigo.App\OpenAigo.App.csproj -c Release -r win-x64 `
+            --self-contained false -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none --disable-build-servers -m:1 -o $net11Dir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $net11Dir 'openAigo.exe') (Join-Path $dist 'openAigo-net11.exe') -Force
+
+          $standaloneDir = Join-Path $stage 'standalone'
+          dotnet publish src\OpenAigo.App\OpenAigo.App.csproj -c Release -r win-x64 `
+            --self-contained true -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none --disable-build-servers -m:1 -o $standaloneDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $standaloneDir 'openAigo.exe') (Join-Path $dist 'openAigo-standalone.exe') -Force
+
+          $files = @('openAigo-net11.exe', 'openAigo-standalone.exe')
+          $sums = foreach ($name in $files) {
+            $p = Join-Path $dist $name
+            $info = Get-Item $p
+            $ver = $info.VersionInfo.FileVersion
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $p).Hash.ToLowerInvariant()
+            Write-Host ("{0,-26} {1,7:N2} MB  FileVer={2}  SHA256={3}" -f $name, ($info.Length / 1MB), $ver, $hash)
+            "$hash  $name"
+          }
+          $sums | Set-Content -Path (Join-Path $dist 'SHA256SUMS.txt') -Encoding ascii
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: openAigo-win-x64
+          path: ${{ runner.temp }}\openaigo-dist\*
+          retention-days: 14
+          if-no-files-found: error

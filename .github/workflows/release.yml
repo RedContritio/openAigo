@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing Git tag to build and publish (e.g. v1.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Test & GitHub Release (win-x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ inputs.tag }}".Trim()
+          } else {
+            $tag = "${{ github.ref_name }}".Trim()
+          }
+          if ($tag -notmatch '^v\d+\.\d+(\.\d+)?(-[0-9A-Za-z.-]+)?$') {
+            throw "Invalid release tag format: '$tag' (expected vX.Y or vX.Y.Z)"
+          }
+          $prerelease = if ($tag -like '*-*') { 'true' } else { 'false' }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "prerelease=$prerelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Release tag: $tag (prerelease=$prerelease)"
+
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Verify csproj version matches tag
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $csproj = Get-Content -Raw -Path 'src\OpenAigo.App\OpenAigo.App.csproj'
+          if ($csproj -notmatch '<Version>([^<]+)</Version>') {
+            throw 'Missing <Version> in src\OpenAigo.App\OpenAigo.App.csproj'
+          }
+          $csprojVer = $Matches[1].Trim()
+          $tagCore = $tag.Substring(1)
+          $expected = if ($tagCore -match '^\d+\.\d+$') { "$tagCore.0" } else { $tagCore }
+          if ($csprojVer -ne $expected) {
+            throw "Version mismatch: tag '$tag' expects <Version>$expected</Version>, but OpenAigo.App.csproj has <Version>$csprojVer</Version>"
+          }
+          Write-Host "Version check passed: tag=$tag, csproj=<Version>$csprojVer</Version>"
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build solution (0 warnings)
+        run: dotnet build OpenAigo.slnx -c Release --disable-build-servers -m:1
+
+      - name: Run automated tests
+        run: |
+          .\build\tests\OpenAigo.Tests.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish single-file release packages
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'openaigo-stage'
+          $dist  = Join-Path $env:RUNNER_TEMP 'openaigo-release'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+
+          $net11Dir = Join-Path $stage 'net11'
+          dotnet publish src\OpenAigo.App\OpenAigo.App.csproj -c Release -r win-x64 `
+            --self-contained false -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none --disable-build-servers -m:1 -o $net11Dir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $net11Dir 'openAigo.exe') (Join-Path $dist 'openAigo-net11.exe') -Force
+
+          $standaloneDir = Join-Path $stage 'standalone'
+          dotnet publish src\OpenAigo.App\OpenAigo.App.csproj -c Release -r win-x64 `
+            --self-contained true -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none --disable-build-servers -m:1 -o $standaloneDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $standaloneDir 'openAigo.exe') (Join-Path $dist 'openAigo-standalone.exe') -Force
+
+          $files = @('openAigo-net11.exe', 'openAigo-standalone.exe')
+          $sums = foreach ($name in $files) {
+            $p = Join-Path $dist $name
+            $info = Get-Item $p
+            $ver = $info.VersionInfo.FileVersion
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $p).Hash.ToLowerInvariant()
+            Write-Host ("{0,-26} {1,7:N2} MB  FileVer={2}  SHA256={3}" -f $name, ($info.Length / 1MB), $ver, $hash)
+            "$hash  $name"
+          }
+          $sums | Set-Content -Path (Join-Path $dist 'SHA256SUMS.txt') -Encoding ascii
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $dist = Join-Path $env:RUNNER_TEMP 'openaigo-release'
+          $assets = @(
+            (Join-Path $dist 'openAigo-standalone.exe'),
+            (Join-Path $dist 'openAigo-net11.exe'),
+            (Join-Path $dist 'SHA256SUMS.txt')
+          )
+
+          $repo = "${{ github.repository }}"
+          gh release view $tag --repo $repo *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag already exists; uploading assets with --clobber..."
+            gh release upload $tag @assets --repo $repo --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            $notes = @(
+              "### 下载说明",
+              "",
+              "| 文件 | 说明 |",
+              "| :--- | :--- |",
+              "| ``openAigo-standalone.exe`` | 自包含单文件（推荐，无需预先安装 .NET 运行时） |",
+              "| ``openAigo-net11.exe`` | 轻量单文件（需已安装 .NET 11 Windows Desktop Runtime） |",
+              "| ``SHA256SUMS.txt`` | SHA-256 校验值 |"
+            ) -join "`n"
+
+            $ghArgs = @('release', 'create', $tag) + $assets + @('--repo', $repo, '--title', "openAigo $tag", '--notes', $notes, '--generate-notes')
+            if ("${{ steps.meta.outputs.prerelease }}" -eq "true") {
+              $ghArgs += '--prerelease'
+            }
+            & gh @ghArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
