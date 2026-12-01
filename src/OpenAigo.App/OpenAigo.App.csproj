@@ -1,0 +1,128 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 产物本体：一个进程同时拥有面板、窗口和托盘图标。
+       它需要的一切都在下面这几个工程里，用引用，绝不拷贝源码。 -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>OpenAigo.App</RootNamespace>
+    <AssemblyName>openAigo</AssemblyName>
+    <Version>1.0.0</Version>
+    <StartupObject>OpenAigo.App.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- OpenAigo.App 只把 OpenAigo.Transport 当类库引用（不启其 exe），允许按任意自包含模式单文件发布。 -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <!-- 关掉隐式 glob：下面每个 .xaml 都显式列成了 <Page>，再让 SDK 自动收一遍会重复包含。 -->
+  <PropertyGroup>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OpenAigo.Core\OpenAigo.Core.csproj" />
+    <ProjectReference Include="..\OpenAigo.Transport\OpenAigo.Transport.csproj"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishSingleFile" />
+    <ProjectReference Include="..\OpenAigo.Render\OpenAigo.Render.csproj" />
+    <ProjectReference Include="..\OpenAigo.Hardware\OpenAigo.Hardware.csproj" />
+  </ItemGroup>
+
+  <!-- 编译型标记：MSBuild 把这些编成 BAML 并生成 InitializeComponent 那一半分部类，
+       于是每个名字、每次资源查找都由编译器检查。 -->
+  <ItemGroup>
+    <Page Include="Views\EditorWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Inspector\InspectorView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\NavView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\PaletteView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\HomeView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\SystemInfoBackdrop.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Panels\OverviewPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Panels\SerialPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Panels\DeviceCardView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\SysInfoDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\SelectField.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Panels\SettingPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\NameDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\BackdropDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\ColorPicker.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\CropDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\MessageDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Dialogs\InstallDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Controls\SliderBar.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\ThemePurple.xaml" />
+    <Page Include="Themes\ThemeBlueWhite.xaml" />
+    <Page Include="Themes\styles.xaml" />
+  </ItemGroup>
+
+  <!-- 文案表是数据不是代码：两个 UTF-8 的 TSV，启动时读进来。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Lang\strings.tsv" LogicalName="OpenAigo.Lang.strings.tsv" />
+    <EmbeddedResource Include="Lang\aliases.tsv" LogicalName="OpenAigo.Lang.aliases.tsv" />
+  </ItemGroup>
+
+  <!-- 图片资源按 LogicalName 定位，名字沿用历史的 OpenAigo.Assets.* 前缀（Ui.Image 按它取）。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\*.png" LogicalName="OpenAigo.Assets.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

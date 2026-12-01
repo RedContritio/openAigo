@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/OpenAigo.Core/OpenAigo.Core.csproj" />
+    <Project Path="src/OpenAigo.Hardware/OpenAigo.Hardware.csproj" />
+    <Project Path="src/OpenAigo.Render/OpenAigo.Render.csproj" />
+    <Project Path="src/OpenAigo.Transport/OpenAigo.Transport.csproj" />
+    <Project Path="src/OpenAigo.App/OpenAigo.App.csproj" />
+    <Project Path="src/OpenAigo.Probe/OpenAigo.Probe.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenAigo.Tests/OpenAigo.Tests.csproj" />
+  </Folder>
+</Solution>

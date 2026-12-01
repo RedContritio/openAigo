@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 离线自测工程：不依赖真机，产物单独落在 build\tests\，不混进 build\out\。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>OpenAigo.Tests</RootNamespace>
+    <AssemblyName>OpenAigo.Tests</AssemblyName>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\build\tests\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OpenAigo.Core\OpenAigo.Core.csproj" />
+    <ProjectReference Include="..\..\src\OpenAigo.Hardware\OpenAigo.Hardware.csproj" />
+    <ProjectReference Include="..\..\src\OpenAigo.Render\OpenAigo.Render.csproj" />
+    <ProjectReference Include="..\..\src\OpenAigo.Transport\OpenAigo.Transport.csproj" />
+    <ProjectReference Include="..\..\src\OpenAigo.App\OpenAigo.App.csproj" />
+  </ItemGroup>
+
+</Project>

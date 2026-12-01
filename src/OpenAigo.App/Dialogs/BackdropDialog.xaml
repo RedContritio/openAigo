@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  背景库 —— 官方是一个 el-drawer（index-076548d4.css，类名 bg-drawer）：
+
+    .bg-drawer{background-color:#0d0e11;box-shadow:-3px 0 10px #0d0e11}
+    .bg-drawer-list{width:100%;height:100%;display:flex;flex-wrap:wrap;gap:20px;align-content:flex-start}
+    .bg-drawer-item{width:100%;background-color:#fff;padding:10px;cursor:pointer;
+                    display:flex;justify-content:center;align-items:center;
+                    box-sizing:border-box;border-radius:10px;position:relative}
+    .bg-drawer-item.active{border:8px solid #663ffe}
+    .bg-drawer-item img,video{width:100%;border-radius:15px;box-shadow:3px 3px 10px #000}
+    .bg-drawer-item .deleteBtn{position:absolute;min-width:100px;text-align:center;width:fit-content;
+                               height:fit-content;padding:10px;background-color:#663ffe;right:0;bottom:0;
+                               border-radius:9px 0 0}
+    .upload-btn{background-color:#663ffe;width:115px;height:40px;border-radius:10px;color:#fff}
+
+  WPF 没有 el-drawer，这里就是一个同底色、同样卡片列表的窗口；缩略图用 15px 圆角、
+  3px #000 投影，选中项加 8px #663ffe 边框，删除作为卡片右下角的角标。
+-->
+<Window x:Class="OpenAigo.App.BackdropDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OpenAigo.App"
+        Title="选择背景"
+        Width="510" Height="640"
+        ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource DialogBackdropBg}" Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Microsoft YaHei UI" FontSize="14"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+  <Grid Margin="10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- .bg-drawer-list：1:1 屏幕使用 220×220 双列 WrapPanel，宽屏使用单列铺满；
+         卡片始终保留 8px 透明边框，选中切换为 #663ffe，零 16px 布局跳动；
+         缩略图通过 VisualBrush OpacityMask 实现真正的 15px 圆角裁切。 -->
+    <ListBox x:Name="MediaList" Grid.Row="0" Background="Transparent" BorderThickness="0"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemContainerStyle>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+          <Setter Property="Margin" Value="{Binding ItemMargin}"/>
+          <Setter Property="Width" Value="{Binding ItemWidth}"/>
+          <Setter Property="Height" Value="{Binding ItemHeight}"/>
+          <Setter Property="Cursor" Value="Hand"/>
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ListBoxItem">
+                <!-- .bg-drawer-item：白底、padding 10、圆角 10；常驻 8px 透明边防选中跳动 -->
+                <Border x:Name="card" Background="#ffffff" CornerRadius="10"
+                        Padding="10" BorderThickness="8" BorderBrush="Transparent">
+                  <Grid>
+                    <Border CornerRadius="15">
+                      <Border.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="3" Direction="315"
+                                          Color="#000000" Opacity="1"/>
+                      </Border.Effect>
+                      <local:RoundedClipBorder CornerRadius="15" Background="Transparent">
+                        <Image Source="{Binding Thumb}" Stretch="Uniform" HorizontalAlignment="Stretch"/>
+                      </local:RoundedClipBorder>
+                    </Border>
+                    <Button x:Name="delBtn" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            Command="{Binding Delete}" Visibility="Collapsed"
+                            Cursor="Hand" Padding="0" BorderThickness="0" Background="Transparent">
+                      <Border Background="{DynamicResource AccentPrimary}" CornerRadius="9,0,0,0" Padding="10"
+                              MinWidth="100">
+                        <TextBlock Text="{Binding DeleteLabel}" Foreground="#ffffff" FontSize="14"
+                                   TextAlignment="Center"/>
+                      </Border>
+                    </Button>
+                  </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="delBtn" Property="Visibility" Value="Visible"/>
+                  </Trigger>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </ListBox.ItemContainerStyle>
+    </ListBox>
+
+    <!-- 底部操作条：官方 .upload-btn（115×40、#663ffe、圆角 10）+ 取消/确定 -->
+    <Grid Grid.Row="1" Margin="0,10,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+
+      <Button x:Name="UploadButton" Content="上传背景" Width="115" Height="40"
+              Style="{StaticResource UploadButton}"/>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="CancelButton" Content="取消" IsCancel="True" Style="{StaticResource ElButton}"
+                Margin="0,0,10,0"/>
+        <Button x:Name="OkButton" Content="确定" IsDefault="True" Style="{StaticResource ElButtonPrimary}"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

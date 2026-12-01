@@ -1,0 +1,108 @@
+<!--
+  收起状态的 el-select：黑色 50px 圆角输入框，里面是当前值和一支小箭头。
+  采用 ToggleButton + Popup(StaysOpen=False) + IsHitTestVisible=!IsOpen 经典模式，
+  杜绝 200ms 时间窗口与慢点击重开 Bug。
+-->
+<UserControl x:Class="OpenAigo.App.SelectField"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OpenAigo.App">
+  <UserControl.Resources>
+    <DataTemplate x:Key="OptionTemplate">
+      <Border Height="34" Padding="10,0" Cursor="{Binding Cursor}">
+        <Border.InputBindings>
+          <MouseBinding MouseAction="LeftClick" Command="{Binding Pick}"/>
+        </Border.InputBindings>
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Selected}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
+              </DataTrigger>
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                  <Condition Binding="{Binding Enabled}" Value="True"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
+              </MultiDataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <TextBlock Text="{Binding Label}" FontSize="14"
+                   Opacity="{Binding Opacity}" ToolTip="{Binding Note}"
+                   VerticalAlignment="Center" TextWrapping="NoWrap"
+                   TextTrimming="CharacterEllipsis">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Selected}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}"/>
+                  <Setter Property="FontWeight" Value="SemiBold"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <ToggleButton x:Name="Field" Width="214" Height="32" Focusable="False"
+                  IsChecked="{Binding IsOpen, ElementName=Menu, Mode=TwoWay}">
+      <ToggleButton.Style>
+        <Style TargetType="ToggleButton">
+          <Setter Property="Cursor" Value="Hand"/>
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="IsHitTestVisible" Value="True"/>
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ToggleButton">
+                <Border Padding="11,1,11,1" CornerRadius="16" Background="{DynamicResource SelectFieldBg}"
+                        BorderBrush="{DynamicResource SelectFieldBorder}" BorderThickness="1">
+                  <ContentPresenter VerticalAlignment="Center"/>
+                </Border>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding IsOpen, ElementName=Menu}" Value="True">
+              <Setter Property="IsHitTestVisible" Value="False"/>
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+              <Setter Property="Cursor" Value="Arrow"/>
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+      </ToggleButton.Style>
+      <Grid VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="ValueText" Grid.Column="0" FontSize="14" Foreground="{DynamicResource SelectFieldFg}"
+                   VerticalAlignment="Center" TextWrapping="NoWrap"
+                   TextTrimming="CharacterEllipsis"/>
+        <Path Grid.Column="1" Data="M0,1 L5,6 L10,1" Stroke="{DynamicResource SelectFieldFg}" StrokeThickness="1.5"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+              Margin="10,1,0,0" VerticalAlignment="Center"/>
+      </Grid>
+    </ToggleButton>
+
+    <Popup x:Name="Menu" PlacementTarget="{Binding ElementName=Field}" Placement="Bottom"
+           StaysOpen="False" AllowsTransparency="True">
+      <Border Background="{DynamicResource SelectPopupBg}" BorderBrush="{DynamicResource SelectPopupBorder}" BorderThickness="1"
+              CornerRadius="8" Padding="0,4" Margin="0,4,0,0"
+              MinWidth="{Binding ActualWidth, ElementName=Field}">
+        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl x:Name="OptionHost" ItemTemplate="{StaticResource OptionTemplate}"/>
+        </ScrollViewer>
+      </Border>
+    </Popup>
+  </Grid>
+</UserControl>
