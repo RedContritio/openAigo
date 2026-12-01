@@ -20,8 +20,11 @@ namespace OpenAigo.Transport
     public static partial class Program
     {
         /// <summary>反复推一个准备好的文件——用来量块吞吐。</summary>
-        private static int PushFile(string path, int frames, int window, bool dryRun, byte payloadFlag, bool sendPower, string dumpBlocks)
+        private static int PushFile(string path, int frames, int window, bool dryRun, byte? flag, bool sendPower, string dumpBlocks)
         {
+            TransferKind kind = Path.GetExtension(path).Equals(".osd", StringComparison.OrdinalIgnoreCase)
+                ? TransferKind.Osd : TransferKind.Background;
+            byte payloadFlag = flag ?? (kind == TransferKind.Osd ? Proto.OsdFlag : Proto.BackgroundFlag(path));
             byte[] data = File.ReadAllBytes(path);
             Console.WriteLine(string.Format("file   : {0} ({1} bytes, {2} blocks)",
                 Path.GetFileName(path), data.Length,
@@ -46,7 +49,10 @@ namespace OpenAigo.Transport
                 link.Command("conn", null, 1500);
                 int n = frames < 0 ? 1 : frames;
                 for (int i = 0; i < n; i++)
-                    link.Transfer(Path.GetFileName(path), data, payloadFlag, true);
+                {
+                    TransferResult result = link.Transfer(Path.GetFileName(path), data, kind, payloadFlag, true);
+                    if (!result.Ok) { Console.WriteLine(result.Message); return 1; }
+                }
             }
             return 0;
         }
@@ -60,7 +66,11 @@ namespace OpenAigo.Transport
             byte[] frame;
             using (Bitmap bmp = Renderer.RenderTheme(theme, metrics)) frame = Streamer.EncodePng(bmp);
             Console.WriteLine(string.Format("warmup : {0} x {1} bytes", count, frame.Length));
-            for (int i = 0; i < count; i++) link.Transfer("warmup.osd", frame, 0x01, true);
+            for (int i = 0; i < count; i++)
+            {
+                TransferResult result = link.Transfer("warmup.osd", frame, TransferKind.Osd, Proto.OsdFlag, true);
+                if (!result.Ok) throw new IOException(result.Message);
+            }
         }
     }
 }

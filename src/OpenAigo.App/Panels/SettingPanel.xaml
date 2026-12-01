@@ -92,11 +92,21 @@
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
+          <TextBlock x:Name="StreamModeLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
+          <local:SelectField x:Name="StreamModeField" Grid.Column="4"/>
+        </Grid>
+
+        <Grid Style="{StaticResource SettingRow}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
           <TextBlock x:Name="StartupLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
-          <TextBlock x:Name="StartupNote" Grid.Column="3" FontSize="11" Foreground="{DynamicResource TextSecondary}"
-                     VerticalAlignment="Center" Margin="0,0,13,0"/>
-          <Button x:Name="StartupButton" Grid.Column="4" Style="{StaticResource PillButton}"
-                  Click="OnToggleStartup"/>
+          <local:SelectField x:Name="StartupField" Grid.Column="4"/>
         </Grid>
 
         <Grid Style="{StaticResource SettingRow}">
@@ -109,14 +119,22 @@
           </Grid.ColumnDefinitions>
           <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
           <TextBlock x:Name="InstallLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
-          <TextBlock x:Name="InstallNote" Grid.Column="3" FontSize="11" Foreground="{DynamicResource TextSecondary}"
-                     VerticalAlignment="Center" Margin="0,0,13,0"/>
-          <StackPanel Grid.Column="4" Orientation="Horizontal">
-            <Button x:Name="ImportOfficialButton" Style="{StaticResource PillButton}"
-                    Margin="0,0,10,0" Visibility="Collapsed" Click="OnImportOfficial"/>
-            <Button x:Name="InstallButton" Style="{StaticResource PillButton}"
-                    Click="OnInstallOrUninstall"/>
-          </StackPanel>
+          <Button x:Name="InstallButton" Grid.Column="4" Style="{StaticResource PillButton}"
+                  Click="OnInstallOrUninstall"/>
+        </Grid>
+
+        <Grid x:Name="OfficialImportRow" Style="{StaticResource SettingRow}" Visibility="Collapsed">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
+          <TextBlock x:Name="OfficialImportLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
+          <Button x:Name="ImportOfficialButton" Grid.Column="4" Style="{StaticResource PillButton}"
+                  Click="OnImportOfficial"/>
         </Grid>
 
         <Grid Style="{StaticResource SettingRow}">
@@ -143,8 +161,8 @@
           </Grid.ColumnDefinitions>
           <Border Grid.Column="0" Style="{StaticResource SettingDot}"/>
           <TextBlock x:Name="VersionLabel" Grid.Column="1" Style="{StaticResource SettingLabel}"/>
-          <TextBlock x:Name="VersionNote" Grid.Column="3" FontSize="10" Foreground="{DynamicResource TextSecondary}"
-                     VerticalAlignment="Center" Margin="0,0,13,0"/>
+          <TextBlock x:Name="VersionNote" Grid.Column="3" FontSize="13" Foreground="{DynamicResource TextSecondary}"
+                     VerticalAlignment="Center" Margin="0,0,14,0"/>
           <Button x:Name="LatestButton" Grid.Column="4" Style="{StaticResource PillButton}"
                   Click="OnGetLatest"/>
         </Grid>

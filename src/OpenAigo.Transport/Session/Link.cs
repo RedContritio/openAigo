@@ -18,7 +18,27 @@ using System.Threading;
 namespace OpenAigo.Transport
 {
 
-    public sealed class Link : IDisposable
+    public readonly record struct CommandResult(string Status, string Body, Link.ReplyError Error, int Win32Error = 0)
+    {
+        public int StatusCode => Proto.StatusCode(Status);
+        public bool Ok => StatusCode == 200 && Error == Link.ReplyError.None;
+        public bool LinkBroken => Error == Link.ReplyError.WriteFailed || Error == Link.ReplyError.ReadClosed;
+        public string Message => Status == null ? Error.ToString()
+            : Status + (string.IsNullOrEmpty(Body) ? "" : " " + Body);
+    }
+
+    internal interface IDeviceLink : IDisposable
+    {
+        bool IsAlive { get; }
+        string DevicePath { get; }
+        CommandResult Execute(string cmd, string json, int timeoutMs, bool anyAck = false, string method = "POST");
+        TransferResult Transfer(string fileName, byte[] data, TransferKind kind, byte payloadFlag, bool verbose,
+            Action<int, int> onBlockProgress = null, int timeoutOverrideMs = 0);
+        string PushFrame(byte[] data, bool verbose);
+        void CancelPending();
+    }
+
+    public sealed class Link : IDeviceLink
     {
         public enum ReplyError
         {
@@ -35,8 +55,10 @@ namespace OpenAigo.Transport
         private Thread _reader;
         private volatile bool _stop;
         private volatile bool _alive;
+        private bool _transferDesynced;
+        private bool _sentRealtimeBlocks;
         private bool _disposed;
-        private readonly Queue<byte[]> _replies = new Queue<byte[]>();
+        private readonly Queue<Proto.Reply> _replies = new();
         private readonly object _lock = new object();
 
         public long Seq;
@@ -44,15 +66,30 @@ namespace OpenAigo.Transport
         /// <summary>下一帧会用到的 seq（--seq-reuse 验复用语义时需要）。</summary>
         public long NextSeq { get { return Seq; } }
         public ushort TransferSeq = 1;
-        public string DevicePath;
+        public string DevicePath { get; private set; }
         private int _reportLength = Proto.ReportSize;
         public int Window = 32;
         public int DiscardedReplies;
-        public volatile int BlockAcks;
+        private int _blockAcks;
+        private int _blockReplies;
+        private int _lastBlockCode;
+        public int BlockAcks => Volatile.Read(ref _blockAcks);
+        private readonly Func<byte[], bool> _testWrite;
+        private readonly Func<List<byte[]>, bool> _testBlocks;
+
+        public Link() { }
+
+        internal Link(Func<byte[], bool> write, Func<List<byte[]>, bool> blocks)
+        {
+            _testWrite = write;
+            _testBlocks = blocks;
+            _alive = true;
+        }
+
         public static bool Debug;
 
         /// <summary>读线程仍在运行且未主动关闭时为真；拔插或读取出错后变为假。</summary>
-        public bool IsAlive { get { return _alive && !_stop; } }
+        public bool IsAlive => _alive && !_stop && !_transferDesynced;
 
         /// <summary>最近一次 Command 的失败分类。</summary>
         public ReplyError LastError { get; private set; }
@@ -60,11 +97,13 @@ namespace OpenAigo.Transport
         /// <summary>最近一次写失败的 Win32 错误码（0 表示非写失败或超时）。</summary>
         public int LastWin32Error { get; private set; }
 
+        internal sealed class DeviceMissingException(string message) : InvalidOperationException(message);
+
         public void Open(ushort vid, ushort pid)
         {
             if (_ctl.ToInt64() != -1 || _rd.ToInt64() != -1) Dispose();
             List<Hid.DeviceInfo> devs = Hid.Enumerate(vid, pid);
-            if (devs.Count == 0) throw new InvalidOperationException("device VID_" + vid.ToString("X4") + "&PID_" + pid.ToString("X4") + " not found");
+            if (devs.Count == 0) throw new DeviceMissingException("device VID_" + vid.ToString("X4") + "&PID_" + pid.ToString("X4") + " not found");
             Hid.DeviceInfo chosen = devs[0];
             for (int i = 0; i < devs.Count; i++)
             {
@@ -85,6 +124,9 @@ namespace OpenAigo.Transport
             }
             _stop = false;
             _alive = true;
+            _transferDesynced = false;
+            _sentRealtimeBlocks = false;
+            lock (_lock) _replies.Clear();
             _disposed = false;
             _reader = new Thread(ReadLoop);
             _reader.IsBackground = true;
@@ -102,20 +144,20 @@ namespace OpenAigo.Transport
         public static IncomingKind ClassifyIncoming(byte[] report, int len, out string telemetryBody)
         {
             telemetryBody = null;
-            try
+            return Proto.TryParseReply(report, len, out Proto.Reply reply)
+                ? ClassifyIncoming(reply, out telemetryBody) : IncomingKind.CommandReply;
+        }
+
+        private static IncomingKind ClassifyIncoming(Proto.Reply reply, out string telemetryBody)
+        {
+            telemetryBody = null;
+            if (reply.Body.StartsWith("{\"network\"", StringComparison.Ordinal))
             {
-                string body = Proto.ReplyBody(report, len);
-                if (body != null && body.StartsWith("{\"network\"", StringComparison.Ordinal))
-                {
-                    telemetryBody = body;
-                    return IncomingKind.Telemetry;
-                }
-                long ack = Proto.ReplyAck(report, len);
-                if (ack == 0 && string.IsNullOrEmpty(body))
-                    return IncomingKind.BlockAck;
+                telemetryBody = reply.Body;
+                return IncomingKind.Telemetry;
             }
-            catch (Exception) { }
-            return IncomingKind.CommandReply;
+            return reply.Ack == 0 && reply.Code is 200 or 400 && reply.Body.Length == 0
+                ? IncomingKind.BlockAck : IncomingKind.CommandReply;
         }
 
         // 只有在设备的 IN 端点一直有人抽干的情况下，它才会全速收块；把应答丢着不读，
@@ -132,27 +174,7 @@ namespace OpenAigo.Transport
                         int n = reader.Read(buf, 200);
                         if (n > 0)
                         {
-                            byte[] copy = new byte[n];
-                            Array.Copy(buf, copy, n);
-                            Received++;
-                            string teleBody;
-                            IncomingKind kind = ClassifyIncoming(copy, n, out teleBody);
-                            if (kind == IncomingKind.Telemetry)
-                            {
-                                AllBody = teleBody;
-                                continue;
-                            }
-                            if (kind == IncomingKind.BlockAck)
-                            {
-                                BlockAcks++;
-                                continue;
-                            }
-                            lock (_lock)
-                            {
-                                if (_replies.Count > 256) { _replies.Dequeue(); DiscardedReplies++; }
-                                _replies.Enqueue(copy);
-                                Monitor.PulseAll(_lock);
-                            }
+                            AcceptReport(buf, n);
                         }
                         else if (n < 0)
                         {
@@ -166,6 +188,50 @@ namespace OpenAigo.Transport
             {
                 _alive = false;
                 lock (_lock) Monitor.PulseAll(_lock);
+            }
+        }
+
+        internal void AcceptReport(byte[] report, int length)
+        {
+            Received++;
+            if (!Proto.TryParseReply(report, length, out Proto.Reply reply)) return;
+            IncomingKind kind = ClassifyIncoming(reply, out string body);
+            if (kind == IncomingKind.Telemetry)
+            {
+                AllBody = body;
+                return;
+            }
+
+            lock (_lock)
+            {
+                if (kind == IncomingKind.BlockAck)
+                {
+                    _blockReplies++;
+                    _lastBlockCode = reply.Code;
+                    if (reply.Code == 200) _blockAcks++;
+                }
+                else
+                {
+                    if (_replies.Count >= 256) { _replies.Dequeue(); DiscardedReplies++; }
+                    _replies.Enqueue(reply);
+                }
+                Monitor.PulseAll(_lock);
+            }
+        }
+
+        private ReplyError WaitForBlockAck(int before, int timeoutMs)
+        {
+            Stopwatch sw = Stopwatch.StartNew();
+            lock (_lock)
+            {
+                while (IsAlive && _blockReplies == before)
+                {
+                    int left = timeoutMs - (int)sw.ElapsedMilliseconds;
+                    if (left <= 0) return ReplyError.Timeout;
+                    Monitor.Wait(_lock, left);
+                }
+                if (!IsAlive) return ReplyError.ReadClosed;
+                return _lastBlockCode == 200 ? ReplyError.None : ReplyError.ProtocolError;
             }
         }
 
@@ -199,6 +265,12 @@ namespace OpenAigo.Transport
             return Send("POST", cmd, json, seq, timeoutMs, anyAck);
         }
 
+        public CommandResult Execute(string cmd, string json, int timeoutMs, bool anyAck = false, string method = "POST")
+        {
+            string body = Send(method, cmd, json, Seq++, timeoutMs, anyAck);
+            return new CommandResult(LastStatus, body, LastError, LastWin32Error);
+        }
+
         private string Send(string method, string cmd, string json, long seq, int timeoutMs, bool anyAck)
         {
             LastStatus = null;
@@ -218,8 +290,11 @@ namespace OpenAigo.Transport
             }
 
             byte[] frame = Proto.BuildFrame(Proto.BuildRequest(method, cmd, json, seq));
-            int writeErr;
-            if (!Hid.Write(_ctl, Proto.ToReport(frame), timeoutMs, out writeErr, _reportLength))
+            int writeErr = 0;
+            byte[] report = Proto.ToReport(frame);
+            bool wrote = _testWrite != null ? _testWrite(report)
+                : Hid.Write(_ctl, report, timeoutMs, out writeErr, _reportLength);
+            if (!wrote)
             {
                 LastError = ReplyError.WriteFailed;
                 LastWin32Error = writeErr;
@@ -228,9 +303,9 @@ namespace OpenAigo.Transport
 
             long want = seq + 1;
             Stopwatch sw = Stopwatch.StartNew();
-            while (true)
+            while (sw.ElapsedMilliseconds < timeoutMs)
             {
-                byte[] rep = null;
+                Proto.Reply rep;
                 lock (_lock)
                 {
                     while (_replies.Count == 0)
@@ -244,36 +319,22 @@ namespace OpenAigo.Transport
                         if (left <= 0) break;
                         Monitor.Wait(_lock, left);
                     }
-                    if (_replies.Count > 0) rep = _replies.Dequeue();
+                    if (_replies.Count == 0) break;
+                    rep = _replies.Dequeue();
                 }
 
-                if (rep == null) break;
-
-                long ack = Proto.ReplyAck(rep, rep.Length);
-                string status = Proto.ReplyStatus(rep, rep.Length);
+                long ack = rep.Ack;
+                string status = rep.Status;
                 if (Debug)
                     Console.WriteLine(string.Format("      [dbg] {0} want={1} ack={2} status='{3}'",
                         cmd, want, ack, status));
-                bool ok = status.StartsWith("1 200", StringComparison.Ordinal)
-                       || status.StartsWith("1 400", StringComparison.Ordinal);
-                if (ack != want)
-                {
-                    if (anyAck && ok)
-                    {
-                        LastStatus = status;
-                        if (!status.StartsWith("1 200", StringComparison.Ordinal))
-                            LastError = ReplyError.ProtocolError;
-                        return Proto.ReplyBody(rep, rep.Length);
-                    }
-                    continue;                // 块写入的 ack 噪声
-                }
-                if (ok)
-                {
-                    LastStatus = status;
-                    if (!status.StartsWith("1 200", StringComparison.Ordinal))
-                        LastError = ReplyError.ProtocolError;
-                    return Proto.ReplyBody(rep, rep.Length);
-                }
+                int code = rep.Code;
+                if (ack != want && !(anyAck && (code == 200 || code == 400)))
+                    continue;
+
+                LastStatus = status;
+                LastError = code == 200 ? ReplyError.None : ReplyError.ProtocolError;
+                return rep.Body;
             }
             if (Debug)
                 Console.WriteLine(string.Format("      [dbg] {0} TIMEOUT after {1} ms", cmd, sw.ElapsedMilliseconds));
@@ -290,58 +351,46 @@ namespace OpenAigo.Transport
         public volatile string AllBody;
         public volatile int Received;
 
-        /// <summary>
-        /// 判定 `transport` 宣告阶段是否被设备接受；返回 false 时必须中止事务，不发送数据块。
-        /// </summary>
-        public static bool AcceptDeclare(string replyBody, string status, ReplyError error, bool linkAlive,
-                                         out TransferResult failure)
+        private static TransferResult ClassifyTransferReply(string stage, CommandResult reply, bool linkAlive)
         {
-            failure = new TransferResult();
-            failure.Stage = "transport";
-            failure.Status = status;
-            if (replyBody != null && status != null && status.StartsWith("1 200", StringComparison.Ordinal))
-                return true;
-
-            failure.TransportBroken = !linkAlive
-                || error == ReplyError.WriteFailed
-                || error == ReplyError.ReadClosed;
-            return false;
+            bool success = false;
+            if (reply.Ok && !string.IsNullOrEmpty(reply.Body))
+            {
+                try
+                {
+                    using var json = System.Text.Json.JsonDocument.Parse(reply.Body);
+                    success = json.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                        && json.RootElement.TryGetProperty("state", out var state)
+                        && state.ValueKind == System.Text.Json.JsonValueKind.String
+                        && state.GetString() == "success";
+                }
+                catch (System.Text.Json.JsonException) { }
+            }
+            return new TransferResult
+            {
+                Stage = stage,
+                Status = reply.Status,
+                Body = reply.Body,
+                Error = reply.Ok && !success ? ReplyError.ProtocolError : reply.Error,
+                LastError = reply.Win32Error,
+                Ok = success,
+                Unverified = reply.Ok && reply.Body == "",
+                TransportBroken = !linkAlive || reply.LinkBroken
+            };
         }
 
-        /// <summary>
-        /// 判定 `transported` 提交阶段结果：
-        /// 只有 `1 200` + 非空 body 才是 Ok；`1 200` + 空 body 是 Unverified；
-        /// 超时/写失败/400 均为失败（绝不能把 400 带错误体算作 Ok，也不能把超时算作 Unverified）。
-        /// </summary>
-        public static TransferResult ClassifyCommit(string replyBody, string status, ReplyError error, bool linkAlive)
+        public static bool AcceptDeclare(string body, string status, ReplyError error, bool linkAlive,
+            out TransferResult result)
         {
-            TransferResult result = new TransferResult();
-            result.Stage = "commit";
-            result.Status = status;
-            result.Body = replyBody;
-
-            if (replyBody == null || status == null)
-            {
-                result.TransportBroken = !linkAlive
-                    || error == ReplyError.WriteFailed
-                    || error == ReplyError.ReadClosed;
-                return result;
-            }
-            if (status.StartsWith("1 200", StringComparison.Ordinal))
-            {
-                result.Ok = replyBody.Length > 0;
-                result.Unverified = replyBody.Length == 0;
-            }
-            return result;
+            result = ClassifyTransferReply("transport", new CommandResult(status, body, error), linkAlive);
+            return result.Ok;
         }
 
-        /// <summary>
-        /// 通过重叠写流水线发出一次传输的所有块。
-        ///
-        /// 每一块都是完整的 1025 字节报告：Windows 对短 HID 写在重叠和阻塞两条路径上都报
-        /// ERROR_INVALID_PARAMETER；官方客户端那个短的最后一块能上线，只是因为它的 HID 层
-        /// 替它补齐了（protocol.md §4a）。
-        /// </summary>
+        public static TransferResult ClassifyCommit(string body, string status, ReplyError error, bool linkAlive)
+        {
+            return ClassifyTransferReply("commit", new CommandResult(status, body, error), linkAlive);
+        }
+
         /// <summary>取消句柄上所有在途重叠 HID I/O，用于退出或快速打断卡死端点。</summary>
         public void CancelPending()
         {
@@ -356,6 +405,7 @@ namespace OpenAigo.Transport
         {
             int failures = 0;
             lastError = 0;
+            if (_testBlocks != null) return _testBlocks(blocks) ? 0 : 1;
             int total = blocks.Count;
             int step = Math.Max(1, total / 40);
             using (Hid.Pipeline pipe = new Hid.Pipeline(_blk, Window, _reportLength))
@@ -376,19 +426,19 @@ namespace OpenAigo.Transport
             return failures;
         }
 
-        /// <summary>按载荷类型返回 `transported` 提交确认超时：背景大文件落盘+算 MD5 需更长窗口，OSD 保持快速。</summary>
-        public static int CommitTimeoutFor(byte payloadFlag)
-        {
-            return payloadFlag == 0x00 ? 5000 : 400;
-        }
+        public static int DeclareTimeoutFor(TransferKind kind) => kind == TransferKind.Background ? 1500 : 400;
+        public static int CommitTimeoutFor(TransferKind kind) => kind == TransferKind.Background ? 5000 : 400;
 
-        /// <summary>一次 transport → blocks → transported 事务。</summary>
-        public TransferResult Transfer(string fileName, byte[] data, byte payloadFlag, bool verbose,
-            Action<int, int> onBlockProgress = null)
+        /// <summary>一次 transport → blocks → Ack0 → transported 事务，由会话串行调用。</summary>
+        public TransferResult Transfer(string fileName, byte[] data, TransferKind kind, byte payloadFlag, bool verbose,
+            Action<int, int> onBlockProgress = null, int timeoutOverrideMs = 0)
         {
+            if (_sentRealtimeBlocks)
+                return new TransferResult { Stage = "transport", Error = ReplyError.ProtocolError, TransportBroken = true };
+            if (data.Length > Proto.MaxFileBytes) throw new ArgumentOutOfRangeException(nameof(data));
             ushort seq = TransferSeq++;
-            int declareTimeoutMs = payloadFlag == 0x00 ? 1500 : 400;
-            int commitTimeoutMs = CommitTimeoutFor(payloadFlag);
+            int declareTimeoutMs = timeoutOverrideMs > 0 ? timeoutOverrideMs : DeclareTimeoutFor(kind);
+            int commitTimeoutMs = timeoutOverrideMs > 0 ? timeoutOverrideMs : CommitTimeoutFor(kind);
 
             // 官方对同一天反复覆盖写同一个 .osd，尺寸来回变，从不删：这里也不需要先删。
             string decl = Json.Write(new Dictionary<string, object>
@@ -397,13 +447,8 @@ namespace OpenAigo.Transport
                 { "fileSize", (double)data.Length },
                 { "fileName", fileName ?? "" }
             }, indented: false);
-            string ack = Command("transport", decl, declareTimeoutMs);
-            TransferResult failedDeclare;
-            if (!AcceptDeclare(ack, LastStatus, LastError, IsAlive, out failedDeclare))
-            {
-                // 声明被拒或超时/断链就说明设备不会收这个文件，块也就不用发了。
-                return failedDeclare;
-            }
+            TransferResult declare = ClassifyTransferReply("transport", Execute("transport", decl, declareTimeoutMs), IsAlive);
+            if (!declare.Ok) return declare;
 
             List<byte[]> blocks = Proto.BuildBlocks(data, seq, payloadFlag);
             if (onBlockProgress != null)
@@ -412,6 +457,8 @@ namespace OpenAigo.Transport
             }
             Stopwatch sw = Stopwatch.StartNew();
             int lastError;
+            int before;
+            lock (_lock) before = _blockReplies;
             int failures = SendBlocks(blocks, out lastError, onBlockProgress);
             if (failures > 0 && verbose)
                 Console.WriteLine("    WARN " + failures + " block writes failed"
@@ -419,12 +466,21 @@ namespace OpenAigo.Transport
             sw.Stop();
             if (failures > 0)
             {
+                _transferDesynced = true;
                 TransferResult blkFail = new TransferResult();
                 blkFail.Stage = "blocks";
                 blkFail.Failures = failures;
+                blkFail.Error = ReplyError.WriteFailed;
                 blkFail.LastError = lastError;
                 blkFail.TransportBroken = true;
                 return blkFail;      // 文件不可能完整，别提交
+            }
+
+            ReplyError blockAck = WaitForBlockAck(before, timeoutOverrideMs > 0 ? timeoutOverrideMs : 1000);
+            if (blockAck != ReplyError.None)
+            {
+                _transferDesynced = true;
+                return new TransferResult { Stage = "block ACK", Error = blockAck, TransportBroken = true };
             }
 
             string md5;
@@ -435,8 +491,9 @@ namespace OpenAigo.Transport
                 { "md5", md5 },
                 { "fileName", fileName ?? "" }
             }, indented: false);
-            string done = Command("transported", commitBody, commitTimeoutMs);
-            TransferResult result = ClassifyCommit(done, LastStatus, LastError, IsAlive);
+            CommandResult commit = Execute("transported", commitBody, commitTimeoutMs);
+            TransferResult result = ClassifyTransferReply("commit", commit, IsAlive);
+            string done = commit.Body;
             if (verbose)
                 Console.WriteLine(string.Format("    {0}: {1} bytes, {2} blocks, {3} ms ({4:0.0} blocks/s), transported={5}",
                     fileName, data.Length, blocks.Count, sw.ElapsedMilliseconds,
@@ -449,8 +506,9 @@ namespace OpenAigo.Transport
         public string PushFrame(byte[] data, bool verbose)
         {
             ushort seq = TransferSeq++;
-            List<byte[]> blocks = Proto.BuildBlocks(data, seq, 0x01);
-            int seen = Received;
+            List<byte[]> blocks = Proto.BuildBlocks(data, seq, Proto.OsdFlag);
+            _sentRealtimeBlocks = true;
+            int seen = BlockAcks;
             int lastError;
             Stopwatch sw = Stopwatch.StartNew();
             int failures = SendBlocks(blocks, out lastError);
@@ -461,7 +519,7 @@ namespace OpenAigo.Transport
                 Console.WriteLine(string.Format("    realtime: {0} bytes, {1} blocks, {2} ms ({3:0.0} blocks/s), acks={4} failed={5}",
                     data.Length, blocks.Count, sw.ElapsedMilliseconds,
                     sw.ElapsedMilliseconds > 0 ? blocks.Count * 1000.0 / sw.ElapsedMilliseconds : 0,
-                    Received - seen, failures));
+                    BlockAcks - seen, failures));
             if (failures > 0 || !IsAlive) return "realtime write failed (" + failures + ")";
             return "";
         }
@@ -472,9 +530,9 @@ namespace OpenAigo.Transport
             _disposed = true;
             _stop = true;
             _alive = false;
-            Hid.CancelAll(_rd);
-            Hid.CancelAll(_ctl);
+            CancelPending();
             lock (_lock) Monitor.PulseAll(_lock);
+            if (_testWrite != null) return;
             bool readerStopped = true;
             if (_reader != null)
             {

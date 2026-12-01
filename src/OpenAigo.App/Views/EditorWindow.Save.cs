@@ -54,18 +54,34 @@ namespace OpenAigo.App
             UpdateHistoryButtons();
         }
 
-        private bool Save(bool requireBackdrop = false)
+        private DispatcherTimer _saveFeedbackTimer;
+
+        private void FlashSaveButtonSaved()
+        {
+            if (SaveButton == null) return;
+            if (_saveFeedbackTimer == null)
+            {
+                _saveFeedbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
+                _saveFeedbackTimer.Tick += delegate
+                {
+                    _saveFeedbackTimer.Stop();
+                    if (SaveButton != null) SaveButton.Content = Lang.T("theme.saveTheme");
+                };
+            }
+            _saveFeedbackTimer.Stop();
+            SaveButton.Content = Lang.T("theme.saved");
+            _saveFeedbackTimer.Start();
+        }
+
+        private void ResetSaveButtonLabel()
+        {
+            if (_saveFeedbackTimer != null) _saveFeedbackTimer.Stop();
+            if (SaveButton != null) SaveButton.Content = Lang.T("theme.saveTheme");
+        }
+
+        private bool Save(bool showSavedFeedback = false, bool notifyActiveStreamer = true)
         {
             if (_store == null) return false;
-            if (requireBackdrop && _theme != null)
-            {
-                string bgPath = J.Str(J.Get(_theme, "background"), "path");
-                if (bgPath.Length == 0)
-                {
-                    Ui.Message(this, Lang.T("theme.saveError"), Lang.T("theme.saveErrorMsg"));
-                    return false;
-                }
-            }
             try
             {
                 // 官方客户端的主题列表显示的是 osd.path/osd.pathData；改过的主题必须换一张新
@@ -99,14 +115,13 @@ namespace OpenAigo.App
                     return false;
                 }
                 MarkBaseline();
-                // 若保存的是当前正在水冷屏上显示的主题，通知推流器重读新版主题 JSON：
-                // 仅改 OSD 控件时不重传背景；若更换了背景文件，Streamer 会按背景哈希变化自动上传新背景。
-                if (_theme != null && IsActiveTheme(_theme) && Device.Session != null)
+                // 普通保存只刷新正在显示的主题 HUD。
+                if (notifyActiveStreamer && _theme != null && IsActiveTheme(_theme) && Device.Session != null)
                 {
                     string activeId = J.Str(_theme, "id");
-                    if (activeId.Length > 0) Device.Session.SetTheme(activeId, uploadBackground: false);
+                    if (activeId.Length > 0) Device.Session.RefreshHud(activeId, _activeDeviceSn);
                 }
-                ShowToast(Lang.T("theme.saveTheme") + "：" + Path.GetFileName(_storePath));
+                if (showSavedFeedback) FlashSaveButtonSaved();
                 return true;
             }
             catch (Exception e)
@@ -116,38 +131,99 @@ namespace OpenAigo.App
             }
         }
 
-        /// <summary>记为当前使用主题、落盘保存；只有保存成功才切换设备推流并刷新列表标记。</summary>
         private void ApplyCurrentTheme()
         {
-            if (_theme == null) return;
-            string bgPath = J.Str(J.Get(_theme, "background"), "path");
-            if (bgPath.Length == 0)
-            {
-                Ui.Message(this, Lang.T("theme.saveError"), Lang.T("theme.saveErrorMsg"));
-                return;
-            }
-            RecordActive(_theme);
-            if (!Save(true)) return;
-            RefreshThemeList();
-            SyncThemeListSelection();
+            if (_theme == null || !Save(notifyActiveStreamer: false)) return;
             ApplyActiveTheme();
         }
 
-        private void PersistStoreSilently()
+        private void PersistDeviceMetadata(string serial, Dictionary<string, object> fields)
         {
-            if (_store == null || _storeSnapshot == null) return;
-            string error;
-            if (!StoreFile.Write(_storeSnapshot, _store, false, out error))
-                Log.Warn("store", "device settings persist skipped: " + error);
+            PatchSavedStore(saved =>
+            {
+                Dictionary<string, object> devices = J.Get(saved, "devicesInfo");
+                if (devices == null) { devices = new(); saved["devicesInfo"] = devices; }
+                Dictionary<string, object> device = J.Get(devices, serial);
+                if (device == null) { device = new(); devices[serial] = device; }
+                foreach (var field in fields) device[field.Key] = field.Value;
+            });
         }
 
-        private void RecordActive(Dictionary<string, object> theme)
+        private void PatchSavedStore(Action<Dictionary<string, object>> patch)
         {
-            string id = ThemeLibrary.RecordActive(_store, theme, _activeDeviceSn);
-            if (id.Length > 0) _deviceThemeId = id;
-            if (_homeCtrl != null) _homeCtrl.InvalidateThumbnail(id);
+            StoreFile.Snapshot saved = StoreFile.Read(_storePath);
+            if (saved.Data == null || _storeSnapshot == null || saved.Hash != _storeSnapshot.Hash) return;
+            patch(saved.Data);
+            if (StoreFile.Write(saved, saved.Data, false, out string error))
+                _storeSnapshot.Hash = saved.Hash;
+            else Log.Warn("store", "device metadata persist skipped: " + error);
         }
 
+        private void RecordActive(Streamer.ThemeCommit commit)
+        {
+            Dictionary<string, object> theme = J.Obj(Json.Parse(commit.ThemeJson));
+            if (theme == null) return;
+            _initialThemeRequested = false;
+            _activeDeviceSn = commit.Serial;
+            _deviceThemeId = ThemeLibrary.RecordActive(_store, theme, commit.Serial);
+            PatchSavedStore(saved => ThemeLibrary.RecordActive(saved, theme, commit.Serial));
+            _homeCtrl?.InvalidateThumbnail(commit.Id);
+            RefreshThemeList();
+            SyncThemeListSelection();
+            RefreshHome();
+        }
+
+        private bool _adoptConnectedDevice;
+        private bool _initialThemeRequested;
+
+        private Streamer EnsureDisplaySession()
+        {
+            Streamer session = Device.Ensure(_storePath, 2, _metrics);
+            EnsureStreamerProgressWired(session);
+            session.OnThemeCommitted = commit =>
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (!_exitPrepared && ReferenceEquals(Device.Session, session)) RecordActive(commit);
+                }));
+            };
+            session.OnDeviceConnected = serial =>
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (!_exitPrepared && ReferenceEquals(Device.Session, session)) OnDisplayConnected(session, serial);
+                }));
+            };
+            return session;
+        }
+
+        private void OnDisplayConnected(Streamer session, string serial)
+        {
+            if (string.Equals(_activeDeviceSn, serial, StringComparison.OrdinalIgnoreCase)) return;
+            bool firstConnection = string.IsNullOrEmpty(_activeDeviceSn);
+            _activeDeviceSn = serial;
+            Dictionary<string, object> device = J.Get(J.Get(_store, "devicesInfo"), serial);
+            _deviceThemeId = J.Str(device, "currentThemeId");
+            if (_adoptConnectedDevice && !(firstConnection && _initialThemeRequested))
+            {
+                int index = FindThemeIndexById(_deviceThemeId);
+                Dictionary<string, object> theme = index >= 0 ? J.Obj(_themes[index]) : _theme;
+                string id = J.Str(theme, "id");
+                if (id.Length > 0)
+                {
+                    var background = new Dictionary<string, object>(J.Get(theme, "background") ?? new());
+                    if (index >= 0 && device != null && device.ContainsKey("currentThemeBg"))
+                    {
+                        string confirmed = J.Str(device, "currentThemeBg");
+                        background["path"] = confirmed;
+                        background["type"] = MediaLib.KindOf(confirmed);
+                    }
+                    session.ApplyTheme(id, serial, background);
+                }
+            }
+            RefreshThemeList();
+            RefreshHome();
+        }
 
         private DispatcherTimer _pushHideTimer;
 
@@ -177,6 +253,7 @@ namespace OpenAigo.App
                 {
                     _pushHideTimer.Stop();
                     if (PushProgressHost != null) PushProgressHost.Visibility = Visibility.Collapsed;
+                    SyncToastOffset();
                 };
             }
             _pushHideTimer.Stop();
@@ -222,46 +299,34 @@ namespace OpenAigo.App
             else
             {
                 PushProgressHost.Visibility = Visibility.Collapsed;
+                SyncToastOffset();
                 return;
             }
 
             PushProgressText.Text = text;
             PushProgressPct.Text = p.Stage == "error" ? "" : (pct + "%");
             PushProgressHost.Visibility = Visibility.Visible;
+            SyncToastOffset();
             double trackW = PushProgressTrack != null && PushProgressTrack.ActualWidth > 0
                 ? PushProgressTrack.ActualWidth
                 : Math.Max(200, ActualWidth - 177);
             PushProgressFill.Width = Math.Round(trackW * frac);
         }
 
-        /// <summary>
-        /// 应用当前打开的这个主题：这就是官方的那个动作（`themeCreator().changeTheme(sn, id)`），
-        /// 不是另一步推送。会话会一直推它，直到换了别的主题或者编辑器退出。
-        /// </summary>
         private void ApplyActiveTheme()
         {
             if (_theme == null) return;
             string id = J.Str(_theme, "id");
             if (id.Length == 0) return;
-            Streamer session = Device.Ensure(_storePath, 2, _metrics);
-            EnsureStreamerProgressWired(session);
-            session.SetTheme(id, uploadBackground: true);
+            _initialThemeRequested = string.IsNullOrEmpty(_activeDeviceSn);
+            EnsureDisplaySession().ApplyTheme(id, _activeDeviceSn, J.Get(_theme, "background") ?? new());
         }
 
-        /// <summary>
-        /// 接手设备上次在用的主题。对齐官方行为：启动接管只推 OSD 叠加层，
-        /// 设备 Flash 中已有背景（mode==1）时不重复上传背景文件；若设备曾恢复出厂（mode==0）则自动补传。
-        /// </summary>
         private void AdoptDeviceTheme()
         {
-            // 命令行明确给的 --theme 优先：测试和脚本化运行不能被面板当时恰好在显示什么改掉。
             if (_initialPick != null) return;
-            string id = _deviceThemeId;
-            if (id.Length == 0 && _theme != null) id = J.Str(_theme, "id");
-            if (id.Length == 0) return;
-            Streamer session = Device.Ensure(_storePath, 2, _metrics);
-            EnsureStreamerProgressWired(session);
-            session.SetTheme(id, uploadBackground: false);
+            _adoptConnectedDevice = true;
+            EnsureDisplaySession().WatchDevice();
         }
     }
 }

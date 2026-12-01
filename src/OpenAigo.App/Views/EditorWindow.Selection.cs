@@ -107,7 +107,7 @@ namespace OpenAigo.App
         {
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             string target = Dialogs.SaveFile(Lang.T("setting.log"), "Log|*.log|*.*|*.*",
-                "aigo-log-" + stamp + ".log", owner ?? this);
+                "openAigo-log-" + stamp + ".log", owner ?? this);
             if (target == null) return;
             try
             {
@@ -125,7 +125,6 @@ namespace OpenAigo.App
                 sb.Append("\n=== crash/error ===\n");
                 sb.Append(ReadLogShared(errorLog));
                 File.WriteAllText(target, sb.ToString(), new System.Text.UTF8Encoding(false));
-                ShowToast(Lang.T("日志已导出"));
             }
             catch (Exception e)
             {

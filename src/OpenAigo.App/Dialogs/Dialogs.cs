@@ -412,8 +412,10 @@ namespace OpenAigo.App
                 Ui.Message(Window, Lang.T("theme.tips"), Lang.T("theme.dialogTitle.mediaIsUsed") + " (" + users + ")");
                 return;
             }
-            if (!Ui.Confirm(Window, Lang.T("theme.tips"),
-                    Lang.T("theme.deleteBgTips") + "\n\n" + entry.Name)) return;
+            string confirmBody = IsHexHashName(entry.Name)
+                ? Lang.T("theme.deleteBgTips")
+                : Lang.T("theme.deleteBgTips") + "\n\n" + entry.Name;
+            if (!Ui.Confirm(Window, Lang.T("theme.tips"), confirmBody)) return;
             // 先删物理文件（若在受管素材目录内），删盘失败则保留库引用，防止留下孤儿文件。
             if (entry.Exists)
             {
@@ -434,6 +436,20 @@ namespace OpenAigo.App
             MediaLib.Rows(store).Remove(entry.Node);
             Rows.RemoveAt(index);
             Reload(list, Rows, Math.Min(index, Rows.Count - 1));
+        }
+
+        private static bool IsHexHashName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            string stem = Path.GetFileNameWithoutExtension(name);
+            if (stem.Length < 32) return false;
+            for (int i = 0; i < stem.Length; i++)
+            {
+                char c = stem[i];
+                bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+                if (!hex) return false;
+            }
+            return true;
         }
 
         /// <summary>"1920X462" → {1920, 462}。</summary>

@@ -17,7 +17,7 @@ namespace OpenAigo.App
         public const string Purple = "purple";
         public const string BlueWhite = "blue-white";
 
-        private static string _current = Purple;
+        private static string _current = BlueWhite;
         private static ResourceDictionary _activeDictionary;
         private static readonly Dictionary<string, BitmapSource> _tintedCache =
             new Dictionary<string, BitmapSource>(StringComparer.Ordinal);
@@ -37,14 +37,16 @@ namespace OpenAigo.App
             get { return string.Equals(_current, BlueWhite, StringComparison.Ordinal); }
         }
 
-        /// <summary>将任意配置值归一为合法主题标识，未知值回落至官方紫色。</summary>
+        /// <summary>将任意配置值归一为合法主题标识，未知或空值回落至默认蓝白色。</summary>
         public static string Normalize(string raw)
         {
-            if (string.IsNullOrWhiteSpace(raw)) return Purple;
+            if (string.IsNullOrWhiteSpace(raw)) return BlueWhite;
             string s = raw.Trim().ToLowerInvariant();
+            if (s == Purple || s == "dark")
+                return Purple;
             if (s == BlueWhite || s == "bluewhite" || s == "blue" || s == "light")
                 return BlueWhite;
-            return Purple;
+            return BlueWhite;
         }
 
         /// <summary>即时应用指定主题并广播 Changed 事件。</summary>

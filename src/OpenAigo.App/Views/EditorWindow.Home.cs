@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Media.Imaging;
 using OpenAigo.Core;
 using OpenAigo.Render;
+using OpenAigo.Transport;
 
 namespace OpenAigo.App
 {
@@ -83,13 +84,9 @@ namespace OpenAigo.App
             if (storeIndex < 0) return;
 
             Dictionary<string, object> active = HomeTheme();
-            if (active != null && J.Str(active, "id") == id)
-            {
-                Ui.Message(this, Lang.T("theme.tips"), Lang.T("theme.dialogTitle.themeIsUsing"));
-                return;
-            }
-            if (!Ui.Confirm(this, Lang.T("theme.tips"), Lang.T("theme.dialogTitle.whetherToUseTheme"))) return;
+            if (active != null && J.Str(active, "id") == id) return;
             SelectTheme(storeIndex);
+            if (J.Str(_theme, "id") != id) return;
             ApplyCurrentTheme();
             if (_homeCtrl != null) _homeCtrl.Refresh();
         }
@@ -120,13 +117,9 @@ namespace OpenAigo.App
                 Ui.Message(this, Lang.T("theme.tips"), Lang.T("theme.dialogTitle.chooseATheme"));
                 return;
             }
-            if (_theme != active && _themes != null)
-            {
-                int idx = _themes.IndexOf(active);
-                if (idx >= 0) SelectTheme(idx);
-            }
-            ChooseBackdrop();
-            Save();
+            if (!ChooseBackdrop(active) || !Save(notifyActiveStreamer: false)) return;
+            Streamer session = EnsureDisplaySession();
+            session.ChangeBackground(J.Str(active, "id"), _activeDeviceSn, J.Get(active, "background") ?? new());
             if (_homeCtrl != null) _homeCtrl.RefreshPreview();
         }
 

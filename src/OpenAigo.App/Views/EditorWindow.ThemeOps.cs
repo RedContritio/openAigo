@@ -183,7 +183,8 @@ namespace OpenAigo.App
             SyncThemeListSelection();
             Save();
             RefreshHome();
-            ShowToast(Lang.T("theme.importSuccessMsg") + " " + added);
+            if (added > 1)
+                ShowToast(string.Format(Lang.T("theme.importBatchDone"), added));
         }
 
         private void ExportTheme() { ExportTheme(_theme); }
@@ -207,7 +208,6 @@ namespace OpenAigo.App
                     File.WriteAllText(file, JsonOut.Write(target), new System.Text.UTF8Encoding(false));
                 else
                     ThemeLibrary.ExportZip(target, file);
-                ShowToast(Lang.T("theme.exportTheme") + "：" + Path.GetFileName(file));
             }
             catch (Exception e)
             {
@@ -409,34 +409,36 @@ namespace OpenAigo.App
             }
         }
 
-        private void ChooseBackdrop()
+        private bool ChooseBackdrop(Dictionary<string, object> target = null)
         {
-            if (_theme == null) return;
-            Dictionary<string, object> bg = J.Get(_theme, "background");
-            if (bg == null) { bg = new Dictionary<string, object>(); _theme["background"] = bg; }
-            string dpi = J.Num(_theme, "width", _screenW).ToString("0") + "X"
-                + J.Num(_theme, "height", _screenH).ToString("0");
-            bool cleared;
-            MediaEntry picked = Dialogs.PickBackdrop(this, _store, dpi, J.Str(_theme, "ratio", "320:77"),
-                J.Str(bg, "path"), out cleared);
-            if (picked == null && !cleared) return;
+            target ??= _theme;
+            if (target == null) return false;
+            Dictionary<string, object> bg = J.Get(target, "background");
+            string currentPath = J.Str(bg, "path");
+            string dpi = J.Num(target, "width", _screenW).ToString("0") + "X"
+                + J.Num(target, "height", _screenH).ToString("0");
+            MediaEntry picked = Dialogs.PickBackdrop(this, _store, dpi, J.Str(target, "ratio", "320:77"),
+                currentPath, out bool cleared);
+            if (picked == null && !cleared) return false;
+            string nextPath = cleared ? "" : picked.Path;
+            if (string.Equals(currentPath, nextPath, StringComparison.OrdinalIgnoreCase)) return false;
+            if (target != _theme)
+            {
+                int index = _themes?.IndexOf(target) ?? -1;
+                if (index < 0) return false;
+                SelectTheme(index);
+                if (_theme != target) return false;
+            }
 
             Snapshot();
-            if (cleared)
-            {
-                bg["type"] = "PNG";
-                bg["path"] = "";
-                bg["pathData"] = "";
-            }
-            else
-            {
-                bg["type"] = picked.Type;
-                bg["path"] = picked.Path;
-                bg["pathData"] = "";
-            }
+            if (bg == null) { bg = new Dictionary<string, object>(); target["background"] = bg; }
+            bg["type"] = cleared ? "PNG" : picked.Type;
+            bg["path"] = nextPath;
+            bg["pathData"] = "";
             MarkDirty();
             RefreshBackdrop();
             Render();
+            return true;
         }
 
         /// <summary>对应官方「上传背景」按钮：直接打开文件选择 → 裁剪 → 入库并应用为当前背景。</summary>
@@ -457,7 +459,6 @@ namespace OpenAigo.App
             MarkDirty();
             RefreshBackdrop();
             Render();
-            ShowToast(Lang.T("theme.addbackground") + "：" + added.Name);
         }
 
     }

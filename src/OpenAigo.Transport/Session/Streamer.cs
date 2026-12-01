@@ -8,40 +8,349 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Security.Cryptography;
 using System.Threading;
+using System.Threading.Tasks;
 using OpenAigo.Core;
 using OpenAigo.Hardware;
 using OpenAigo.Render;
 
 namespace OpenAigo.Transport
 {
+    public enum DisplayMode { Transport, Realtime }
+
+    [Flags]
+    public enum PauseReason { Manual = 1, Lock = 2, SystemSuspend = 4 }
+
     public sealed class Streamer : IDisposable
     {
         public const ushort DefaultVid = 0x1D6B;
         public const ushort DefaultPid = 0x0103;
-
-        /// <summary>隔这么久就重发一遍没变的帧；面板在 60 秒无新帧时会黑屏。</summary>
         public const int KeepaliveSeconds = 20;
-        private const int MaxConsecutiveTimeouts = 3;
+        public const int MaxBgAttempts = 2;
+        private const int RealtimeFps = 12;
+        private const string Heartbeat = """{"heartbeat":1}""";
+        private static readonly CommandResult Disconnected = new(null, null, Link.ReplyError.ReadClosed);
+
+        private enum Intent { Apply, Background, Hud }
+        private sealed record Request(string Id, int Version, int DisplayVersion, Intent Intent, string Serial,
+            Dictionary<string, object> Background);
+        private sealed record PowerRequest(PauseReason Reason, bool Pause, string Serial,
+            TaskCompletionSource<CommandResult> Completion);
+        private sealed record RecoveryRequest(string Serial, TaskCompletionSource<RecoveryResult> Completion);
+        public sealed record RecoveryResult(CommandResult Reply, Dictionary<string, object> State, bool Synchronized)
+        {
+            public bool Confirmed => Reply.Ok || State != null;
+        }
+        public sealed record ThemeCommit(string Id, string Serial, string ThemeJson);
+
+        private sealed record Background(string Path, string Key, bool Missing);
+        private sealed class ThemeFrame : IDisposable
+        {
+            public readonly Request Request;
+            public readonly Dictionary<string, object> Theme;
+            public readonly int Width, Height;
+            public readonly Background Background;
+            public readonly bool DynamicHud;
+            public string HudFingerprint;
+            public Bitmap HudBitmap;
+            public Bitmap StaticBackdrop;
+            public byte[] Hud;
+            public string JpegFingerprint;
+            public byte[] Jpeg;
+            public Backdrop Backdrop;
+            public Task<Backdrop> LoadingBackdrop;
+            public CancellationTokenSource DecodeCancellation;
+            public Stopwatch Playback;
+            public bool RealtimeUnavailable;
+
+            public ThemeFrame(Request request, Dictionary<string, object> theme)
+            {
+                Request = request;
+                Theme = theme;
+                Width = Math.Clamp((int)J.Num(theme, "width", 1920), 1, 8192);
+                Height = Math.Clamp((int)J.Num(theme, "height", 462), 1, 8192);
+                Background = ReadBackground(theme, Width, Height);
+                var widgets = J.GetArr(J.Get(Theme, "osd"), "widget");
+                DynamicHud = widgets?.Exists(widget => Renderer.WidgetKind(J.Str(J.Obj(widget), "type"))
+                    is "data" or "arc" or "bar" or "chart") == true;
+            }
+
+            public void Dispose()
+            {
+                HudBitmap?.Dispose();
+                StaticBackdrop?.Dispose();
+                Backdrop?.Dispose();
+                CancelBackdropPreparation();
+            }
+
+            public void CancelBackdropPreparation()
+            {
+                if (LoadingBackdrop == null) return;
+                DecodeCancellation.Cancel();
+                var cancellation = DecodeCancellation;
+                _ = LoadingBackdrop.ContinueWith(task =>
+                {
+                    if (task.IsCompletedSuccessfully) task.Result.Dispose();
+                    else _ = task.Exception;
+                    cancellation.Dispose();
+                }, TaskScheduler.Default);
+                DecodeCancellation = null;
+                LoadingBackdrop = null;
+            }
+        }
 
         private readonly string _store;
         private readonly int _fps;
-        private readonly int _window;
         private readonly Metrics _sharedMetrics;
-        private readonly object _lock = new object();
-        private readonly object _io = new object();      // 链路上同一时刻只允许一条命令
+        private readonly Func<IDeviceLink> _openLink;
+        private readonly TimeSpan _recoveryDelay;
+        private readonly Func<Dictionary<string, object>, int, int, CancellationToken, Backdrop> _loadBackdrop;
+        private readonly object _lock = new();
+        private readonly object _io = new();
+        private readonly AutoResetEvent _work = new(false);
+        private readonly Queue<object> _operations = new();
         private Thread _thread;
-        private Link _link;
+        private volatile IDeviceLink _link;
         private volatile bool _quit;
-        private volatile bool _paused;
+        private volatile bool _maintenance;
+        private volatile PauseReason _pauseReasons;
+        private volatile PauseReason _requestedPauseReasons;
+        private volatile bool _wakePending;
+        private PauseReason _wakeReason;
+        private string _wakeSerial;
+        private volatile bool _recoveryQueued;
+        private RecoveryRequest _recovery;
+        private CommandResult _recoveryReply;
+        private DateTime _recoveryDeadline;
+        private string _recoveryPath;
+        private bool _recoverySawDisconnect;
+        private bool _alreadyAtFactoryDisplay;
+        private Dictionary<string, object> _recoveryState;
         private volatile string _tempUnit = "°C";
-        private string _want;
-        private int _wantRev;
-        private int _appliedRev = -1;
-        private bool _wantForceBg;
-        private bool _wantForceBgUnconditional;
-        private volatile bool _powerResumePending;
+        private volatile Request _want;
+        private int _version;
+        private volatile DisplayMode _mode;
+        private int _modeVersion;
+        private int _blockedRealtimeModeVersion = -1;
+        private bool _realtimeActive;
+        private bool _realtimeUnknown;
+        private bool _realtimeInitialized;
+        private bool _modeReady;
+        private int _deviceMode;
+        private int _deviceTimeout;
+        private int _jpegBudget;
+        private int _softwareDegree;
+        private volatile string _serial;
+        private string _blockedRealtimeSerial;
+        private Dictionary<string, object> _deviceState;
+        private CommandResult _conn;
+        private DateTime _nextConnect;
+        private DateTime _nextTick;
+        private int _tickModeVersion;
+        private DateTime _nextBackground;
+        private DateTime _lastFrame;
+        private string _syncedBgKey;
+        private byte[] _sentHud;
+        private byte[] _sentJpeg;
+        private int _bgAttempts;
+        private int _hudFailures;
+        private ThemeFrame _desired;
+        private ThemeFrame _committedTheme;
+        private string _committedSerial;
+        private int _reportedDisplayVersion = -1;
+        private int _failedVersion = -1;
+        private readonly Stopwatch _charts = Stopwatch.StartNew();
 
-        /// <summary>推送进度快照（供 GUI 顶部进度条展示预热、背景分块传输、提交与完成状态）。</summary>
+        public volatile string Current;
+        public volatile string LastError;
+        public volatile string LastFrameUtc;
+        public Action<string> OnLog;
+        public Action<PushProgress> OnProgress;
+        public Action<ThemeCommit> OnThemeCommitted;
+        public Action<string> OnDeviceConnected;
+        private volatile bool _watchDevice;
+
+        public Streamer(string storePath, int fps, Metrics sharedMetrics = null)
+            : this(storePath, fps, sharedMetrics, OpenDevice, TimeSpan.FromSeconds(2)) { }
+
+        internal Streamer(string storePath, int fps, Metrics sharedMetrics, Func<IDeviceLink> openLink, TimeSpan recoveryDelay,
+            Func<Dictionary<string, object>, int, int, CancellationToken, Backdrop> loadBackdrop = null)
+        {
+            _store = storePath;
+            _fps = Math.Clamp(fps, 1, 60);
+            _sharedMetrics = sharedMetrics;
+            _openLink = openLink;
+            _recoveryDelay = recoveryDelay;
+            _loadBackdrop = loadBackdrop ?? ((theme, width, height, token) =>
+                Backdrop.Load(theme, width, height, RealtimeFps, allowDownload: false, cancellation: token));
+            if (sharedMetrics != null) TempUnit = sharedMetrics.TempUnit;
+        }
+
+        private static IDeviceLink OpenDevice()
+        {
+            var link = new Link();
+            link.Open(DefaultVid, DefaultPid);
+            return link;
+        }
+
+        public string TempUnit
+        {
+            get => _tempUnit;
+            set
+            {
+                _tempUnit = Metrics.NormalizeTempUnit(value);
+                if (_sharedMetrics != null) _sharedMetrics.TempUnit = _tempUnit;
+            }
+        }
+
+        public bool HasRequestedTheme => _want != null;
+        public bool Connected => !_recoveryQueued && _link?.IsAlive == true;
+        public bool ManuallyPaused => (_requestedPauseReasons & PauseReason.Manual) != 0;
+        public bool Paused => _requestedPauseReasons != 0 || _pauseReasons != 0 || _wakePending || _maintenance;
+        public string Status => "theme=" + (Current ?? "-") + " connected=" + (Connected ? "1" : "0")
+            + " paused=" + (Paused ? "1" : "0") + " last=" + (LastFrameUtc ?? "-")
+            + (LastError == null ? "" : " error=" + LastError);
+
+        public DisplayMode Mode
+        {
+            get => _mode;
+            set
+            {
+                lock (_lock)
+                {
+                    if (_mode == value || _quit) return;
+                    _mode = value;
+                    _modeVersion++;
+                    _work.Set();
+                }
+            }
+        }
+
+        public void Start()
+        {
+            lock (_lock)
+            {
+                if (_thread != null || _quit) return;
+                _thread = new Thread(Loop) { IsBackground = true };
+                _thread.Start();
+            }
+        }
+
+        public void WatchDevice()
+        {
+            _watchDevice = true;
+            Start();
+        }
+
+        public void ApplyTheme(string id, string serial = null, Dictionary<string, object> background = null) =>
+            RequestTheme(id, Intent.Apply, serial, background);
+        public void ChangeBackground(string id, string serial = null, Dictionary<string, object> background = null) =>
+            RequestTheme(id, Intent.Background, serial, background);
+        public void RefreshHud(string id, string serial = null) => RequestTheme(id, Intent.Hud, serial, null);
+
+        private void RequestTheme(string id, Intent intent, string serial, Dictionary<string, object> background)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            lock (_lock)
+            {
+                if (_quit) return;
+                if (intent == Intent.Hud)
+                {
+                    if (_want?.Id != id || !MatchesSerial(serial, _want.Serial ?? _serial)) return;
+                    _want = _want with { Version = ++_version, Intent = Intent.Hud };
+                }
+                else
+                {
+                    _version++;
+                    _want = new Request(id, _version, _version, intent, serial,
+                        background == null ? null : new Dictionary<string, object>(background));
+                    EmitProgress("connecting", 0.02, 0, 0, 0, null);
+                }
+                _work.Set();
+            }
+            Start();
+        }
+
+        public Task<CommandResult> SetPausedAsync(PauseReason reason, bool pause, string serial = null)
+        {
+            var done = new TaskCompletionSource<CommandResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (_lock)
+            {
+                if (_quit) return Task.FromResult(Disconnected);
+                _requestedPauseReasons = pause ? _requestedPauseReasons | reason : _requestedPauseReasons & ~reason;
+                _operations.Enqueue(new PowerRequest(reason, pause, serial, done));
+                _work.Set();
+            }
+            Start();
+            return done.Task;
+        }
+
+        public Task<RecoveryResult> RecoverAsync(string serial = null)
+        {
+            var done = new TaskCompletionSource<RecoveryResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (_lock)
+            {
+                if (_quit || _recoveryQueued || _maintenance)
+                    return Task.FromResult(new RecoveryResult(Disconnected, null, false));
+                _recoveryQueued = true;
+                _operations.Enqueue(new RecoveryRequest(serial, done));
+                _work.Set();
+            }
+            Start();
+            return done.Task;
+        }
+
+        public void EnterMaintenance()
+        {
+            _maintenance = true;
+            lock (_io)
+            {
+                if (_recovery != null) EndRecovery(false);
+                DropLink();
+            }
+        }
+
+        public void LeaveMaintenance()
+        {
+            lock (_lock)
+            {
+                if (_quit) return;
+                _maintenance = false;
+                _work.Set();
+            }
+        }
+
+        public CommandResult Execute(string cmd, string json, int timeoutMs, string serial = null,
+            bool anyAck = false, string method = "POST")
+        {
+            lock (_io)
+            {
+                if (_quit || _maintenance || _recoveryQueued) return Disconnected;
+                if (_link?.IsAlive != true && cmd == "conn" && (_pauseReasons & PauseReason.SystemSuspend) == 0)
+                {
+                    try { Connect(serial); }
+                    catch (Exception e) { LastError = "conn: " + e.Message; }
+                    if (_link?.IsAlive == true) return _conn;
+                }
+                if (_link?.IsAlive != true || !MatchesSerial(serial, _serial)) return Disconnected;
+                try
+                {
+                    CommandResult reply = _link.Execute(cmd, json, timeoutMs, anyAck, method);
+                    if (reply.LinkBroken) DropLink();
+                    else if (reply.Ok && cmd == "conn") ReadDeviceState(reply);
+                    else if (reply.Ok && cmd == "timeout")
+                        _deviceTimeout = Math.Max(0, (int)J.Num(Json.Parse(json) as Dictionary<string, object>, "value", _deviceTimeout));
+                    else if (reply.Ok && cmd == "rotate" && UsesSoftwareRotation(_deviceState))
+                        _softwareDegree = (int)J.Num(Json.Parse(json) as Dictionary<string, object>, "degree", _softwareDegree);
+                    return reply;
+                }
+                catch (Exception e)
+                {
+                    LastError = cmd + ": " + e.Message;
+                    DropLink();
+                    return Disconnected;
+                }
+            }
+        }
         public sealed class PushProgress
         {
             public string Stage;
@@ -50,193 +359,6 @@ namespace OpenAigo.Transport
             public int TotalBlocks;
             public int TotalBytes;
             public string Detail;
-        }
-
-        public volatile string Current;
-        /// <summary>最近一次失败的文本，供状态行显示；健康时是 null。</summary>
-        public volatile string LastError;
-        public volatile string LastFrameUtc;
-        public Action<string> OnLog;
-        public Action<PushProgress> OnProgress;
-
-        /// <summary>protocol.md §3d：会话前 11 帧为冷态（~23 块/s），第 12 帧进入热态（~3936 块/s），预热满 12 帧再传大背景。</summary>
-        public const int WarmupFrames = 12;
-        public const int MaxBgAttempts = 2;
-
-        private DateTime _lastPushUtc = DateTime.MinValue;
-        private DateTime _lastTransferUtc = DateTime.MinValue;
-        private DateTime _linkConnectedUtc = DateTime.MinValue;
-        private DateTime _nextReconnectUtc = DateTime.MinValue;
-        private DateTime _nextBgRetryUtc = DateTime.MinValue;
-        private int _unverified;
-        private int _consecutiveTimeouts;
-        private string _syncedBgKey;
-        private string _bgAttemptKey;
-        private int _bgAttempts;
-        private bool _bgUploadedThisSession;
-        private bool _pendingForceBg;
-        private bool _pendingForceBgUnconditional;
-        private int _framesSinceLink;
-
-        private const double BgTransferCooldownSeconds = 1.0;
-        private const double BgRetryBackoffSeconds = 6.0;
-
-        public Streamer(string storePath, int fps, Metrics sharedMetrics = null)
-        {
-            _store = storePath;
-            _fps = fps > 0 ? fps : 1;
-            _window = 32;
-            _sharedMetrics = sharedMetrics;
-            if (sharedMetrics != null && !string.IsNullOrEmpty(sharedMetrics.TempUnit))
-                _tempUnit = Metrics.NormalizeTempUnit(sharedMetrics.TempUnit);
-        }
-
-        public string TempUnit
-        {
-            get { return _tempUnit; }
-            set
-            {
-                string unit = Metrics.NormalizeTempUnit(value);
-                _tempUnit = unit;
-                if (_sharedMetrics != null) _sharedMetrics.TempUnit = unit;
-            }
-        }
-
-        public bool Connected
-        {
-            get
-            {
-                Link link = _link;
-                return link != null && link.IsAlive;
-            }
-        }
-
-        public bool Paused { get { return _paused; } }
-
-        /// <summary>起后台循环，重复调用无副作用。</summary>
-        public void Start()
-        {
-            lock (_lock)
-            {
-                if (_thread != null) return;
-                _quit = false;
-                _thread = new Thread(Loop);
-                _thread.IsBackground = true;
-                _thread.Start();
-            }
-        }
-
-        /// <summary>
-        /// 选定要推的主题；循环在下一拍换上去。
-        /// <paramref name="uploadBackground"/> 为 false（如启动接管设备当前主题或仅改 OSD 控件）时，
-        /// 若设备已处于 mode=1 叠加态且背景哈希未变，则对齐官方不重传板载背景；
-        /// 若为 true（如显式点击「应用主题」/切换主题）或背景文件实际变更，则会上传背景。
-        /// </summary>
-        public void SetTheme(string themeId, bool uploadBackground = true)
-        {
-            Start();
-            lock (_lock)
-            {
-                _want = themeId;
-                if (uploadBackground)
-                {
-                    _wantForceBg = true;
-                    // 显式「应用主题」始终允许重传背景（避免因本会话曾上传过同一哈希而被静默跳过）。
-                    _wantForceBgUnconditional = true;
-                }
-                // 递增版本号，让"改过内容但 id 没变"的主题也能重新加载。
-                _wantRev++;
-            }
-            _paused = false;
-            if (uploadBackground)
-                EmitProgress("connecting", 0.02, 0, 0, 0, null);
-        }
-
-        /// <summary>标记设备端背景失效（如执行恢复出厂设置后），强制下一轮无条件重传当前主题背景。</summary>
-        public void InvalidateBackground()
-        {
-            lock (_lock)
-            {
-                _wantForceBg = true;
-                _wantForceBgUnconditional = true;
-                _wantRev++;
-            }
-        }
-
-        /// <summary>系统从睡眠/休眠唤醒后通知推流会话补发 resume/osdState 并强制刷新一帧 OSD。</summary>
-        public void NotifyPowerResume()
-        {
-            _powerResumePending = true;
-        }
-
-        /// <summary>停止送帧；设备句柄和传感器都留着。</summary>
-        public void Pause() { _paused = true; }
-
-        public void Resume() { _paused = false; }
-
-        /// <summary>把面板独占交给刷固件流程：暂停推流并释放 HID 句柄。</summary>
-        public void EnterMaintenance()
-        {
-            _paused = true;
-            lock (_io)
-            {
-                DropLink();
-            }
-        }
-
-        /// <summary>维护结束后收回面板；循环会自动重连并重发背景。</summary>
-        public void LeaveMaintenance()
-        {
-            lock (_lock)
-            {
-                _appliedRev = -1;
-                _wantForceBg = true;
-                _wantForceBgUnconditional = true;
-            }
-            _nextReconnectUtc = DateTime.MinValue;
-            _paused = false;
-        }
-
-        /// <summary>在共享链路上跑一条控制命令；没连上、超时或断链时返回 null。</summary>
-        public string Command(string cmd, string json, int timeoutMs)
-        {
-            lock (_io)
-            {
-                Link link = _link;
-                if (link == null || !link.IsAlive)
-                {
-                    if (link != null) DropLink();
-                    return null;
-                }
-                try
-                {
-                    string reply = link.Command(cmd, json, timeoutMs);
-                    if (reply == null && (link.LastError == Link.ReplyError.WriteFailed
-                        || link.LastError == Link.ReplyError.ReadClosed || !link.IsAlive))
-                    {
-                        DropLink();
-                    }
-                    return reply;
-                }
-                catch (Exception e)
-                {
-                    LastError = cmd + ": " + e.Message;
-                    DropLink();
-                    return null;
-                }
-            }
-        }
-
-        public string Status
-        {
-            get
-            {
-                return "theme=" + (Current ?? "-")
-                    + " connected=" + (Connected ? "1" : "0")
-                    + " paused=" + (_paused ? "1" : "0")
-                    + " last=" + (LastFrameUtc ?? "-")
-                    + (LastError == null ? "" : " error=" + LastError);
-            }
         }
 
         private void EmitLog(string message)
@@ -275,7 +397,7 @@ namespace OpenAigo.Transport
             {
                 try { ext = Path.GetExtension(path).ToLowerInvariant(); } catch (Exception) { ext = ""; }
             }
-            if (ext != ".mp4" && ext != ".png" && ext != ".jpg" && ext != ".jpeg" && ext != ".gif" && ext != ".avi")
+            if (ext != ".mp4" && ext != ".png" && ext != ".jpg" && ext != ".jpeg" && ext != ".gif" && ext != ".avi" && ext != ".mov" && ext != ".m4v")
                 ext = ".png";
             string shortHash;
             using (MD5 md5 = MD5.Create())
@@ -286,587 +408,438 @@ namespace OpenAigo.Transport
             return "bg_" + shortHash + ext;
         }
 
-        private void DropLink()
+        private static bool MatchesSerial(string expected, string actual) =>
+            string.IsNullOrEmpty(expected) || string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase);
+
+        private static Dictionary<string, object> ParseState(string body) =>
+            Json.Parse(body ?? "null") as Dictionary<string, object> ?? throw new IOException("invalid conn state");
+
+        private static bool Flag(Dictionary<string, object> state, string name) =>
+            J.Bool(state, name) || J.Num(state, name, 0) == 1;
+
+        private static bool UsesSoftwareRotation(Dictionary<string, object> state) => Flag(state, "softwareRotate");
+
+        private void ReadDeviceState(CommandResult conn)
         {
-            if (_link != null)
-            {
-                try { _link.Dispose(); } catch (Exception) { }
-                _link = null;
-            }
-            _bgAttemptKey = null;
-            _bgAttempts = 0;
-            _framesSinceLink = 0;
-            _consecutiveTimeouts = 0;
-            _lastPushUtc = DateTime.MinValue;
-            _lastTransferUtc = DateTime.MinValue;
-            _nextBgRetryUtc = DateTime.MinValue;
+            _deviceState = ParseState(conn.Body);
+            _conn = conn;
+            _serial = Control.DeviceSerial(_deviceState);
+            _deviceMode = (int)J.Num(_deviceState, "mode", -1);
+            _deviceTimeout = Math.Max(0, (int)J.Num(_deviceState, "timeout", 60));
+            _jpegBudget = Math.Clamp((int)J.Num(_deviceState, "realtimeBufSize", 512 * 1024), 0, 4 * 1024 * 1024);
+            _softwareDegree = UsesSoftwareRotation(_deviceState) ? (int)J.Num(_deviceState, "degree", 0) : 0;
         }
 
-        /// <summary>从 `conn` 应答 JSON 解析设备当前 mode（恢复出厂后为 0，正常叠加态为 1）。</summary>
-        public static int ParseConnMode(string connBody)
+        private static bool FactoryDisplay(Dictionary<string, object> state) =>
+            J.Num(state, "mode", -1) == 0 && !Flag(state, "osdState") && !Flag(state, "realtimeDisplay");
+
+        private void Connect(string serial)
         {
-            if (string.IsNullOrWhiteSpace(connBody)) return 1;
+            if (_link?.IsAlive == true) return;
+            if (_link != null) DropLink();
+            IDeviceLink opened = _openLink();
             try
             {
-                Dictionary<string, object> obj = Json.Parse(connBody) as Dictionary<string, object>;
-                if (obj != null && obj.ContainsKey("mode"))
-                    return (int)Math.Round(J.Num(obj, "mode", 1));
+                CommandResult conn = opened.Execute("conn", null, 1500);
+                if (!conn.Ok) throw new IOException(conn.Message);
+                Dictionary<string, object> state = ParseState(conn.Body);
+                if (!MatchesSerial(serial, Control.DeviceSerial(state))
+                    || (_recovery != null && serial == "AIGO-USB"
+                        && !string.Equals(_recoveryPath, opened.DevicePath, StringComparison.OrdinalIgnoreCase)))
+                    throw new IOException("device identity changed");
+                if (_recovery != null && _recoveryState == null)
+                {
+                    if (!FactoryDisplay(state) || (_alreadyAtFactoryDisplay && !_recoverySawDisconnect))
+                        throw new IOException("waiting for the device to reset");
+                    _recoveryState = state;
+                    _blockedRealtimeModeVersion = -1;
+                    _syncedBgKey = null;
+                    _bgAttempts = 0;
+                    _nextBackground = DateTime.MinValue;
+                }
+
+                ReadDeviceState(conn);
+                _realtimeActive = Flag(state, "realtimeDisplay");
+                _link = opened;
+                _nextTick = DateTime.MinValue;
+                EmitLog("connected " + opened.DevicePath);
+                try { OnDeviceConnected?.Invoke(_serial); }
+                catch (Exception e) { EmitLog("connect callback: " + e.Message); }
             }
-            catch (Exception) { }
-            return 1;
+            catch
+            {
+                opened.Dispose();
+                throw;
+            }
         }
 
-        /// <summary>
-        /// 计算连接建立时是否需要上传背景：
-        /// 对齐官方行为——启动接管且设备已在叠加模式（mode==1）时不重传 Flash 里的既有背景；
-        /// 若设备处于恢复出厂态（mode!=1）或用户显式应用/切换了主题，则触发上传。
-        /// </summary>
-        public static bool ShouldSyncBackgroundOnConnect(int connMode, bool forceBackgroundUpload)
+        private void DropLink(bool invalidateDisplay = true)
         {
-            return connMode != 1 || forceBackgroundUpload;
+            IDeviceLink link = _link;
+            _link = null;
+            link?.Dispose();
+            if (invalidateDisplay) _syncedBgKey = null;
+            _sentHud = null;
+            _sentJpeg = null;
+            _realtimeActive = false;
+            _realtimeUnknown = false;
+            _realtimeInitialized = false;
+            _modeReady = false;
+            _deviceMode = -1;
+            _hudFailures = 0;
+            _nextConnect = DateTime.UtcNow.AddMilliseconds(500);
         }
 
-        public static bool ShouldAttemptBackground(bool warmedUp, string desiredBgKey, string syncedBgKey,
-            int attempts, DateTime nowUtc, DateTime nextRetryUtc)
+        private void BeginRecovery(RecoveryRequest request)
         {
-            return warmedUp
-                && !string.IsNullOrEmpty(desiredBgKey)
-                && !string.Equals(desiredBgKey, syncedBgKey, StringComparison.Ordinal)
-                && attempts < MaxBgAttempts
-                && nowUtc >= nextRetryUtc;
+            CommandResult reply = Disconnected;
+            if (!_maintenance)
+            {
+                if (_link?.IsAlive != true) Connect(request.Serial);
+                if (MatchesSerial(request.Serial, _serial))
+                    reply = _link.Execute("recovery", """{"enable":true}""", 1500);
+            }
+            bool uncertain = reply.LinkBroken || reply.Error == Link.ReplyError.Timeout;
+            if (_link == null || _maintenance || !MatchesSerial(request.Serial, _serial) || (!reply.Ok && !uncertain))
+            {
+                _recoveryQueued = false;
+                request.Completion.TrySetResult(new RecoveryResult(reply, null, false));
+                return;
+            }
+
+            _recovery = request with { Serial = string.IsNullOrEmpty(_serial) ? request.Serial : _serial };
+            _recoveryReply = reply;
+            _recoveryPath = _link.DevicePath;
+            _recoverySawDisconnect = !_link.IsAlive;
+            _alreadyAtFactoryDisplay = _deviceMode == 0 && !_realtimeActive && !Flag(_deviceState, "osdState");
+            _recoveryState = null;
+            DropLink(reply.Ok);
+            _nextConnect = DateTime.UtcNow + _recoveryDelay;
+            _recoveryDeadline = DateTime.UtcNow.AddSeconds(40);
+        }
+
+        private void EndRecovery(bool synchronized)
+        {
+            RecoveryRequest completed = _recovery;
+            _recovery = null;
+            _recoveryQueued = false;
+            completed?.Completion.TrySetResult(new RecoveryResult(_recoveryReply,
+                _recoveryState, synchronized));
+            _recoveryState = null;
+        }
+
+        private static CommandResult Accepted => new("1 200", "", Link.ReplyError.None);
+
+        private CommandResult ChangePower(PowerRequest request)
+        {
+            if (!MatchesSerial(request.Serial, _serial) && _link?.IsAlive == true)
+            {
+                RevertPowerRequest(request);
+                return Disconnected;
+            }
+            if (request.Pause)
+            {
+                if ((_pauseReasons & request.Reason) != 0) return Accepted;
+                _pauseReasons |= request.Reason;
+                _wakePending = false;
+                if (_link?.IsAlive != true && request.Reason == PauseReason.Manual && !_maintenance)
+                {
+                    try { Connect(request.Serial); }
+                    catch (Exception e) { LastError = "suspend: " + e.Message; }
+                }
+                if (_link?.IsAlive != true || _maintenance)
+                {
+                    if (request.Reason == PauseReason.Manual && request.Serial != null)
+                    {
+                        _pauseReasons &= ~request.Reason;
+                        RevertPowerRequest(request);
+                    }
+                    return Disconnected;
+                }
+                CommandResult result = SendPower(request.Reason, true);
+                if (request.Reason == PauseReason.Manual && !result.Ok && !result.LinkBroken)
+                {
+                    _pauseReasons &= ~request.Reason;
+                    RevertPowerRequest(request);
+                }
+                return result;
+            }
+            if ((_pauseReasons & request.Reason) == 0 && !_wakePending && _link?.IsAlive == true)
+                return Accepted;
+            _pauseReasons &= ~request.Reason;
+            if (_pauseReasons != 0 || _requestedPauseReasons != 0) return Accepted;
+            _wakeReason = request.Reason;
+            _wakeSerial = request.Serial;
+            _wakePending = true;
+            if (_link?.IsAlive != true && !_maintenance && !_recoveryQueued)
+            {
+                try { Connect(request.Serial); }
+                catch (Exception e) { LastError = "wake: " + e.Message; }
+            }
+            return TryWake();
+        }
+
+        private void RevertPowerRequest(PowerRequest request)
+        {
+            lock (_lock)
+            {
+                foreach (object queued in _operations)
+                    if (queued is PowerRequest power && power.Reason == request.Reason) return;
+                _requestedPauseReasons = (_requestedPauseReasons & ~request.Reason) | (_pauseReasons & request.Reason);
+            }
+        }
+
+        private CommandResult SendPower(PauseReason reason, bool pause)
+        {
+            string generic = pause ? "suspend" : "resume";
+            string action = reason == PauseReason.Lock ? (pause ? "lock-screen" : "unlock-screen") : generic;
+            CommandResult result = _link.Execute("power", Control.PayloadFor("power", action), 500);
+            if (reason == PauseReason.Lock && result.StatusCode == 400)
+                result = _link.Execute("power", Control.PayloadFor("power", generic), 500);
+            if (result.LinkBroken) DropLink();
+            return result;
+        }
+
+        private CommandResult TryWake()
+        {
+            if (_link?.IsAlive != true || _maintenance || !MatchesSerial(_wakeSerial, _serial)) return Disconnected;
+            CommandResult reply = SendPower(_wakeReason, false);
+            if (reply.Ok)
+            {
+                _wakePending = false;
+                _modeReady = true;
+                _realtimeInitialized = false;
+                _sentHud = _sentJpeg = null;
+                _nextTick = DateTime.MinValue;
+            }
+            else if (_link != null) DropLink();
+            return reply;
+        }
+
+        private void DrainOperations()
+        {
+            while (!_quit)
+            {
+                object operation;
+                lock (_lock)
+                {
+                    if (_operations.Count == 0 || _recovery != null) return;
+                    operation = _operations.Dequeue();
+                }
+                if (operation is PowerRequest power)
+                {
+                    CommandResult result;
+                    try { result = ChangePower(power); }
+                    catch (Exception e) { LastError = "power: " + e.Message; result = Disconnected; }
+                    power.Completion.TrySetResult(result);
+                }
+                else if (operation is RecoveryRequest recovery)
+                {
+                    try { BeginRecovery(recovery); }
+                    catch (Exception e)
+                    {
+                        LastError = "recovery: " + e.Message;
+                        _recoveryQueued = false;
+                        recovery.Completion.TrySetResult(new RecoveryResult(Disconnected, null, false));
+                    }
+                }
+            }
         }
 
         private void Loop()
         {
-            Dictionary<string, object> theme = null;
-            bool ownsMetrics = _sharedMetrics == null;
             Metrics metrics = _sharedMetrics ?? new Metrics();
             Sensors sensors = null;
-            if (ownsMetrics)
+            if (_sharedMetrics == null)
             {
-                try { sensors = new Sensors(metrics); sensors.Start(); Thread.Sleep(400); }
-                catch (Exception e) { Console.WriteLine("streamer: sensors " + e.Message); }
+                try { sensors = new Sensors(metrics); sensors.Start(); }
+                catch (Exception e) { EmitLog("sensors: " + e.Message); }
             }
-
-            string lastHash = null;
-            string lastRenderFp = null;
-            byte[] lastPayload = null;
-            string lastRenderedHash = null;
-            Bitmap reusableBmp = null;
-            MemoryStream reusablePngStream = new MemoryStream(65536);
-            SHA256 reusableSha = SHA256.Create();
-            Stopwatch chartClock = Stopwatch.StartNew();
-            bool chartPrimed = false;
             try
             {
                 while (!_quit)
                 {
-                    string want;
-                    int wantRev;
-                    int appliedRev;
-                    bool wantForceBg;
-                    bool wantForceBgUnconditional;
-                    lock (_lock)
+                    try
                     {
-                        want = _want;
-                        wantRev = _wantRev;
-                        appliedRev = _appliedRev;
-                        wantForceBg = _wantForceBg;
-                        wantForceBgUnconditional = _wantForceBgUnconditional;
-                    }
-
-                    bool themeChanged = false;
-                    if (want != null && appliedRev != wantRev)
-                    {
-                        Dictionary<string, object> picked = null;
-                        bool storeReadError = false;
-                        try
+                        lock (_io)
                         {
-                            foreach (Dictionary<string, object> cand in Renderer.LoadThemes(_store))
-                                if (J.Str(cand, "id") == want) { picked = cand; break; }
-                        }
-                        catch (Exception e)
-                        {
-                            LastError = "store: " + e.Message;
-                            storeReadError = true;
-                        }
-                        if (storeReadError)
-                        {
-                            // 读 store.json 遭遇并发写冲突/瞬时 IO 错误：不推进 _appliedRev，下一拍自动重试。
-                        }
-                        else if (picked == null)
-                        {
-                            LastError = "theme not found: " + want;
-                            lock (_lock)
-                            {
-                                if (_wantRev == wantRev)
-                                {
-                                    _appliedRev = wantRev;
-                                    _wantForceBg = false;
-                                    _wantForceBgUnconditional = false;
-                                }
-                            }
-                        }
-                        else
-                        {
-                            theme = picked;
-                            Current = want;
-                            LastError = null;
-                            lastHash = null;
-                            lastRenderFp = null;
-                            lastPayload = null;
-                            lastRenderedHash = null;
-                            themeChanged = true;
-                            if (wantForceBg) _pendingForceBg = true;
-                            if (wantForceBgUnconditional) _pendingForceBgUnconditional = true;
-                            lock (_lock)
-                            {
-                                if (_wantRev == wantRev)
-                                {
-                                    _appliedRev = wantRev;
-                                    _wantForceBg = false;
-                                    _wantForceBgUnconditional = false;
-                                }
-                            }
+                            DrainOperations();
+                            if (!_maintenance && !_quit) Tick(metrics);
                         }
                     }
-
-                    if (!_paused && theme != null)
-                    {
-                        byte[] payload = null;
-                        string hash = null;
-                        try
-                        {
-                            metrics.Now = DateTime.Now;
-                            metrics.TempUnit = _tempUnit;
-                            if (!chartPrimed || chartClock.ElapsedMilliseconds >= 950)
-                            {
-                                PushChartSamples(theme, metrics);
-                                chartClock.Restart();
-                                chartPrimed = true;
-                            }
-                            // 指标与主题版本均未变时复用上帧已编码 PNG，避免 2fps 空转重复渲染与编码；
-                            // 复用 payload 后下方的 20 秒 Keepalive 心跳帧仍按时正常推送，绝不影响防黑屏保活。
-                            string renderFp = wantRev.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                                + "|" + metrics.TempUnit + "|" + metrics.Fingerprint();
-                            if (renderFp == lastRenderFp && lastPayload != null)
-                            {
-                                payload = lastPayload;
-                                hash = lastRenderedHash;
-                            }
-                            else
-                            {
-                                Bitmap rendered = Renderer.RenderTheme(theme, metrics, reusableBmp);
-                                if (!ReferenceEquals(rendered, reusableBmp))
-                                {
-                                    if (reusableBmp != null) reusableBmp.Dispose();
-                                    reusableBmp = rendered;
-                                }
-                                payload = EncodePng(reusableBmp, reusablePngStream);
-                                hash = BitConverter.ToString(reusableSha.ComputeHash(payload));
-                                lastRenderFp = renderFp;
-                                lastPayload = payload;
-                                lastRenderedHash = hash;
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LastError = "render: " + e.Message;
-                            if (reusableBmp != null)
-                            {
-                                try { reusableBmp.Dispose(); } catch (Exception) { }
-                                reusableBmp = null;
-                            }
-                        }
-
-                        if (payload != null)
-                        {
-                            lock (_io)
-                            {
-                                if (!_paused && !_quit)
-                                {
-                                    try
-                                    {
-                                        if (_link != null && !_link.IsAlive)
-                                        {
-                                            LastError = "device disconnected";
-                                            DropLink();
-                                            lastHash = null;
-                                        }
-
-                                        if (_link == null)
-                                        {
-                                            if (DateTime.UtcNow >= _nextReconnectUtc)
-                                            {
-                                                Link opened = new Link();
-                                                try
-                                                {
-                                                    opened.Open(DefaultVid, DefaultPid);
-                                                    opened.Window = _window;
-                                                    string conn = opened.Command("conn", null, 1500);
-                                                    if (conn == null)
-                                                        throw new IOException("conn failed (" + opened.LastError + ")");
-                                                    int connMode = ParseConnMode(conn);
-                                                    opened.Command("power", "{\"event\":\"resume\"}", 300);
-                                                    string osd = opened.Command("osdState", "{\"enable\":true}", 500);
-                                                    if (osd == null)
-                                                        throw new IOException("osdState failed (" + opened.LastError + ")");
-                                                    // 对齐官方：设备已处于叠加态(mode==1)时不重发 mode=1，避免重置板载视频播放器触发黑屏闪动。
-                                                    if (connMode != 1)
-                                                        opened.Command("mode", "{\"value\":1}", 300);
-                                                    _link = opened;
-                                                    lastHash = null;
-                                                    _lastPushUtc = DateTime.MinValue;
-                                                    _lastTransferUtc = DateTime.MinValue;
-                                                    _linkConnectedUtc = DateTime.UtcNow;
-                                                    string initialBgKey = ComputeDesiredBgKey(theme);
-                                                    if (ShouldSyncBackgroundOnConnect(connMode, _pendingForceBg))
-                                                    {
-                                                        _syncedBgKey = null;
-                                                    }
-                                                    else if (_syncedBgKey == null && !string.IsNullOrEmpty(initialBgKey))
-                                                    {
-                                                        // 启动接管且设备已在 mode=1：直接信任 Flash 中既有背景，只推 OSD，不重复写 Flash。
-                                                        _syncedBgKey = initialBgKey;
-                                                    }
-                                                    _pendingForceBg = false;
-                                                    _pendingForceBgUnconditional = false;
-                                                    _powerResumePending = false;
-                                                    _bgAttemptKey = null;
-                                                    _bgAttempts = 0;
-                                                    _nextBgRetryUtc = DateTime.MinValue;
-                                                    _framesSinceLink = 0;
-                                                    _consecutiveTimeouts = 0;
-                                                    EmitLog("connected " + opened.DevicePath + " (mode=" + connMode
-                                                        + ", syncBg=" + (_syncedBgKey == null ? "yes" : "skip") + ")");
-                                                }
-                                                catch
-                                                {
-                                                    try { opened.Dispose(); } catch (Exception) { }
-                                                    throw;
-                                                }
-                                            }
-                                        }
-
-                                        if (_link != null)
-                                        {
-                                            if (_powerResumePending)
-                                            {
-                                                _powerResumePending = false;
-                                                _link.Command("power", "{\"event\":\"resume\"}", 500);
-                                                string osdResume = _link.Command("osdState", "{\"enable\":true}", 500);
-                                                if (osdResume == null && (_link.LastError == Link.ReplyError.WriteFailed
-                                                    || _link.LastError == Link.ReplyError.ReadClosed || !_link.IsAlive))
-                                                {
-                                                    EmitLog("link dropped after power resume probe");
-                                                    DropLink();
-                                                    lastHash = null;
-                                                    _nextReconnectUtc = DateTime.UtcNow.AddSeconds(1);
-                                                }
-                                                else
-                                                {
-                                                    lastHash = null;
-                                                    _lastPushUtc = DateTime.MinValue;
-                                                }
-                                            }
-
-                                            if (_link != null)
-                                            {
-                                            string desiredBgKey = ComputeDesiredBgKey(theme);
-                                            if (themeChanged || _pendingForceBg || _pendingForceBgUnconditional)
-                                            {
-                                                if (_pendingForceBg || _pendingForceBgUnconditional)
-                                                {
-                                                    // 显式「应用主题」或恢复出厂：无条件失效（恢复出厂/维护回归）或本会话尚未上传/哈希变更时强制上传一次。
-                                                    if (_pendingForceBgUnconditional
-                                                        || !_bgUploadedThisSession
-                                                        || !string.Equals(desiredBgKey, _syncedBgKey, StringComparison.Ordinal))
-                                                    {
-                                                        _syncedBgKey = null;
-                                                    }
-                                                    _pendingForceBg = false;
-                                                    _pendingForceBgUnconditional = false;
-                                                }
-                                                _bgAttemptKey = null;
-                                                _bgAttempts = 0;
-                                                _nextBgRetryUtc = DateTime.MinValue;
-                                            }
-
-                                            // 声明式背景对齐：仅当背景实际变化/显式应用/恢复出厂后才在热态(>=12帧)上传，
-                                            // 冷却 >= 1s 且最多重试 2 次，杜绝启动黑屏闪动或无限重传。
-                                            if (!string.Equals(desiredBgKey, _bgAttemptKey, StringComparison.Ordinal))
-                                            {
-                                                _bgAttemptKey = desiredBgKey;
-                                                _bgAttempts = 0;
-                                                _nextBgRetryUtc = DateTime.MinValue;
-                                            }
-                                            bool warmedUp = _framesSinceLink >= WarmupFrames
-                                                || (_linkConnectedUtc != DateTime.MinValue
-                                                    && (DateTime.UtcNow - _linkConnectedUtc).TotalSeconds >= 10);
-                                            bool bgPending = !string.IsNullOrEmpty(desiredBgKey)
-                                                && !string.Equals(desiredBgKey, _syncedBgKey, StringComparison.Ordinal)
-                                                && _bgAttempts < MaxBgAttempts;
-                                            if (bgPending && !warmedUp)
-                                            {
-                                                double secRatio = _linkConnectedUtc == DateTime.MinValue
-                                                    ? 0
-                                                    : Math.Min(1.0, (DateTime.UtcNow - _linkConnectedUtc).TotalSeconds / 10.0);
-                                                double frameRatio = Math.Min(1.0, _framesSinceLink / (double)WarmupFrames);
-                                                double ratio = Math.Max(secRatio, frameRatio);
-                                                EmitProgress("warmup", 0.04 + ratio * 0.14, _framesSinceLink, WarmupFrames, 0, null);
-                                            }
-                                            bool needBgSync = ShouldAttemptBackground(
-                                                warmedUp, desiredBgKey, _syncedBgKey, _bgAttempts, DateTime.UtcNow, _nextBgRetryUtc);
-                                            bool bgCooldownReady = _lastTransferUtc == DateTime.MinValue
-                                                || (DateTime.UtcNow - _lastTransferUtc).TotalSeconds >= BgTransferCooldownSeconds;
-
-                                            if (needBgSync && bgCooldownReady)
-                                            {
-                                                bool bgReady = SendBackgroundLocked(theme, desiredBgKey);
-                                                if (bgReady && _link != null && _link.IsAlive)
-                                                {
-                                                    // 背景切完立刻在同一拍补发新主题 OSD，消除切主题后旧 HUD 残留约 1 秒的问题。
-                                                    TransferResult osdSent = PushFrameTo(_link, payload);
-                                                    _lastTransferUtc = DateTime.UtcNow;
-                                                    if (osdSent.Ok || osdSent.Unverified)
-                                                    {
-                                                        _consecutiveTimeouts = 0;
-                                                        lastHash = hash;
-                                                        _lastPushUtc = DateTime.UtcNow;
-                                                        LastFrameUtc = DateTime.UtcNow.ToString("HH:mm:ss");
-                                                        LastError = osdSent.Unverified ? "frame unconfirmed" : null;
-                                                        if (osdSent.Unverified) _unverified++;
-                                                        if (_framesSinceLink < WarmupFrames) _framesSinceLink++;
-                                                    }
-                                                    EmitProgress("done", 1.0, 1, 1, 0, null);
-                                                }
-                                            }
-                                            else if (!needBgSync)
-                                            {
-                                                bool sameContent = hash == lastHash;
-                                                bool stale = _lastPushUtc == DateTime.MinValue
-                                                    || (DateTime.UtcNow - _lastPushUtc).TotalSeconds >= KeepaliveSeconds;
-                                                if (!sameContent || stale)
-                                                {
-                                                    TransferResult sent = PushFrameTo(_link, payload);
-                                                    _lastTransferUtc = DateTime.UtcNow;
-                                                    if (sent.Ok || sent.Unverified)
-                                                    {
-                                                        _consecutiveTimeouts = 0;
-                                                        lastHash = hash;
-                                                        _lastPushUtc = DateTime.UtcNow;
-                                                        LastFrameUtc = DateTime.UtcNow.ToString("HH:mm:ss");
-                                                        LastError = sent.Unverified ? "frame unconfirmed" : null;
-                                                        if (sent.Unverified) _unverified++;
-                                                        if (_framesSinceLink < WarmupFrames) _framesSinceLink++;
-                                                    }
-                                                    else
-                                                    {
-                                                        LastError = "frame: " + sent.Message;
-                                                        lastHash = null;
-                                                        bool broken = sent.TransportBroken || !_link.IsAlive;
-                                                        if (!broken && sent.Status == null)
-                                                            broken = ++_consecutiveTimeouts >= MaxConsecutiveTimeouts;
-                                                        if (broken)
-                                                        {
-                                                            EmitLog("link dropped after frame error: " + sent.Message);
-                                                            DropLink();
-                                                            _nextReconnectUtc = DateTime.UtcNow.AddSeconds(2);
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            }
-                                        }
-                                    }
-                                    catch (Exception e)
-                                    {
-                                        LastError = "push: " + e.Message;
-                                        DropLink();
-                                        lastHash = null;
-                                        _nextReconnectUtc = DateTime.UtcNow.AddSeconds(2);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Thread.Sleep(Math.Max(1, 1000 / _fps));
+                    catch (Exception e) { LastError = e.Message; }
+                    _work.WaitOne(25);
                 }
             }
             finally
             {
-                lock (_io) { DropLink(); }
-                if (reusableBmp != null) { try { reusableBmp.Dispose(); } catch (Exception) { } }
-                try { reusablePngStream.Dispose(); } catch (Exception) { }
-                try { reusableSha.Dispose(); } catch (Exception) { }
-                if (sensors != null) sensors.Dispose();
-            }
-        }
-
-        private string _cachedBgPath;
-        private long _cachedBgLen = -1;
-        private long _cachedBgWriteTicks = -1;
-        private string _cachedBgKey;
-
-        private string ComputeDesiredBgKey(Dictionary<string, object> theme)
-        {
-            if (theme == null) return null;
-            string path = J.Str(J.Get(theme, "background"), "path");
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return "__blank__";
-            try
-            {
-                FileInfo fi = new FileInfo(path);
-                if (string.Equals(path, _cachedBgPath, StringComparison.OrdinalIgnoreCase)
-                    && fi.Length == _cachedBgLen
-                    && fi.LastWriteTimeUtc.Ticks == _cachedBgWriteTicks
-                    && !string.IsNullOrEmpty(_cachedBgKey))
+                lock (_io)
                 {
-                    return _cachedBgKey;
-                }
-                using (FileStream fs = File.OpenRead(path))
-                using (SHA256 sha = SHA256.Create())
-                {
-                    string key = BitConverter.ToString(sha.ComputeHash(fs));
-                    _cachedBgPath = path;
-                    _cachedBgLen = fi.Length;
-                    _cachedBgWriteTicks = fi.LastWriteTimeUtc.Ticks;
-                    _cachedBgKey = key;
-                    return key;
-                }
-            }
-            catch (Exception e)
-            {
-                LastError = "background: " + e.Message;
-                return null;
-            }
-        }
-
-        private bool SendBackgroundLocked(Dictionary<string, object> theme, string desiredBgKey)
-        {
-            if (theme == null || _link == null || string.IsNullOrEmpty(desiredBgKey)) return false;
-            if (desiredBgKey == "__blank__")
-            {
-                if (_syncedBgKey != null && _syncedBgKey != "__blank__")
-                {
-                    _bgAttempts++;
-                    // 从有背景切到无背景时推一张纯黑底图覆盖硬件残留背景。
-                    try
+                    if (_link?.IsAlive == true && (_realtimeActive || _realtimeUnknown))
                     {
-                        using (Bitmap blank = new Bitmap(16, 16))
-                        using (Graphics g = Graphics.FromImage(blank))
-                        {
-                            g.Clear(Color.Black);
-                            byte[] png = EncodePng(blank);
-                            TransferResult cleared = _link.Transfer("blank_bg.png", png, 0x00, true);
-                            _lastTransferUtc = DateTime.UtcNow;
-                            _consecutiveTimeouts = 0;
-                            if (cleared.Ok)
-                            {
-                                _link.Command("mode", "{\"value\":1}", 1000);
-                                _syncedBgKey = "__blank__";
-                                _nextBgRetryUtc = DateTime.MinValue;
-                                EmitLog("background cleared");
-                                return true;
-                            }
-                            else if (cleared.TransportBroken || !_link.IsAlive)
-                            {
-                                LastError = "background clear: " + cleared.Message;
-                                EmitLog("link dropped during background clear: " + cleared.Message);
-                                EmitProgress("error", 0, 0, 0, 0, LastError);
-                                DropLink();
-                                _bgAttempts = 0;
-                                _nextReconnectUtc = DateTime.UtcNow.AddSeconds(2);
-                            }
-                            else
-                            {
-                                LastError = "background clear: " + cleared.Message;
-                                EmitLog("background clear attempt " + _bgAttempts + "/" + MaxBgAttempts + " failed: " + cleared.Message);
-                                _nextBgRetryUtc = DateTime.UtcNow.AddSeconds(BgRetryBackoffSeconds);
-                                if (_bgAttempts >= MaxBgAttempts)
-                                {
-                                    _syncedBgKey = "__blank__";
-                                    EmitProgress("error", 0, 0, 0, 0, LastError);
-                                }
-                            }
-                        }
+                        try { _link.Execute("realtimeDisplay", """{"enable":false}""", 400); }
+                        catch (Exception e) { EmitLog("realtime exit: " + e.Message); }
                     }
-                    catch (Exception e)
-                    {
-                        LastError = "background clear: " + e.Message;
-                        EmitLog("background clear error: " + e.Message);
-                        _nextBgRetryUtc = DateTime.UtcNow.AddSeconds(BgRetryBackoffSeconds);
-                        if (_bgAttempts >= MaxBgAttempts)
-                        {
-                            _syncedBgKey = "__blank__";
-                            EmitProgress("error", 0, 0, 0, 0, LastError);
-                        }
-                    }
-                    return false;
-                }
-                else
-                {
-                    _syncedBgKey = "__blank__";
-                    return true;
-                }
-            }
-            if (desiredBgKey == _syncedBgKey) return false;
-            _bgAttempts++;
-            try
-            {
-                bool transportBroken;
-                bool ok = UploadBackgroundCore(theme, _link, out transportBroken);
-                _lastTransferUtc = DateTime.UtcNow;
-                _consecutiveTimeouts = 0;
-                if (ok)
-                {
-                    _syncedBgKey = desiredBgKey;
-                    _bgUploadedThisSession = true;
-                    _nextBgRetryUtc = DateTime.MinValue;
-                    EmitLog("background synced (attempt " + _bgAttempts + ")");
-                    return true;
-                }
-                else if (transportBroken || _link == null || !_link.IsAlive)
-                {
-                    // 传输中发生断链/睡眠：丢弃旧链路等待重连，绝不把未传完的背景错标为已同步。
-                    LastError = "background: link broken";
-                    EmitLog("link dropped during background upload");
-                    EmitProgress("error", 0, 0, 0, 0, LastError);
+                    EndRecovery(false);
                     DropLink();
-                    _bgAttempts = 0;
-                    _nextReconnectUtc = DateTime.UtcNow.AddSeconds(2);
-                }
-                else
-                {
-                    LastError = "background: upload failed";
-                    EmitLog("background upload attempt " + _bgAttempts + "/" + MaxBgAttempts + " did not confirm");
-                    _nextBgRetryUtc = DateTime.UtcNow.AddSeconds(BgRetryBackoffSeconds);
-                    if (_bgAttempts >= MaxBgAttempts)
+                    lock (_lock)
                     {
-                        // 达到重试上限后停止重传，避免反复发送背景与 mode=1 引发屏幕周期性黑屏闪烁。
-                        _syncedBgKey = desiredBgKey;
-                        EmitProgress("error", 0, 0, 0, 0, LastError);
+                        foreach (object operation in _operations)
+                        {
+                            if (operation is PowerRequest power) power.Completion.TrySetResult(Disconnected);
+                            if (operation is RecoveryRequest recovery)
+                                recovery.Completion.TrySetResult(new RecoveryResult(Disconnected, null, false));
+                        }
+                        _operations.Clear();
                     }
                 }
+                if (_desired != _committedTheme) _desired?.Dispose();
+                _committedTheme?.Dispose();
+                sensors?.Dispose();
+                _work.Dispose();
             }
-            catch (Exception e)
+        }
+
+        private void Tick(Metrics metrics)
+        {
+            DateTime now = DateTime.UtcNow;
+            if (_recovery != null && now >= _recoveryDeadline)
             {
-                LastError = "background: " + e.Message;
-                EmitLog("background upload exception: " + e.Message);
-                _nextBgRetryUtc = DateTime.UtcNow.AddSeconds(BgRetryBackoffSeconds);
-                if (_bgAttempts >= MaxBgAttempts)
+                EndRecovery(false);
+                _syncedBgKey = null;
+            }
+            if (_link != null && !_link.IsAlive)
+            {
+                if (_recovery != null) _recoverySawDisconnect = true;
+                DropLink();
+            }
+            if (_link == null)
+            {
+                if (now < _nextConnect) return;
+                if (_recovery == null && (_pauseReasons != 0 || (_want == null && !_wakePending && !_watchDevice))) return;
+                try { Connect(_recovery?.Serial ?? (_wakePending ? _wakeSerial : null)); }
+                catch (Exception e)
                 {
-                    _syncedBgKey = desiredBgKey;
-                    EmitProgress("error", 0, 0, 0, 0, LastError);
+                    LastError = "conn: " + e.Message;
+                    if (_recovery != null && e is Link.DeviceMissingException) _recoverySawDisconnect = true;
+                    _nextConnect = now.AddMilliseconds(750);
+                    return;
                 }
             }
-            return false;
+            if (_recovery != null && (_pauseReasons != 0 || _requestedPauseReasons != 0 || _want == null))
+            {
+                if (_pauseReasons != 0)
+                {
+                    PauseReason reason = (_pauseReasons & PauseReason.Lock) != 0 ? PauseReason.Lock : PauseReason.Manual;
+                    SendPower(reason, true);
+                    EndRecovery(false);
+                }
+                else if (_requestedPauseReasons != 0) EndRecovery(false);
+                else EndRecovery(EnsureAwake());
+                return;
+            }
+            if (_requestedPauseReasons != 0 || _pauseReasons != 0 || (_recoveryQueued && _recovery == null)) return;
+            if (_wakePending && !TryWake().Ok) return;
+            if (now < _nextTick && _desired?.Request == _want && _tickModeVersion == Volatile.Read(ref _modeVersion)) return;
+            int modeVersion;
+            DisplayMode mode;
+            Request want;
+            lock (_lock)
+            {
+                want = _want;
+                mode = _mode;
+                modeVersion = _modeVersion;
+            }
+            if (want == null) return;
+            if (!MatchesSerial(want.Serial, _serial))
+            {
+                if (_failedVersion != want.Version)
+                {
+                    _failedVersion = want.Version;
+                    LastError = "device identity changed";
+                    EmitProgress("error", 0, 0, 0, 0, LastError);
+                }
+                return;
+            }
+            bool wantsRealtime = mode == DisplayMode.Realtime
+                && (_blockedRealtimeModeVersion != modeVersion || _blockedRealtimeSerial != _serial);
+            _tickModeVersion = modeVersion;
+            TimeSpan keepalive = KeepaliveInterval(_deviceTimeout);
+            double tick = _realtimeActive || wantsRealtime ? 1000.0 / RealtimeFps : 1000.0 / _fps;
+            _nextTick = now.AddMilliseconds(keepalive > TimeSpan.Zero ? Math.Min(tick, keepalive.TotalMilliseconds) : tick);
+            LoadDesired(want);
+            ThemeFrame target = _desired;
+            if (target?.Request != want || !StillWanted(target)) return;
+            if (target.Background.Missing)
+            {
+                Fail(target, "background missing: " + target.Background.Path);
+                if (_realtimeActive) KeepRealtime(metrics);
+                else KeepTransport(metrics);
+                return;
+            }
+
+            if (wantsRealtime && _jpegBudget > 0 && !target.RealtimeUnavailable)
+            {
+                if (!PrepareBackdrop(target))
+                {
+                    if (!target.RealtimeUnavailable)
+                    {
+                        if (_realtimeActive) KeepRealtime(metrics);
+                        else KeepTransport(metrics);
+                        return;
+                    }
+                }
+                else if (TryRealtime(target, metrics, modeVersion)) return;
+            }
+
+            target.CancelBackdropPreparation();
+            TryTransport(target, metrics, modeVersion);
         }
 
-        private static TransferResult PushFrameTo(Link link, byte[] payload)
+        private bool StillWanted(ThemeFrame target)
         {
-            return link.Transfer(DateTime.Now.ToString("yyyy-MM-dd") + ".osd", payload, 0x01, false);
+            lock (_lock)
+                return !_quit && !_maintenance && _requestedPauseReasons == 0
+                    && (!_recoveryQueued || _recovery != null) && _want == target.Request;
         }
 
+        private void LoadDesired(Request want)
+        {
+            if (_desired?.Request == want) return;
+            Dictionary<string, object> theme = Renderer.LoadThemes(_store).Find(t => J.Str(t, "id") == want.Id);
+            if (theme == null)
+            {
+                LastError = "theme not found: " + want.Id;
+                return;
+            }
+            ThemeFrame previous = _desired ?? _committedTheme;
+            if (want.Background != null) theme["background"] = want.Background;
+            else if (want.Intent == Intent.Hud && previous?.Request.DisplayVersion == want.DisplayVersion)
+            {
+                if (previous.Theme.TryGetValue("background", out object background)) theme["background"] = background;
+                else theme.Remove("background");
+            }
+            if (want.Intent == Intent.Background && previous?.Request.Id == want.Id
+                && previous.Theme.TryGetValue("osd", out object osd))
+                theme["osd"] = osd;
+            var next = new ThemeFrame(want, theme);
+            if (previous != null && previous != _committedTheme) previous.Dispose();
+            _desired = next;
+            if (previous?.Request.DisplayVersion != want.DisplayVersion)
+            {
+                _bgAttempts = 0;
+                _nextBackground = DateTime.MinValue;
+            }
+        }
+
+        private static Background ReadBackground(Dictionary<string, object> theme, int width, int height)
+        {
+            string path = J.Str(J.Get(theme, "background"), "path");
+            if (path.Length == 0) return new Background("", "black:" + width + "x" + height, false);
+            if (!File.Exists(path)) return new Background(path, null, true);
+            using FileStream bytes = File.OpenRead(path);
+            return new Background(path, BackgroundKey(path, MD5.HashData(bytes)), false);
+        }
         public static void PushChartSamples(Dictionary<string, object> theme, Metrics m)
         {
             if (theme == null || m == null) return;
@@ -894,67 +867,6 @@ namespace OpenAigo.Transport
             m.SampleCharts(caps);
         }
 
-        public static bool UploadBackground(Dictionary<string, object> theme, Link link)
-        {
-            bool broken;
-            return UploadBackgroundCore(theme, link, out broken, null, null);
-        }
-
-        private bool UploadBackgroundCore(Dictionary<string, object> theme, Link link, out bool transportBroken)
-        {
-            return UploadBackgroundCore(theme, link, out transportBroken, EmitLog, EmitProgress);
-        }
-
-        private static bool UploadBackgroundCore(Dictionary<string, object> theme, Link link, out bool transportBroken,
-            Action<string> emitLog, Action<string, double, int, int, int, string> emitProgress)
-        {
-            transportBroken = false;
-            Dictionary<string, object> bg = J.Get(theme, "background");
-            string path = J.Str(bg, "path");
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            {
-                Console.WriteLine("background: skipped (" + (string.IsNullOrEmpty(path) ? "no path" : path + " missing") + ")");
-                return false;
-            }
-            byte[] data = File.ReadAllBytes(path);
-            string wireName = BuildWireBackgroundFileName(path, data);
-            Console.WriteLine(string.Format("background: {0} -> {1} ({2} bytes)", Path.GetFileName(path), wireName, data.Length));
-            if (emitLog != null)
-                emitLog("uploading background " + wireName + " (" + data.Length + " bytes)");
-            if (emitProgress != null)
-                emitProgress("uploading", 0.20, 0, Math.Max(1, (data.Length + 999) / 1000), data.Length, wireName);
-
-            Stopwatch sw = Stopwatch.StartNew();
-            TransferResult sent = link.Transfer(wireName, data, 0x00, true, delegate(int sentBlocks, int totalBlocks)
-            {
-                if (emitProgress != null && totalBlocks > 0)
-                {
-                    double frac = 0.20 + 0.75 * (sentBlocks / (double)totalBlocks);
-                    emitProgress("uploading", frac, sentBlocks, totalBlocks, data.Length, wireName);
-                }
-            });
-            sw.Stop();
-            transportBroken = sent.TransportBroken || !link.IsAlive;
-            if (!sent.Ok && !sent.Unverified)
-            {
-                Console.WriteLine("background: " + sent.Message);
-                if (emitLog != null) emitLog("background failed (" + wireName + "): " + sent.Message);
-                return false;
-            }
-            if (sent.Unverified)
-            {
-                Console.WriteLine("background: commit body missing -> device did not take the file");
-                if (emitLog != null) emitLog("background unverified (" + wireName + "): empty commit body");
-                return false;
-            }
-            if (emitProgress != null)
-                emitProgress("committing", 0.96, 1, 1, data.Length, wireName);
-            string modeReply = link.Command("mode", "{\"value\":1}", 1000);
-            if (emitLog != null)
-                emitLog("background committed " + wireName + " in " + sw.ElapsedMilliseconds + " ms (modeReply=" + (modeReply == null ? "<null>" : "ok") + ")");
-            return sent.Ok;
-        }
-
         public static byte[] EncodePng(Bitmap bmp)
         {
             using (MemoryStream ms = new MemoryStream())
@@ -962,14 +874,6 @@ namespace OpenAigo.Transport
                 bmp.Save(ms, ImageFormat.Png);
                 return ms.ToArray();
             }
-        }
-
-        private static byte[] EncodePng(Bitmap bmp, MemoryStream buffer)
-        {
-            buffer.Position = 0;
-            buffer.SetLength(0);
-            bmp.Save(buffer, ImageFormat.Png);
-            return buffer.ToArray();
         }
 
         public static byte[] EncodeJpeg(Bitmap bmp, long quality)
@@ -995,15 +899,443 @@ namespace OpenAigo.Transport
                 return BitConverter.ToString(sha.ComputeHash(data));
         }
 
+        private static string BackgroundKey(string path, byte[] hash) =>
+            Path.GetExtension(path).ToLowerInvariant() + ":" + Convert.ToHexString(hash);
+
+        private bool PrepareBackdrop(ThemeFrame target)
+        {
+            if (target.Backdrop != null || target.Background.Path.Length == 0) return true;
+            if ((long)target.Width * target.Height > 8_388_608)
+            {
+                target.RealtimeUnavailable = true;
+                return false;
+            }
+            if (_committedTheme != target && _committedTheme?.Backdrop != null
+                && _committedTheme.Background.Key == target.Background.Key
+                && _committedTheme.Width == target.Width && _committedTheme.Height == target.Height)
+            {
+                target.Backdrop = _committedTheme.Backdrop.Share();
+                target.Playback = _committedTheme.Playback;
+                return true;
+            }
+            if (target.LoadingBackdrop == null)
+            {
+                target.DecodeCancellation = new CancellationTokenSource();
+                var token = target.DecodeCancellation.Token;
+                target.LoadingBackdrop = Task.Run(() =>
+                {
+                    Backdrop backdrop = _loadBackdrop(target.Theme, target.Width, target.Height, token);
+                    try
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (ReadBackground(target.Theme, target.Width, target.Height) != target.Background)
+                            throw new IOException("background changed during realtime preparation");
+                        return backdrop;
+                    }
+                    catch { backdrop.Dispose(); throw; }
+                }, token);
+                return false;
+            }
+            if (!target.LoadingBackdrop.IsCompleted) return false;
+            try
+            {
+                target.Backdrop = target.LoadingBackdrop.GetAwaiter().GetResult();
+                target.RealtimeUnavailable = target.Backdrop.Count == 0;
+            }
+            catch (Exception e)
+            {
+                EmitLog("backdrop: " + e.Message);
+                target.RealtimeUnavailable = true;
+            }
+            finally
+            {
+                target.LoadingBackdrop = null;
+                target.DecodeCancellation.Dispose();
+                target.DecodeCancellation = null;
+            }
+            return !target.RealtimeUnavailable;
+        }
+
+        private string FrameFingerprint(ThemeFrame target, Metrics metrics)
+        {
+            metrics.Now = DateTime.Now;
+            metrics.TempUnit = _tempUnit;
+            if (_charts.ElapsedMilliseconds >= 950)
+            {
+                PushChartSamples(target.Theme, metrics);
+                _charts.Restart();
+            }
+            return metrics.TempUnit + "|" + metrics.Fingerprint();
+        }
+
+        private void RenderHud(ThemeFrame target, Metrics metrics)
+        {
+            string fingerprint = target.DynamicHud ? FrameFingerprint(target, metrics) : "";
+            if (target.HudBitmap != null && target.HudFingerprint == fingerprint) return;
+            Bitmap rendered = Renderer.RenderTheme(target.Theme, metrics, target.HudBitmap);
+            if (!ReferenceEquals(rendered, target.HudBitmap)) target.HudBitmap?.Dispose();
+            target.HudBitmap = rendered;
+            target.HudFingerprint = fingerprint;
+            target.Hud = null;
+        }
+
+        private byte[] Hud(ThemeFrame target, Metrics metrics)
+        {
+            RenderHud(target, metrics);
+            return target.Hud ??= EncodePng(target.HudBitmap);
+        }
+
+        private byte[] Jpeg(ThemeFrame target, Metrics metrics)
+        {
+            if ((long)target.Width * target.Height > 8_388_608) throw new IOException("realtime canvas too large");
+            RenderHud(target, metrics);
+            int count = target.Backdrop?.Count ?? 0;
+            int index = count > 1
+                ? (int)((target.Playback?.ElapsedMilliseconds ?? 0) * RealtimeFps / 1000 % count) : 0;
+            string fingerprint = target.HudFingerprint + "|" + index + "|" + _softwareDegree + "|" + _jpegBudget;
+            if (target.Jpeg != null && target.JpegFingerprint == fingerprint) return target.Jpeg;
+
+            if (count == 1) target.StaticBackdrop ??= target.Backdrop.Frame(0);
+            using Bitmap video = count > 1 ? target.Backdrop.Frame(index) : null;
+            Bitmap background = video ?? target.StaticBackdrop;
+            using Bitmap frame = new(target.Width, target.Height, PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(frame))
+            {
+                g.Clear(Color.Black);
+                if (background != null) g.DrawImage(background, 0, 0, target.Width, target.Height);
+                g.DrawImageUnscaled(target.HudBitmap, 0, 0);
+            }
+            RotateRealtime(frame, _softwareDegree);
+            target.Jpeg = EncodeJpegWithin(frame, _jpegBudget);
+            target.JpegFingerprint = fingerprint;
+            return target.Jpeg;
+        }
+
+        internal static void RotateRealtime(Bitmap frame, int degree)
+        {
+            switch (degree)
+            {
+                case 90: frame.RotateFlip(RotateFlipType.Rotate90FlipNone); break;
+                case 180: frame.RotateFlip(RotateFlipType.Rotate180FlipNone); break;
+                case 270: frame.RotateFlip(RotateFlipType.Rotate270FlipNone); break;
+            }
+        }
+
+        internal static byte[] EncodeJpegWithin(Bitmap frame, int budget)
+        {
+            foreach (long quality in new long[] { 85, 70, 55, 40, 25, 12 })
+            {
+                byte[] data = EncodeJpeg(frame, quality);
+                if (data.Length <= budget) return data;
+            }
+            throw new IOException("JPEG exceeds the device realtime buffer");
+        }
+
+        private bool EnsureAwake()
+        {
+            if (_modeReady) return true;
+            CommandResult resume = SendPower(PauseReason.Manual, false);
+            if (!resume.Ok)
+            {
+                LastError = "resume: " + resume.Message;
+                if (_link != null) DropLink();
+                return false;
+            }
+            _modeReady = true;
+            return true;
+        }
+
+        private bool TryRealtime(ThemeFrame target, Metrics metrics, int modeVersion)
+        {
+            byte[] frame;
+            try { frame = Jpeg(target, metrics); }
+            catch (Exception e)
+            {
+                EmitLog("realtime frame: " + e.Message);
+                BlockRealtime(modeVersion);
+                return false;
+            }
+            if (!StillWanted(target) || modeVersion != Volatile.Read(ref _modeVersion) || !EnsureAwake()) return true;
+            bool entering = !_realtimeInitialized;
+            if (entering)
+            {
+                // 1.5.8 sends STATE before entering the RAM display channel.
+                CommandResult heartbeat = _link.Execute("all", Heartbeat, 400, method: "STATE");
+                if (heartbeat.LinkBroken) { DropLink(); return true; }
+                if (!StillWanted(target) || modeVersion != Volatile.Read(ref _modeVersion)) return true;
+                CommandResult enable = _link.Execute("realtimeDisplay", """{"enable":true}""", 1000);
+                if (!enable.Ok)
+                {
+                    EmitLog("realtime unavailable: " + enable.Message);
+                    BlockRealtime(modeVersion);
+                    _realtimeUnknown = enable.StatusCode == 0;
+                    if (enable.LinkBroken) { DropLink(); return true; }
+                    return false;
+                }
+                _realtimeActive = true;
+                _deviceState["realtimeDisplay"] = true;
+                _realtimeInitialized = true;
+                _sentJpeg = null;
+            }
+            if (_quit || _maintenance || _requestedPauseReasons != 0 || modeVersion != Volatile.Read(ref _modeVersion))
+            {
+                if (entering) LeaveRealtime();
+                return true;
+            }
+            // Once enabled, fill the page with the prepared complete frame even if a newer theme is queued.
+            if (!entering && !StillWanted(target)) return true;
+            if (!SendRealtimeFrame(frame, entering || target != _committedTheme))
+            {
+                if (!entering) return true;
+                BlockRealtime(modeVersion);
+                return _link == null;
+            }
+            target.Playback ??= Stopwatch.StartNew();
+            Commit(target);
+            return true;
+        }
+
+        private void BlockRealtime(int modeVersion)
+        {
+            _blockedRealtimeModeVersion = modeVersion;
+            _blockedRealtimeSerial = _serial;
+        }
+
+        private void LeaveRealtime()
+        {
+            CommandResult exit = _link.Execute("realtimeDisplay", """{"enable":false}""", 1000);
+            if (!exit.Ok) LastError = "realtime exit: " + exit.Message;
+            // A late ACK from a raw JPEG must never satisfy the next file transaction.
+            DropLink();
+            _nextConnect = DateTime.UtcNow.AddMilliseconds(exit.Ok ? 100 : 750);
+        }
+
+        private bool SendRealtimeFrame(byte[] frame, bool force)
+        {
+            if (!force && SameBytes(frame, _sentJpeg) && !KeepaliveDue()) return true;
+            string error = _link.PushFrame(frame, false);
+            if (error.Length != 0)
+            {
+                LastError = error;
+                if (++_hudFailures >= 3 || !_link.IsAlive) DropLink();
+                return false;
+            }
+            _sentJpeg = frame;
+            FrameSent();
+            return true;
+        }
+
+        private void KeepRealtime(Metrics metrics)
+        {
+            if (_committedTheme?.Jpeg == null || _committedSerial != _serial || _requestedPauseReasons != 0 || _recoveryQueued && _recovery == null) return;
+            SendRealtimeFrame(Jpeg(_committedTheme, metrics), false);
+        }
+
+        private void TryTransport(ThemeFrame target, Metrics metrics, int modeVersion)
+        {
+            byte[] hud = Hud(target, metrics);
+            if (!StillWanted(target) || modeVersion != Volatile.Read(ref _modeVersion) || !EnsureAwake()) return;
+            if (_realtimeActive || _realtimeUnknown)
+            {
+                LeaveRealtime();
+                return;
+            }
+            if (_deviceState.ContainsKey("osdState") && !Flag(_deviceState, "osdState")
+                && !string.Equals(J.Str(_deviceState, "OS"), "RTOS", StringComparison.OrdinalIgnoreCase))
+            {
+                CommandResult osd = _link.Execute("osdState", """{"enable":true}""", 1000);
+                if (!osd.Ok)
+                {
+                    LastError = "osdState: " + osd.Message;
+                    if (osd.LinkBroken) DropLink();
+                    return;
+                }
+                _deviceState["osdState"] = true;
+            }
+
+            Background background = target.Background;
+            if (_syncedBgKey == null && background.Path.Length > 0 && _deviceMode == 1 && _bgAttempts == 0
+                && ConnReportsBackground(background))
+                _syncedBgKey = background.Key;
+            if (_syncedBgKey != background.Key)
+            {
+                if (_bgAttempts >= MaxBgAttempts || DateTime.UtcNow < _nextBackground)
+                {
+                    KeepTransport(metrics);
+                    return;
+                }
+                if (!StillWanted(target) || modeVersion != Volatile.Read(ref _modeVersion) || !SendBackground(target)) return;
+            }
+            if (!StillWanted(target) || modeVersion != Volatile.Read(ref _modeVersion)) return;
+            if (_deviceMode != 1)
+            {
+                CommandResult mode = _link.Execute("mode", """{"value":1}""", 1000);
+                if (!mode.Ok)
+                {
+                    LastError = "mode: " + mode.Message;
+                    if (mode.LinkBroken) DropLink();
+                    return;
+                }
+                _deviceMode = 1;
+                _deviceState["mode"] = 1.0;
+            }
+            if (!StillWanted(target) || modeVersion != Volatile.Read(ref _modeVersion) || !SendHud(hud)) return;
+            Commit(target);
+        }
+
+        private bool SendBackground(ThemeFrame target)
+        {
+            Background background = target.Background;
+            _bgAttempts++;
+            _nextBackground = DateTime.UtcNow.AddSeconds(2);
+            try
+            {
+                byte[] data = LoadBackgroundBytes(background.Path, target.Width, target.Height);
+                if (background.Path.Length != 0
+                    && background.Key != BackgroundKey(background.Path, MD5.HashData(data)))
+                    throw new IOException("background changed during preparation");
+                string wireName = BuildWireBackgroundFileName(background.Path.Length == 0 ? "black.png" : background.Path, data);
+                if (!StillWanted(target)) return false;
+                _deviceState.Remove("background");
+                TransferResult result = _link.Transfer(wireName, data, TransferKind.Background, Proto.BackgroundFlag(wireName), false,
+                    (sent, total) => EmitProgress("uploading", 0.20 + 0.75 * sent / Math.Max(1.0, total),
+                        sent, total, data.Length, wireName));
+                if (result.Ok)
+                {
+                    _syncedBgKey = background.Key;
+                    _bgAttempts = 0;
+                    _sentHud = null;
+                    EmitProgress("committing", 0.96, 1, 1, data.Length, wireName);
+                    return true;
+                }
+                // A missing commit reply leaves the physical background uncertain.
+                if (result.Stage == "commit" && Proto.StatusCode(result.Status) != 400) _syncedBgKey = null;
+                LastError = "background: " + result.Message;
+                if (result.TransportBroken) DropLink();
+            }
+            catch (Exception e) { LastError = "background: " + e.Message; }
+            if (_bgAttempts >= MaxBgAttempts) Fail(target, LastError);
+            return false;
+        }
+
+        private bool ConnReportsBackground(Background background)
+        {
+            List<object> paths = J.GetArr(_deviceState, "background");
+            if (paths?.Count != 1 || paths[0] is not string path) return false;
+            string extension = Path.GetExtension(background.Path).ToLowerInvariant();
+            string wireName = "bg_" + background.Key.Split(':')[1][..12].ToLowerInvariant() + extension;
+            return string.Equals(Path.GetFileName(path), wireName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static byte[] LoadBackgroundBytes(string path, int width, int height)
+        {
+            if (path.Length != 0)
+            {
+                if (new FileInfo(path).Length > Proto.MaxFileBytes) throw new IOException("background exceeds the file transport limit");
+                return File.ReadAllBytes(path);
+            }
+            using Bitmap black = new Bitmap(width, height);
+            using Graphics graphics = Graphics.FromImage(black);
+            graphics.Clear(Color.Black);
+            return EncodePng(black);
+        }
+
+        internal static TimeSpan KeepaliveInterval(int seconds) => seconds <= 0 ? TimeSpan.Zero
+            : TimeSpan.FromSeconds(Math.Min(KeepaliveSeconds, seconds / 3.0));
+
+        private bool KeepaliveDue()
+        {
+            TimeSpan interval = KeepaliveInterval(_deviceTimeout);
+            return interval > TimeSpan.Zero && DateTime.UtcNow - _lastFrame >= interval;
+        }
+
+        private static bool SameBytes(byte[] left, byte[] right) => right != null && left.AsSpan().SequenceEqual(right);
+
+        private bool SendHud(byte[] hud)
+        {
+            if (SameBytes(hud, _sentHud) && !KeepaliveDue()) return true;
+            TransferResult result = _link.Transfer(DateTime.Now.ToString("yyyy-MM-dd") + ".osd", hud,
+                TransferKind.Osd, Proto.OsdFlag, false);
+            if (!result.Ok)
+            {
+                _sentHud = null;
+                LastError = "HUD: " + result.Message;
+                if (result.TransportBroken) DropLink();
+                else _nextTick = DateTime.UtcNow.AddMilliseconds(++_hudFailures <= 3 ? 50 : 500);
+                return false;
+            }
+            _sentHud = hud;
+            FrameSent();
+            return true;
+        }
+
+        private void KeepTransport(Metrics metrics)
+        {
+            if (_requestedPauseReasons != 0 || _recoveryQueued && _recovery == null) return;
+            if (_committedTheme == null || _committedSerial != _serial || _deviceMode != 1 || _syncedBgKey == null
+                || _committedTheme.Background.Key != _syncedBgKey) return;
+            SendHud(Hud(_committedTheme, metrics));
+        }
+
+        private void FrameSent()
+        {
+            _hudFailures = 0;
+            _lastFrame = DateTime.UtcNow;
+            LastFrameUtc = _lastFrame.ToString("O");
+        }
+
+        private void Commit(ThemeFrame target)
+        {
+            if (_committedTheme != target)
+            {
+                _committedTheme?.Dispose();
+                _committedTheme = target;
+            }
+            _committedSerial = _serial;
+            Current = target.Request.Id;
+            if (!StillWanted(target)) return;
+            LastError = null;
+            if (_reportedDisplayVersion != target.Request.DisplayVersion)
+            {
+                _reportedDisplayVersion = target.Request.DisplayVersion;
+                try { OnThemeCommitted?.Invoke(new ThemeCommit(Current, _serial, Json.Write(target.Theme, indented: false))); }
+                catch (Exception e) { EmitLog("commit callback: " + e.Message); }
+                EmitProgress("done", 1, 0, 0, 0, null);
+            }
+            if (_recovery != null) EndRecovery(true);
+        }
+
+        private void Fail(ThemeFrame target, string error)
+        {
+            LastError = error;
+            if (_failedVersion == target.Request.Version || !StillWanted(target)) return;
+            _failedVersion = target.Request.Version;
+            EmitProgress("error", 0, 0, 0, 0, error);
+        }
+
+        public static bool UploadBackground(Dictionary<string, object> theme, Link link)
+        {
+            string path = J.Str(J.Get(theme, "background"), "path");
+            if (path.Length == 0 || !File.Exists(path)) return false;
+            byte[] data = LoadBackgroundBytes(path, 0, 0);
+            string wireName = BuildWireBackgroundFileName(path, data);
+            TransferResult result = link.Transfer(wireName, data, TransferKind.Background, Proto.BackgroundFlag(wireName), true);
+            return result.Ok;
+        }
+
         public void Dispose()
         {
-            _quit = true;
-            Link link = _link;
-            if (link != null) link.CancelPending();
-            Thread th;
-            lock (_lock) th = _thread;
-            if (th != null) th.Join(2000);
-            lock (_lock) _thread = null;
+            Thread thread;
+            lock (_lock)
+            {
+                if (_quit) return;
+                _quit = true;
+                thread = _thread;
+                if (thread == null) { _work.Dispose(); return; }
+                _work.Set();
+            }
+            _link?.CancelPending();
+            if (thread != Thread.CurrentThread) thread.Join(4500);
         }
     }
 }

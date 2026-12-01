@@ -17,37 +17,71 @@ namespace OpenAigo.App
 {
     public static class Device
     {
-        private static Streamer _session;
+        private static readonly object Gate = new();
+        private static volatile Streamer _session;
         private static string _storePath;
+        private static bool _locked;
+        private static bool _lockPause;
+        private static bool _systemSuspend;
 
-        /// <summary>活着的会话；第一次使用之前是 null。</summary>
-        public static Streamer Session { get { return _session; } }
+        public static Streamer Session => _session;
 
-        /// <summary>
-        /// 第一次用时创建会话，并把它指向 <paramref name="storePath"/>。
-        /// 传入编辑器的共享 <paramref name="sharedMetrics"/> 可避免同一进程里跑两份传感器线程。
-        /// </summary>
         public static Streamer Ensure(string storePath, int fps, Metrics sharedMetrics = null)
         {
-            if (_session != null && _storePath == storePath)
+            lock (Gate)
             {
-                _session.TempUnit = Settings.TempUnit;
+                if (_session != null && _storePath == storePath) return _session;
+                _session?.Dispose();
+                _storePath = storePath;
+                _session = new Streamer(storePath, fps, sharedMetrics)
+                {
+                    TempUnit = Settings.TempUnit,
+                    Mode = Settings.StreamMode,
+                    OnLog = msg => Log.Info("stream", msg)
+                };
+                if (_systemSuspend) _ = _session.SetPausedAsync(PauseReason.SystemSuspend, true);
+                if (_lockPause) _ = _session.SetPausedAsync(PauseReason.Lock, true);
                 return _session;
             }
-            if (_session != null) { _session.Dispose(); _session = null; }
-            _storePath = storePath;
-            _session = new Streamer(storePath, fps, sharedMetrics);
-            _session.TempUnit = Settings.TempUnit;
-            _session.OnLog = delegate(string msg) { Log.Info("stream", msg); };
-            return _session;
         }
 
-        /// <summary>停掉循环并释放设备句柄。</summary>
+        public static void SetLocked(bool locked)
+        {
+            lock (Gate)
+            {
+                _locked = locked;
+                UpdateLockPolicy();
+            }
+        }
+
+        public static void UpdateLockPolicy()
+        {
+            lock (Gate)
+            {
+                bool pause = _locked && Settings.LockWindowTurnOffScreen;
+                if (_lockPause == pause) return;
+                _lockPause = pause;
+                _ = _session?.SetPausedAsync(PauseReason.Lock, pause);
+            }
+        }
+
+        public static void SetSystemSuspended(bool suspended)
+        {
+            lock (Gate)
+            {
+                if (_systemSuspend == suspended) return;
+                _systemSuspend = suspended;
+                _ = _session?.SetPausedAsync(PauseReason.SystemSuspend, suspended);
+            }
+        }
+
         public static void Shutdown()
         {
-            if (_session == null) return;
-            try { _session.Dispose(); } catch (Exception) { }
-            _session = null;
+            lock (Gate)
+            {
+                _session?.Dispose();
+                _session = null;
+            }
         }
     }
 }

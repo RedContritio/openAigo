@@ -166,7 +166,7 @@ namespace OpenAigo.App
             Wire("LangButton", delegate { ToggleLanguage(); });
             Wire("UndoButton", delegate { Undo(); });
             Wire("RedoButton", delegate { Redo(); });
-            Wire("SaveButton", delegate { Save(true); });
+            Wire("SaveButton", delegate { Save(showSavedFeedback: true); });
                 Wire("NewButton", delegate { NewTheme(); });
             Wire("SaveAsButton", delegate { SaveAs(); });
             Wire("RenameButton", delegate { Rename(); });

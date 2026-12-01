@@ -154,14 +154,13 @@ namespace OpenAigo.App
                 e.Handled = true;
                 return;
             }
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { Save(true); e.Handled = true; }
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { Save(showSavedFeedback: true); e.Handled = true; }
         }
 
         private void CopyWidget()
         {
             if (_sel < 0 || _widgets == null) return;
             _clipboard = JsonOut.Write(_widgets[_sel]);
-            ShowToast(Lang.T("theme.copy"));
         }
 
         private void PasteWidget()

@@ -27,9 +27,12 @@ namespace OpenAigo.App
 
     public sealed class InstallOptions
     {
-        public bool CreateDesktopShortcut = true;
+        public bool CreateStartMenuShortcut = true;
+        public bool CreateDesktopShortcut = false;
         public bool EnableStartup = true;
         public bool ImportOfficialData;
+        /// <summary>覆盖更新时沿用现有快捷方式与开机自启配置，不覆盖用户原有偏好。</summary>
+        public bool PreserveExistingOptions;
     }
 
     public sealed class InstallResult
@@ -76,7 +79,7 @@ namespace OpenAigo.App
                     if (ver != null) return ver.Major + "." + ver.Minor + "." + Math.Max(0, ver.Build);
                 }
                 catch (Exception) { }
-                return "1.0.0";
+                return "1.1.0";
             }
         }
 
@@ -286,25 +289,34 @@ namespace OpenAigo.App
 
                 CopyExecutableAtomic(src, targetExe);
 
-                // 创建开始菜单快捷方式
-                try
+                // 可选开始菜单快捷方式（更新模式仅在原快捷方式存在时刷新）
+                bool writeStartMenu = options.PreserveExistingOptions
+                    ? File.Exists(StartMenuShortcutPath)
+                    : options.CreateStartMenuShortcut;
+                if (writeStartMenu)
                 {
-                    ShellLink.Create(
-                        StartMenuShortcutPath,
-                        targetExe,
-                        arguments: null,
-                        workingDirectory: installDir,
-                        description: AppDisplayName,
-                        iconPath: targetExe,
-                        iconIndex: 0);
-                }
-                catch (Exception ex)
-                {
-                    Log.Warn("install", "创建开始菜单快捷方式失败: " + ex.Message);
+                    try
+                    {
+                        ShellLink.Create(
+                            StartMenuShortcutPath,
+                            targetExe,
+                            arguments: null,
+                            workingDirectory: installDir,
+                            description: AppDisplayName,
+                            iconPath: targetExe,
+                            iconIndex: 0);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warn("install", "创建开始菜单快捷方式失败: " + ex.Message);
+                    }
                 }
 
-                // 可选桌面快捷方式
-                if (options.CreateDesktopShortcut)
+                // 可选桌面快捷方式（更新模式仅在原桌面快捷方式存在时刷新，不替用户重新创建）
+                bool writeDesktop = options.PreserveExistingOptions
+                    ? File.Exists(DesktopShortcutPath)
+                    : options.CreateDesktopShortcut;
+                if (writeDesktop)
                 {
                     try
                     {
@@ -344,9 +356,24 @@ namespace OpenAigo.App
                     }
                 }
 
-                // 配置开机自启
+                // 配置开机自启（更新模式下若原任务存在则无感刷新至固定路径，原未开启则保持关闭）
                 string startupErr;
-                if (options.EnableStartup)
+                if (options.PreserveExistingOptions)
+                {
+                    if (Settings.IsStartupTaskRegistered())
+                    {
+                        if (Settings.ApplyStartup(true, targetExe, out startupErr))
+                        {
+                            Settings.StartWithWindows = true;
+                            Settings.Save();
+                        }
+                        else
+                        {
+                            result.Warning = startupErr;
+                        }
+                    }
+                }
+                else if (options.EnableStartup)
                 {
                     if (Settings.ApplyStartup(true, targetExe, out startupErr))
                     {

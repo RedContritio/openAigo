@@ -2,13 +2,13 @@
 <!--
   共用的笔刷与控件模板。
 
-  默认并入 ThemePurple.xaml 作为基础色板；运行时由 AppTheme.Apply 在应用资源末尾追加/替换
-  ThemePurple.xaml 或 ThemeBlueWhite.xaml，所有 DynamicResource 即时无重启切换。
+  默认并入 ThemeBlueWhite.xaml 作为基础色板；运行时由 AppTheme.Apply 在应用资源末尾追加/替换
+  ThemeBlueWhite.xaml 或 ThemePurple.xaml，所有 DynamicResource 即时无重启切换。
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="/openAigo;component/Themes/ThemePurple.xaml"/>
+    <ResourceDictionary Source="/openAigo;component/Themes/ThemeBlueWhite.xaml"/>
   </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="Section" TargetType="TextBlock">
@@ -683,6 +683,77 @@
 
     <Style x:Key="GlyphButton" TargetType="Button">
       <Setter Property="Template" Value="{StaticResource GlyphTemplate}"/>
+    </Style>
+
+    <Style x:Key="TrayContextMenu" TargetType="ContextMenu">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="HasDropShadow" Value="True"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="MinWidth" Value="176"/>
+      <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="{DynamicResource SelectPopupBg}"
+                    BorderBrush="{DynamicResource SelectPopupBorder}"
+                    BorderThickness="1" CornerRadius="8" Padding="5">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="TrayMenuItem" TargetType="MenuItem">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="Bd" CornerRadius="5" Padding="10,0,14,0" Background="Transparent">
+              <Grid VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Path x:Name="CheckGlyph" Grid.Column="0" Data="M1.5,5.5 L4.8,8.8 L10.8,2"
+                      Stroke="{DynamicResource AccentPrimary}" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      VerticalAlignment="Center" HorizontalAlignment="Left" Visibility="Collapsed"/>
+                <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center"
+                                  RecognizesAccessKey="True"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectOptionHoverBg}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="TraySeparator" TargetType="Separator">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="Height" Value="9"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Separator">
+            <Border Height="1" Margin="8,4,8,4" Background="{DynamicResource BorderSubtle}"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
 
 </ResourceDictionary>

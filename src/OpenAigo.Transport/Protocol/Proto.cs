@@ -184,7 +184,7 @@ namespace OpenAigo.Transport
             return bodyBytes <= 0 ? "" : Encoding.UTF8.GetString(payload, bodyStart, bodyBytes);
         }
 
-        private static int FindHeaderEnd(byte[] bytes)
+        private static int FindHeaderEnd(ReadOnlySpan<byte> bytes)
         {
             for (int i = 0; i <= bytes.Length - 4; i++)
             {
@@ -207,6 +207,81 @@ namespace OpenAigo.Transport
             string text = Encoding.UTF8.GetString(Unescape(report, start, count));
             int e = text.IndexOf("\r\n", StringComparison.Ordinal);
             return e > 0 ? text.Substring(0, e) : text;
+        }
+
+        internal readonly record struct Reply(long Ack, string Status, int Code, string Body);
+
+        internal static bool TryParseReply(byte[] report, int length, out Reply reply)
+        {
+            reply = default;
+            if (report == null) return false;
+            length = Math.Min(length, report.Length);
+            if (length < 5) return false;
+            int start = report[0] == 0x5A ? 0 : 1;
+            if (report[start] != 0x5A) return false;
+            int hi = report[start + 1], lo = report[start + 2];
+            int size = (hi << 8) + lo - 5;
+            if (size < 0 || size > length - start - 5) return false;
+            var content = new byte[size + 1];
+            int offset = start + 3;
+            int sum = hi + lo;
+            for (int i = 0; i < content.Length; i++)
+            {
+                if (offset >= length) return false;
+                byte value = report[offset++];
+                if (value == 0x5A) return false;
+                if (value == 0x5B)
+                {
+                    if (offset >= length || report[offset] is not (1 or 2)) return false;
+                    value = (byte)(0x59 + report[offset++]);
+                }
+                content[i] = value;
+                if (i < size) sum += value;
+            }
+            if (offset >= length || report[offset] != 0x5A || (byte)sum != content[size]) return false;
+
+            int separator = FindHeaderEnd(content.AsSpan(0, size));
+            if (separator < 0) return false;
+            string[] lines = Encoding.ASCII.GetString(content, 0, separator).Split("\r\n", StringSplitOptions.None);
+            int code = StatusCode(lines[0]);
+            if (code == 0) return false;
+            int bodySize = size - separator - 4;
+            long ack = -1;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (line.StartsWith("AckNumber=", StringComparison.Ordinal)
+                    && (ack >= 0 || !long.TryParse(line.AsSpan(10), NumberStyles.None, CultureInfo.InvariantCulture, out ack)))
+                    return false;
+                if (line.StartsWith("ContentLength=", StringComparison.Ordinal)
+                    && (!int.TryParse(line.AsSpan(14), NumberStyles.None, CultureInfo.InvariantCulture, out int count)
+                        || count != bodySize))
+                    return false;
+            }
+            reply = new Reply(ack, lines[0], code, Encoding.UTF8.GetString(content, separator + 4, bodySize));
+            return true;
+        }
+
+        public static int StatusCode(string status)
+        {
+            if (status == null || status.Length < 5 || !status.StartsWith("1 ", StringComparison.Ordinal)
+                || (status.Length > 5 && status[5] != ' '))
+                return 0;
+            return int.TryParse(status.AsSpan(2, 3), NumberStyles.None, CultureInfo.InvariantCulture, out int code)
+                ? code : 0;
+        }
+
+        public const int MaxFileBytes = ushort.MaxValue * DataPerBlock;
+        public const byte VideoFlag = 0x00;
+        public const byte OsdFlag = 0x01;
+        public const byte ImageFlag = 0x02;
+
+        public static byte BackgroundFlag(string path)
+        {
+            string ext = System.IO.Path.GetExtension(path);
+            return string.Equals(ext, ".png", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(ext, ".jpg", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(ext, ".jpeg", StringComparison.OrdinalIgnoreCase) ? ImageFlag : VideoFlag;
         }
 
         /// <summary>
@@ -245,6 +320,7 @@ namespace OpenAigo.Transport
         // 所以每个 chunk 的起始 total 是“总块数扣掉前面整 chunk 之后的余数”。
         public static List<byte[]> BuildBlocks(byte[] data, ushort transferSeq, byte payloadFlag)
         {
+            if (data.Length > MaxFileBytes) throw new ArgumentOutOfRangeException(nameof(data));
             int totalBlocks = (data.Length + DataPerBlock - 1) / DataPerBlock;
             if (totalBlocks == 0) totalBlocks = 1;
             int chunks = (totalBlocks + 255) / 256;
@@ -312,10 +388,10 @@ namespace OpenAigo.Transport
     /// <summary>
     /// 一次 `transport` → blocks → `transported` 事务的结果。
     ///
-    /// <see cref="Ok"/> 表示设备以 200 且带 body 确认了。<see cref="Unverified"/> 表示回了 200 但 body 是空的，
-    /// protocol.md 对这种情形既记作“没提交”也记作“已存在”，所以调用方要把这个状态抛给用户，
-    /// 而不是当成成功。<see cref="TransportBroken"/> 表示底层写失败、块写失败或读线程已退出，调用方应重建链路。
+    /// Ok 要求 200 和明确的 JSON success。Unverified 表示空正文 200。
     /// </summary>
+    public enum TransferKind { Background, Osd }
+
     public struct TransferResult
     {
         public bool Ok;
@@ -324,6 +400,7 @@ namespace OpenAigo.Transport
         public string Stage;      // "transport" | "blocks" | "commit"
         public string Status;
         public string Body;
+        public Link.ReplyError Error;
         public int Failures;
         public int LastError;     // 最后一次块写入失败的 win32 错误码
 
@@ -332,8 +409,9 @@ namespace OpenAigo.Transport
             get
             {
                 if (Ok) return "ok";
-                if (Unverified) return "unverified (empty commit body, stage " + Stage + ")";
-                return (Stage ?? "?") + ": " + (Status ?? "no reply")
+                if (Unverified) return "unverified (empty response body, stage " + Stage + ")";
+                return (Stage ?? "?") + ": " + (Status ?? Error.ToString())
+                    + (string.IsNullOrEmpty(Body) ? "" : " " + Body)
                     + (Failures > 0 ? ", " + Failures + " block write failure(s)"
                         + (LastError != 0 ? " win32 " + LastError : "") : "");
             }

@@ -84,63 +84,34 @@ namespace OpenAigo.Transport
             }
         }
 
-        /// <summary>
-        /// 进程内一次性打开 HID 执行控制命令并读回设备状态；无需另起外部子进程。
-        /// </summary>
-        public static Dictionary<string, object> SendDirect(string[] sets, out bool ok, out string error)
+        public static CommandResult SendDirect(string cmd, string payload, int timeoutMs, string serial = null,
+            bool anyAck = false, string method = "POST")
         {
-            ok = false;
-            error = null;
             try
             {
-                using (Link ctl = new Link())
+                using var link = new Link();
+                link.Open(Streamer.DefaultVid, Streamer.DefaultPid);
+                if (cmd != "conn" && !string.IsNullOrEmpty(serial))
                 {
-                    ctl.Open(Streamer.DefaultVid, Streamer.DefaultPid);
-                    string before = ctl.Command("conn", null, 1500);
-                    if (before == null)
-                    {
-                        error = "设备未响应";
-                        return null;
-                    }
-
-                    bool allOk = true;
-                    if (sets != null)
-                    {
-                        foreach (string set in sets)
-                        {
-                            string key, value;
-                            Split(set, out key, out value);
-                            string cmd = CmdFor(key);
-                            string payload = PayloadFor(key, value);
-                            string reply = cmd == "all"
-                                ? ctl.CommandMethod("STATE", "all", payload, 3000, true)
-                                : ctl.Command(cmd, payload, 3000,
-                                    cmd == "devStateGet" || cmd == "mediaDelete");
-                            if (reply == null || ctl.LastStatus != "1 200") allOk = false;
-                        }
-                    }
-
-                    string after = (sets != null && sets.Length > 0) ? ctl.Command("conn", null, 1500) : before;
-                    if (string.IsNullOrEmpty(after))
-                    {
-                        error = "设备未响应";
-                        return null;
-                    }
-                    Dictionary<string, object> parsed = Json.Parse(after) as Dictionary<string, object>;
-                    if (parsed == null)
-                    {
-                        error = "设备状态格式无效";
-                        return null;
-                    }
-                    ok = allOk;
-                    return parsed;
+                    CommandResult conn = link.Execute("conn", null, 1500);
+                    if (!conn.Ok) return conn;
+                    if (!string.Equals(serial, DeviceSerial(Json.Parse(conn.Body) as Dictionary<string, object>),
+                        StringComparison.OrdinalIgnoreCase))
+                        return new CommandResult(null, null, Link.ReplyError.ProtocolError);
                 }
+                return link.Execute(cmd, payload, timeoutMs, anyAck, method);
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                error = e.Message;
-                return null;
+                return new CommandResult(null, null, Link.ReplyError.ReadClosed);
             }
+        }
+
+        public static string DeviceSerial(Dictionary<string, object> state)
+        {
+            string serial = J.Str(state, "sn");
+            if (serial.Length == 0) serial = J.Str(state, "serial");
+            return serial.Length == 0 ? "AIGO-USB" : serial;
         }
 
         private static string NumberPayload(string prop, string raw)

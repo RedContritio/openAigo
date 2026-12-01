@@ -42,7 +42,7 @@ namespace OpenAigo.App
         {
             if (_widgets == null || _widgets.Count == 0) return;
             if (!Ui.Confirm(this, Lang.T("theme.tips"),
-                Lang.T("theme.tips2") + " (" + _widgets.Count + ")")) return;
+                Lang.T("theme.clearWidgetsConfirm"))) return;
             Snapshot();
             _widgets.Clear();
             PickOnly(-1);

@@ -3,6 +3,7 @@ using System.Runtime;
 using System.Runtime.InteropServices;
 using System.Threading;
 using OpenAigo.Hardware;
+using OpenAigo.Transport;
 
 namespace OpenAigo.App
 {
@@ -95,8 +96,7 @@ namespace OpenAigo.App
                 ApplyActiveTheme();
                 return;
             }
-            if (session.Paused) session.Resume();
-            else session.Pause();
+            _ = session.SetPausedAsync(PauseReason.Manual, !session.ManuallyPaused);
         }
 
         public void ShowFromTray()
@@ -121,28 +121,30 @@ namespace OpenAigo.App
             {
                 if (!IsVisible || _store == null || _visibleThemeIndices.Count > 0) return;
                 OfficialStorePreview preview = OfficialMigrator.InspectOfficialStore(_screenW, _screenH);
-                bool hasOfficial = preview != null && preview.TotalCount > 0;
-                if (!InstallDialog.ShowEmptyLibraryPrompt(this, preview)) return;
-                if (hasOfficial)
+                if (preview == null || preview.TotalCount <= 0) return;
+                if (!InstallDialog.ShowOfficialImportPrompt(this, preview)) return;
+                ImportOfficialToCurrentStore(delegate(MigrationResult res)
                 {
-                    ImportOfficialToCurrentStore(delegate(MigrationResult res)
+                    if (res == null) return;
+                    if (!res.Success)
                     {
-                        if (res == null) return;
-                        if (!res.Success)
-                        {
-                            Ui.Message(this, Lang.T("theme.tips"),
-                                res.Error ?? Lang.T("install.errOfficialInvalid"));
-                            return;
-                        }
-                        ShowToast(string.Format(Lang.T("install.importOfficialDone"),
-                            res.ImportedThemes, res.CopiedMedia, res.SkippedThemes));
-                    });
-                }
-                else
-                {
-                    ImportTheme();
-                }
+                        Ui.Message(this, Lang.T("theme.tips"),
+                            res.Error ?? Lang.T("install.errOfficialInvalid"));
+                        return;
+                    }
+                    ShowToast(FormatOfficialImportMessage(res));
+                });
             }));
+        }
+
+        internal static string FormatOfficialImportMessage(MigrationResult res)
+        {
+            if (res == null || res.ImportedThemes <= 0)
+                return Lang.T("install.importOfficialUpToDate");
+            if (res.SkippedThemes > 0)
+                return string.Format(Lang.T("install.importOfficialAddedSkipped"),
+                    res.ImportedThemes, res.SkippedThemes);
+            return string.Format(Lang.T("install.importOfficialAdded"), res.ImportedThemes);
         }
     }
 }

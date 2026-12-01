@@ -160,7 +160,7 @@ setting.set	设置	Set	設定	设置
 setting.sleep	设备休眠	Device Sleep	設備休眠	设备休眠
 setting.startup	开机自启动	Start with Windows	開機自啟動	윈도우와 함께 시작
 setting.tempUnit	温度单位	Temperature Unit	溫度單位	온도 단위
-setting.themeBlueWhite	蓝白色	Blue & White	藍白色	블루 화이트
+setting.themeBlueWhite	简约蓝白	Minimal Blue & White	簡約藍白	미니멀 블루 화이트
 setting.themePurple	官方紫色	Official Purple	官方紫色	공식 퍼플
 setting.timeoutClose	退出软件息屏	Turn Screen Off	離開應用程式息屏	退出软件息屏
 setting.timeoutNotClose	退出软件不息屏	Keep Screen On	離開應用程式不息屏	退出软件不息屏
@@ -356,6 +356,9 @@ theme.saveAs	另存为	Save As	另存為	다른 이름으로 저장
 theme.saveError	保存主题失败	Save failed	保存主題错误	保存主题失败
 theme.saveErrorMsg	背景未选择	Please select a background first	背景未選擇	背景未选择
 theme.saveTheme	保存主题	Save Theme	保存主題	保存主题
+theme.saved	已保存	Saved	已保存	저장됨
+theme.importBatchDone	已导入 {0} 个主题	Imported {0} themes	已匯入 {0} 個主題	테마 {0}개를 가져왔습니다
+theme.clearWidgetsConfirm	确认清空当前主题的全部控件？	Clear all widgets in the current theme?	確認清空目前主題的全部控制項？	현재 테마의 모든 위젯을 지우시겠습니까?
 theme.selectDataSource	请选数据源	Please select  data source	請選擇數據源	데이터 소스를 선택하십시오
 theme.selectFontSize	请选择字号	Please select font size	請選擇字號	글자크기를선택해주세요
 theme.selectImg	选择图标	Select Icon	選擇圖標	아이콘 선택
@@ -441,33 +444,39 @@ ffmpeg 启动失败	ffmpeg 启动失败	Failed to start ffmpeg	ffmpeg 啟動失�
 ffmpeg 裁剪超时	ffmpeg 裁剪超时	ffmpeg crop timed out	ffmpeg 裁切逾時	ffmpeg 자르기 시간 초과
 ffmpeg 没有产出文件	ffmpeg 没有产出文件	ffmpeg produced no output file	ffmpeg 未產出檔案	ffmpeg가 출력 파일을 생성하지 않았습니다
 setting.install	系统安装	System Install	系統安裝	시스템 설치
+setting.officialThemes	官方主题	Official Themes	官方主題	공식 테마
+setting.import	导入	Import	匯入	가져오기
 install.title	安装 openAigo	Install openAigo	安裝 openAigo	openAigo 설치
-install.updateTitle	更新已安装的 openAigo	Update Installed openAigo	更新已安裝的 openAigo	설치된 openAigo 업데이트
-install.body	将当前单文件客户端安装到系统固定目录，创建开始菜单快捷方式并在 Windows「已安装的应用」中注册卸载项。安装完成后会自动切换至系统目录运行，原下载文件可随时删除。	Install this standalone client to a fixed system folder, add a Start Menu shortcut, and register it in Windows Installed Apps. After installation, the app will switch to the installed binary and you may delete the downloaded file.	將目前單檔用戶端安裝至系統固定目錄，建立開始功能表捷徑並於 Windows「已安裝的應用程式」中註冊解除安裝項目。安裝完成後將自動切換至系統目錄執行，原下載檔案可隨時刪除。	이 단일 파일 클라이언트를 고정 시스템 폴더에 설치하고 시작 메뉴 바로 가기와 Windows 설치된 앱 항목을 등록합니다. 설치 후 설치된 실행 파일로 자동 전환되며 다운로드한 파일은 삭제할 수 있습니다.
-install.updateBody	系统目录中已存在 openAigo，是否用当前版本覆盖更新并自动重启？你的主题与设置将完整保留。	An installed copy of openAigo already exists. Overwrite it with this version and restart automatically? Your themes and settings will be preserved.	系統目錄中已存在 openAigo，是否以目前版本覆寫更新並自動重新啟動？您的主題與設定將完整保留。	시스템 폴더에 이미 openAigo가 설치되어 있습니다. 현재 버전으로 덮어쓰고 자동으로 다시 시작하시겠습니까? 테마와 설정은 그대로 유지됩니다.
+install.updateTitle	更新 openAigo	Update openAigo	更新 openAigo	openAigo 업데이트
+install.body	将安装到系统目录，完成后自动重启：	Install to the system folder and restart:	將安裝至系統目錄，完成後自動重新啟動：	시스템 폴더에 설치한 후 자동으로 다시 시작합니다:
+install.updateBody	将覆盖更新现有版本，主题和设置会保留：	Update the existing installation (themes and settings are kept):	將覆寫更新現有版本，主題與設定會保留：	기존 버전을 업데이트합니다(테마와 설정은 유지됩니다):
+install.optStartMenuShortcut	添加到开始菜单	Add to Start Menu	加入開始功能表	시작 메뉴에 추가
 install.optDesktopShortcut	创建桌面快捷方式	Create Desktop shortcut	建立桌面捷徑	바탕 화면 바로 가기 만들기
-install.optStartup	随 Windows 开机自启动	Start with Windows	隨 Windows 開機自動啟動	Windows 시작 시 자동 실행
+install.optStartup	开机自启动	Start with Windows	開機自動啟動	Windows 시작 시 자동 실행
 install.btnInstall	安装到系统	Install	安裝至系統	시스템에 설치
 install.btnUpdate	更新安装	Update Install	更新安裝	설치 업데이트
 install.btnUninstall	卸载	Uninstall	解除安裝	제거
-install.btnInstallNow	开始安装	Install Now	開始安裝	지금 설치
-install.btnUpdateNow	立即更新	Update Now	立即更新	지금 업데이트
-install.btnUninstallNow	确认卸载	Uninstall	確認解除安裝	제거 확인
+install.btnInstallNow	安装	Install	安裝	설치
+install.btnUpdateNow	更新	Update	更新	업데이트
+install.btnUninstallNow	卸载	Uninstall	解除安裝	제거
 install.stateInstalled	已安装	Installed	已安裝	설치됨
 install.statePortable	便携运行中（未安装）	Running portable (not installed)	可攜執行中（未安裝）	포터블 실행 중(미설치)
 install.statePortableWithExisting	便携运行中（系统已有安装版）	Running portable (installed version found)	可攜執行中（系統已有安裝版）	포터블 실행 중(설치 버전 있음)
 install.uninstallTitle	卸载 openAigo	Uninstall openAigo	解除安裝 openAigo	openAigo 제거
-install.uninstallBody	将删除系统目录中的程序文件、开始菜单与桌面快捷方式、开机自启计划任务及 Windows 卸载项。默认保留你的主题和配置文件。	This removes program files, Start Menu and Desktop shortcuts, the Windows startup task, and the Uninstall entry. Your themes and settings are kept by default.	將刪除系統目錄中的程式檔案、開始功能表與桌面捷徑、開機自啟排程工作及 Windows 解除安裝項目。預設保留您的主題與設定檔。	시스템 폴더의 프로그램 파일, 시작 메뉴 및 바탕 화면 바로 가기, 시작 작업, Windows 제거 항목을 삭제합니다. 테마와 설정은 기본적으로 유지됩니다.
-install.optDeleteData	同时删除主题与配置文件 (%APPDATA%\openAigo)	Also delete themes and settings (%APPDATA%\openAigo)	同時刪除主題與設定檔 (%APPDATA%\openAigo)	테마 및 설정 파일 함께 삭제 (%APPDATA%\openAigo)
+install.uninstallBody	将卸载以下目录中的程序，默认保留主题和设置：	Uninstall from this folder (themes and settings are kept by default):	將解除安裝以下目錄中的程式，預設保留主題與設定：	아래 폴더의 프로그램을 제거합니다(테마와 설정은 기본 유지):
+install.optDeleteData	同时删除主题与设置	Also delete themes and settings	同時刪除主題與設定	테마 및 설정 함께 삭제
 install.optImportOfficial	从官方 AIGO 导入现有主题与背景素材（独立复制到 %APPDATA%\openAigo）	Import themes and media from official AIGO (copied to %APPDATA%\openAigo)	從官方 AIGO 匯入現有主題與背景素材（獨立複製到 %APPDATA%\openAigo）	공식 AIGO에서 기존 테마 및 배경 미디어 가져오기(%APPDATA%\openAigo로 독립 복사)
 install.btnImportOfficial	导入官方主题	Import Official	匯入官方主題	공식 테마 가져오기
 install.importOfficialDone	已从官方 AIGO 导入 {0} 个主题、托管 {1} 份背景素材（跳过已存在 {2} 个）。	Imported {0} theme(s) and copied {1} media file(s) from official AIGO ({2} skipped).	已從官方 AIGO 匯入 {0} 個主題、託管 {1} 份背景素材（略過已存在 {2} 個）。	공식 AIGO에서 테마 {0}개와 미디어 {1}개를 가져왔습니다({2}개 건너뜀).
+install.importOfficialAdded	已从官方 AIGO 导入 {0} 个主题	Imported {0} theme(s) from official AIGO	已從官方 AIGO 匯入 {0} 個主題	공식 AIGO에서 테마 {0}개를 가져왔습니다
+install.importOfficialAddedSkipped	已从官方 AIGO 导入 {0} 个主题（跳过已存在 {1} 个）	Imported {0} theme(s) from official AIGO ({1} skipped)	已從官方 AIGO 匯入 {0} 個主題（略過已存在 {1} 個）	공식 AIGO에서 테마 {0}개를 가져왔습니다({1}개 건너뜀)
+install.importOfficialUpToDate	官方主题均已存在，无新增内容	All official themes are already imported	官方主題均已存在，無新增內容	공식 테마가 이미 모두 가져와졌습니다
 install.errOfficialNotFound	未找到官方 AIGO 主题库（%APPDATA%\aigo\store.json）。	Official AIGO theme store (%APPDATA%\aigo\store.json) was not found.	找不到官方 AIGO 主題庫（%APPDATA%\aigo\store.json）。	공식 AIGO 테마 저장소(%APPDATA%\aigo\store.json)를 찾을 수 없습니다.
 install.errOfficialInvalid	官方主题库文件格式无效，无法导入。	Official AIGO theme store is invalid and cannot be imported.	官方主題庫檔案格式無效，無法匯入。	공식 테마 저장소 파일 형식이 잘못되어 가져올 수 없습니다.
-install.emptyLibraryTitle	未检测到可用主题	No Themes Found	未偵測到可用主題	사용 가능한 테마 없음
-install.emptyLibraryTitleOfficial	发现官方 AIGO 主题	Official AIGO Themes Found	發現官方 AIGO 主題	공식 AIGO 테마 발견
-install.emptyLibraryBodyOfficial	当前还没有可用主题，是否直接从官方 AIGO 客户端导入？背景素材会独立复制保存，不受后续卸载官方软件影响。	No themes yet. Import your existing themes from the official AIGO client? Backgrounds are copied into openAigo so uninstalling official AIGO won't affect them.	目前還沒有可用主題，是否直接從官方 AIGO 用戶端匯入？背景素材會獨立複製保存，不受後續解除安裝官方軟體影響。	아직 사용 가능한 테마가 없습니다. 공식 AIGO 클라이언트에서 기존 테마를 가져오시겠습니까? 배경 미디어는 독립 복사되어 공식 앱을 제거해도 유지됩니다.
-install.emptyLibraryBodyLocal	当前主题库为空，是否现在导入本地主题包（.zip / .json）？你也可以稍后在编辑页新建主题。	Your theme library is empty. Import a local theme package (.zip / .json) now, or create a new theme later.	目前主題庫為空，是否現在匯入本機主題包（.zip / .json）？您也可以稍後在編輯頁新建主題。	현재 테마 라이브러리가 비어 있습니다. 지금 로컬 테마 패키지(.zip / .json)를 가져오거나 나중에 새 테마를 만들 수 있습니다.
+install.emptyLibraryTitle	还没有主题	No Themes Yet	還沒有主題	테마가 없습니다
+install.emptyLibraryTitleOfficial	导入官方主题	Import Official Themes	匯入官方主題	공식 테마 가져오기
+install.emptyLibraryBodyOfficial	检测到官方 AIGO 主题，是否直接导入？	Official AIGO themes found. Import them now?	偵測到官方 AIGO 主題，是否直接匯入？	공식 AIGO 테마가 감지되었습니다. 지금 가져오시겠습니까?
+install.emptyLibraryBodyLocal	当前没有主题，是否导入本地主题包？	No themes yet. Import a local theme package?	目前沒有主題，是否匯入本機主題包？	현재 테마가 없습니다. 로컬 테마 패키지를 가져오시겠습니까?
 install.officialSummaryMatch	来源：官方 AIGO 客户端 · 共 {0} 个主题（{1} 个适配当前屏幕）	Source: Official AIGO · {0} themes ({1} match this screen)	來源：官方 AIGO 用戶端 · 共 {0} 個主題（{1} 個適配目前螢幕）	출처: 공식 AIGO · 총 {0}개 테마(현재 화면 호환 {1}개)
 install.officialSummaryTotal	来源：官方 AIGO 客户端 · 共 {0} 个主题	Source: Official AIGO · {0} themes	來源：官方 AIGO 用戶端 · 共 {0} 個主題	출처: 공식 AIGO · 총 {0}개 테마
 install.officialSummaryNames	包含：{0}	Includes: {0}	包含：{0}	포함: {0}
@@ -485,8 +494,8 @@ push.done	主题推送完成	Theme applied	主題推送完成	테마 전송 완�
 push.failed	主题推送失败	Theme push failed	主題推送失敗	테마 전송 실패
 install.uninstallDone	openAigo 已卸载完成，程序即将退出并清理安装目录。	openAigo has been uninstalled. The app will now exit and remove the install folder.	openAigo 已解除安裝完成，程式即將結束並清理安裝目錄。	openAigo 제거가 완료되었습니다. 앱을 종료하고 설치 폴더를 정리합니다.
 install.installDone	安装完成：	Installation complete:	安裝完成：	설치 완료:
-install.startupPromptTitle	开机自启动需要安装	Installation Required for Startup	開機自啟動需要安裝	자동 실행을 위해 설치 필요
-install.startupPromptBody	开机自启动仅支持已安装版本（不绑定临时/下载路径，避免移动或删除文件后失效）。是否立即安装到以下固定目录并开启开机自启动？	Start with Windows requires an installed copy (portable paths are not bound to avoid broken startup tasks). Install to the fixed folder below and enable startup now?	開機自啟動僅支援已安裝版本（不綁定暫存/下載路徑，避免移動或刪除檔案後失效）。是否立即安裝至以下固定目錄並開啟開機自啟動？	Windows 시작 시 자동 실행은 설치 버전만 지원합니다(임시/다운로드 경로 이동·삭제 시 깨짐 방지). 아래 고정 폴더에 설치하고 자동 실행을 켜시겠습니까?
+install.startupPromptTitle	开启开机自启	Enable Startup	開啟開機自啟	자동 실행 켜기
+install.startupPromptBody	需先安装到系统目录才能开启开机自启：	Install to the system folder first to enable startup:	需先安裝至系統目錄才能開啟開機自啟：	자동 실행을 켜려면 먼저 시스템 폴더에 설치해야 합니다:
 install.btnInstallAndStartup	安装并开启自启	Install & Enable	安裝並開啟自啟	설치 및 자동 실행
 install.btnUpdateAndStartup	更新并开启自启	Update & Enable	更新並開啟自啟	업데이트 및 자동 실행
 install.btnEnableStartup	开启自启	Enable Startup	開啟自啟	자동 실행 켜기
@@ -496,6 +505,7 @@ install.startupOff	未开启	Disabled	未開啟	꺼짐
 install.startupNeedInstall	需先安装到系统	Install required	需先安裝至系統	먼저 시스템 설치 필요
 install.startupInstalledOn	安装版已开启	Enabled (installed)	安裝版已開啟	설치 버전 켜짐
 install.startupInstalledOff	安装版未开启	Disabled (installed)	安裝版未開啟	설치 버전 꺼짐
+install.errStartupNotInstalled	请先安装到系统后再开启开机自启。	Please install openAigo before enabling Start with Windows.	請先安裝至系統後再開啟開機自啟。	Windows 시작 시 자동 실행을 켜려면 먼저 시스템을 설치해 주세요.
 install.errStartupRequiresInstall	开机自启动仅支持已安装版本。当前运行的是开发目录多文件构建，请使用单文件发布版并安装到系统目录。	Start with Windows requires an installed single-file build. This is a multi-file development build; please publish a single-file exe and install it first.	開機自啟動僅支援已安裝版本。目前執行的是開發目錄多檔建置，請使用單檔發佈版並安裝至系統目錄。	자동 실행은 설치된 단일 파일 버전만 지원합니다. 현재는 다중 파일 개발 빌드이므로 단일 파일 릴리스를 설치해 주세요.
 install.errSourceMissing	找不到当前可执行文件，无法执行安装。	Cannot locate the current executable for installation.	找不到目前執行檔，無法執行安裝。	현재 실행 파일을 찾을 수 없어 설치할 수 없습니다.
 install.errNotSingleFile	当前运行的是开发目录多文件版本（包含外部 openAigo.dll），请使用单文件发布版执行系统安装。	This is a multi-file development build (external openAigo.dll detected). Please use a single-file release build to install.	目前執行的是開發目錄多檔版本（包含外部 openAigo.dll），請使用單檔發佈版執行系統安裝。	다중 파일 개발 빌드(외부 openAigo.dll 감지됨)입니다. 시스템 설치는 단일 파일 릴리스 버전을 사용해 주세요.
@@ -504,3 +514,7 @@ install.errFileLocked	目标程序文件正被占用，请先退出旧版 openAi
 install.errInstallFailed	安装失败，请查看日志了解详情。	Installation failed. Please check logs for details.	安裝失敗，請檢視日誌了解詳情。	설치에 실패했습니다. 자세한 내용은 로그를 확인하세요.
 install.errUninstallFailed	卸载失败，请查看日志了解详情。	Uninstallation failed. Please check logs for details.	解除安裝失敗，請檢視日誌了解詳情。	제거에 실패했습니다. 자세한 내용은 로그를 확인하세요.
 install.startupWarnPrefix	程序已安装完成，但配置开机自启失败：	Installed successfully, but configuring startup failed: 	程式已安裝完成，但設定開機自啟失敗：	설치는 완료되었지만 자동 실행 설정에 실패했습니다: 
+setting.streamMode	推流模式	Streaming mode	串流模式	스트리밍 모드
+setting.streamRealtime	实时模式（无感切换）	Realtime (seamless switching)	即時模式（無感切換）	실시간 모드 (끊김 없는 전환)
+setting.streamTransport	双图层模式（低占用）	Dual layer (low CPU usage)	雙圖層模式（低用量）	이중 레이어 모드 (낮은 CPU 사용량)
+serial.resetSyncPending	设备已接受重置，显示尚未恢复	Reset accepted. Display restoration is pending.	裝置已接受重設，顯示尚未恢復	초기화가 승인되었습니다. 화면 복구를 기다리는 중입니다.

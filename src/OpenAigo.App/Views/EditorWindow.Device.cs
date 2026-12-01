@@ -47,7 +47,7 @@ namespace OpenAigo.App
             if (WidgetInfoHeader != null) WidgetInfoHeader.Text = Lang.T("theme.controlInfo");
             if (ThemeNameHeader != null) ThemeNameHeader.Text = Lang.T("theme.themeName");
             if (NewButton != null) NewButton.Content = Lang.T("theme.createNewTheme");
-            if (SaveButton != null) SaveButton.Content = Lang.T("theme.saveTheme");
+            ResetSaveButtonLabel();
             if (DupButton != null) DupButton.Content = Lang.T("theme.copy");
             if (UndoButton != null) UndoButton.Content = Lang.T("theme.revoke");
             if (ResetButton != null) ResetButton.Content = Lang.T("theme.reset");

@@ -54,16 +54,16 @@ namespace OpenAigo.App
         private readonly Action _quit;
         private readonly Action _onDeviceChange;
         private readonly Action _onStartupChanged;
-        private readonly Action _onInstallForStartup;
 
         private IntPtr _icon;
         private bool _added;
         private string _lastTooltip = "openAigo";
         private long _lastShowTick;
         private volatile bool _startupBusy;
+        private ContextMenu _activeMenu;
 
         public TrayIcon(Action show, Action togglePush, Func<bool> pushEnabled, Action quit,
-            Action onDeviceChange = null, Action onStartupChanged = null, Action onInstallForStartup = null)
+            Action onDeviceChange = null, Action onStartupChanged = null)
         {
             _show = show;
             _togglePush = togglePush;
@@ -71,7 +71,6 @@ namespace OpenAigo.App
             _quit = quit;
             _onDeviceChange = onDeviceChange;
             _onStartupChanged = onStartupChanged;
-            _onInstallForStartup = onInstallForStartup;
 
             _taskbarCreatedMsg = (int)RegisterWindowMessage("TaskbarCreated");
 
@@ -118,6 +117,11 @@ namespace OpenAigo.App
 
         public void Dispose()
         {
+            if (_activeMenu != null)
+            {
+                _activeMenu.IsOpen = false;
+                _activeMenu = null;
+            }
             if (_added)
             {
                 NOTIFYICONDATA data = NewData();
@@ -189,46 +193,59 @@ namespace OpenAigo.App
             Invoke(_show);
         }
 
+        private static void ApplyResourceStyle(FrameworkElement el, string key)
+        {
+            Application app = Application.Current;
+            if (app == null || el == null) return;
+            Style s = app.TryFindResource(key) as Style;
+            if (s != null) el.Style = s;
+        }
+
         private void ShowMenu()
         {
+            if (_activeMenu != null)
+            {
+                _activeMenu.IsOpen = false;
+                _activeMenu = null;
+            }
+
             ContextMenu menu = new ContextMenu();
+            ApplyResourceStyle(menu, "TrayContextMenu");
 
             MenuItem open = new MenuItem();
-            open.Header = Lang.T("打开面板设置");
+            ApplyResourceStyle(open, "TrayMenuItem");
+            open.Header = Lang.T("pet.showMainWindow");
+            open.FontWeight = FontWeights.SemiBold;
             open.Click += delegate { Invoke(_show); };
             menu.Items.Add(open);
 
+            bool pushing = _pushEnabled != null && _pushEnabled();
             MenuItem push = new MenuItem();
-            push.IsChecked = _pushEnabled != null && _pushEnabled();
-            // 推流开关是一个动作而不是一个状态：菜单项写成"开始/停止"中的当前可用项。
-            push.Header = push.IsChecked ? Lang.T("停止推流") : Lang.T("开始推流");
+            ApplyResourceStyle(push, "TrayMenuItem");
+            // 动作项不挂勾号，避免出现「✓ 停止推流」这种语义矛盾。
+            push.Header = pushing ? Lang.T("停止推流") : Lang.T("开始推流");
             push.Click += delegate { Invoke(_togglePush); };
             menu.Items.Add(push);
 
-            menu.Items.Add(new Separator());
+            Separator sep1 = new Separator();
+            ApplyResourceStyle(sep1, "TraySeparator");
+            menu.Items.Add(sep1);
 
             MenuItem startup = new MenuItem();
-            InstallState installState = AppInstaller.GetState(Environment.ProcessPath);
-            if (installState == InstallState.RunningInstalled || Settings.StartWithWindows)
-            {
-                startup.Header = Lang.T("随 Windows 启动");
-                startup.IsCheckable = true;
-                startup.IsChecked = Settings.StartWithWindows;
-            }
-            else
-            {
-                startup.Header = Lang.T(installState == InstallState.PortableWithExistingInstall
-                    ? "install.btnUpdateAndStartup"
-                    : "install.btnInstallAndStartup");
-                startup.IsCheckable = false;
-            }
+            ApplyResourceStyle(startup, "TrayMenuItem");
+            startup.Header = Lang.T("setting.startup");
+            startup.IsCheckable = true;
+            startup.IsChecked = Settings.StartWithWindows && File.Exists(AppInstaller.DefaultInstalledExePath);
             startup.IsEnabled = !_startupBusy;
             startup.Click += delegate { ToggleStartup(); };
             menu.Items.Add(startup);
 
-            menu.Items.Add(new Separator());
+            Separator sep2 = new Separator();
+            ApplyResourceStyle(sep2, "TraySeparator");
+            menu.Items.Add(sep2);
 
             MenuItem quit = new MenuItem();
+            ApplyResourceStyle(quit, "TrayMenuItem");
             quit.Header = Lang.T("退出");
             quit.Click += delegate { Invoke(_quit); };
             menu.Items.Add(quit);
@@ -251,6 +268,8 @@ namespace OpenAigo.App
                 menu.HorizontalOffset = x;
                 menu.VerticalOffset = y;
             }
+            _activeMenu = menu;
+            menu.Closed += delegate { if (ReferenceEquals(_activeMenu, menu)) _activeMenu = null; };
             // Foreground + WM_NULL（KB135788）：保证点击菜单外部时菜单立刻收起。
             SetForegroundWindow(_window);
             menu.IsOpen = true;
@@ -262,20 +281,13 @@ namespace OpenAigo.App
             if (_startupBusy) return;
             bool previous = Settings.StartWithWindows;
             bool target = !previous;
-            string exePath = Environment.ProcessPath;
+            string targetExe = AppInstaller.DefaultInstalledExePath;
 
-            // 不提供从便携/开发路径自启：从托盘开启自启同样走安装引导。
-            if (target && AppInstaller.GetState(exePath) != InstallState.RunningInstalled)
+            // 未安装到系统目录时不允许开启开机自启，直接报错提示。
+            if (target && !File.Exists(targetExe))
             {
-                if (_onInstallForStartup != null)
-                {
-                    Invoke(_onInstallForStartup);
-                }
-                else
-                {
-                    Ui.Message(null, Lang.T("install.startupPromptTitle"),
-                        Lang.T("install.errStartupRequiresInstall"));
-                }
+                Settings.StartWithWindows = false;
+                Ui.Message(null, Lang.T("theme.tips"), Lang.T("install.errStartupNotInstalled"));
                 Invoke(_onStartupChanged);
                 return;
             }
@@ -286,7 +298,7 @@ namespace OpenAigo.App
             ThreadPool.QueueUserWorkItem(delegate
             {
                 string error;
-                bool ok = Settings.ApplyStartup(target, exePath, out error);
+                bool ok = Settings.ApplyStartup(target, targetExe, out error);
                 Action finish = delegate
                 {
                     _startupBusy = false;

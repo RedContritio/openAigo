@@ -3,10 +3,13 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -79,7 +82,14 @@ namespace OpenAigo.Tests
             run("[架构-编辑] DocumentSession 延迟Undo提交对无变动点击零污染", TestDocumentSessionDeferredUndoNoOp);
             run("[架构-硬件] HardwareSpec MT/s速率格式与零硬编码中文序列化", TestHardwareSpecTransferRateAndNoChinese);
             run("[架构-裁剪] Crop 归一化缩放联动与受限句柄锚定不漂移", TestCropNormalizedResizeAndAnchorClamp);
-            run("[回归-推流] 背景同步预热12帧/5秒提交超时/重试上限防周期黑屏", TestStreamerBgRetryBoundedAndTimeouts);
+            run("[协议-P0] 文件标志、严格回执与新 Ack0 门槛", TestFileTransferAckAndStatus);
+            run("[推流-P0] 文件提交、图片 HUD 补传及空背景", TestTransportThemeCommit);
+            run("[推流-P0] 背景重试耗尽与过期请求", TestFileFailureAndSupersededSwitch);
+            run("[恢复-P0] 拒绝保留状态与独占重连重放", TestExclusiveRecovery);
+            run("[设备-P1] 电源顺序、HUD 意图与动态保活", TestPowerAndKeepalive);
+            run("[推流-P1] HUD 保存保留排队的背景更换意图", TestRefreshKeepsPendingBackground);
+            run("[推流-P2] 整帧合成、热切换与实时回退", TestRealtimeSessionAndFallback);
+            run("[界面-P1/P2] 取消选背景与推流模式选择", TestStreamModeSettingsAndCancel);
             run("[回归-P0] 开机自启任务XML关闭72小时强杀与电池限制", TestStartupTaskXmlNoTimeoutNoBatteryKill);
             run("[回归-P0] SingleInstance 幂等释放与激活/退出IPC", TestSingleInstanceIdempotentAndIpc);
             run("[回归-P0] StoreFile 主文件损坏自动从.bak恢复与并发共享读", TestStoreFileBackupRecoveryAndSharedLoad);
@@ -399,16 +409,16 @@ namespace OpenAigo.Tests
                 using (Bitmap b = new Bitmap(8, 8)) b.Save(srcImg, System.Drawing.Imaging.ImageFormat.Png);
 
                 Dictionary<string, object> store = new Dictionary<string, object>();
-                string err;
-                MediaEntry first = MediaLib.Import(store, srcImg, "1920X462", "320:77", out err);
-                Assert(first != null, "首次导入应成功: " + err);
-                // 同内容导入到另一分辨率（480X480）必须归属 480X480 而非错误返回 1920X462 条目
-                MediaEntry second = MediaLib.Import(store, srcImg, "480X480", "1:1", out err);
-                Assert(second != null && second.Dpi == "480X480",
-                    "不同分辨率导入同内容应返回目标分辨率 480X480，实际返回 " + (second == null ? "null" : second.Dpi));
-                // 清理测试写进 AppData 的临时媒体文件
-                try { if (first != null && File.Exists(first.Path)) File.Delete(first.Path); } catch (Exception) { }
-                try { if (second != null && File.Exists(second.Path)) File.Delete(second.Path); } catch (Exception) { }
+                string mediaRoot = Path.Combine(tmpDir, "media");
+                MediaEntry first = MediaLib.Import(store, srcImg, "1920X462", "320:77", out string err, mediaRoot);
+                Assert(first != null && MediaLib.IsInsideDirectory(first.Path, mediaRoot), "首次导入应成功: " + err);
+                MediaEntry second = MediaLib.Import(store, srcImg, "480X480", "1:1", out err, mediaRoot);
+                Assert(second != null && second.Dpi == "480X480" && second.Path != first.Path,
+                    "不同分辨率导入同内容应保留独立条目");
+                File.Delete(first.Path);
+                MediaEntry repaired = MediaLib.Import(store, srcImg, "1920X462", "320:77", out err, mediaRoot);
+                Assert(repaired != null && repaired.Path == first.Path && File.Exists(repaired.Path),
+                    "重复导入应修复已丢失的素材文件");
             }
             finally
             {
@@ -453,30 +463,21 @@ namespace OpenAigo.Tests
 
         private static void TestLinkClassifyIncomingDemux()
         {
-            byte[] BuildResp(long ack, string body)
-            {
-                string header = "HTTP/1.1 200 OK\r\n"
-                    + "AckNumber=" + ack + "\r\n"
-                    + "\r\n" + (body ?? "");
-                byte[] frame = Proto.BuildFrame(System.Text.Encoding.UTF8.GetBytes(header));
-                return Proto.ToReport(frame);
-            }
-
             string tele;
-            byte[] teleRep = BuildResp(0, "{\"network\":{\"upload\":1}}");
+            byte[] teleRep = DeviceReply(0, "{\"network\":{\"upload\":1}}");
             Assert(Link.ClassifyIncoming(teleRep, teleRep.Length, out tele) == Link.IncomingKind.Telemetry
                 && tele != null && tele.StartsWith("{\"network\"", StringComparison.Ordinal),
                 "含 {\"network\" 遥测报文应分流至 Telemetry 并提取 telemetryBody");
 
-            byte[] blkRep = BuildResp(0, "");
+            byte[] blkRep = DeviceReply(0, "");
             Assert(Link.ClassifyIncoming(blkRep, blkRep.Length, out tele) == Link.IncomingKind.BlockAck,
                 "AckNumber==0 且空包体应分流至 BlockAck");
 
-            byte[] cmdRep = BuildResp(7, "{\"status\":200}");
+            byte[] cmdRep = DeviceReply(7, "{\"status\":200}");
             Assert(Link.ClassifyIncoming(cmdRep, cmdRep.Length, out tele) == Link.IncomingKind.CommandReply,
                 "带 AckNumber 的响应应分流至 CommandReply");
 
-            byte[] jsonRep = BuildResp(0, "{\"sn\":\"abc\"}");
+            byte[] jsonRep = DeviceReply(0, "{\"sn\":\"abc\"}");
             Assert(Link.ClassifyIncoming(jsonRep, jsonRep.Length, out tele) == Link.IncomingKind.CommandReply,
                 "非遥测 JSON 响应应分流至 CommandReply");
         }
@@ -563,37 +564,521 @@ namespace OpenAigo.Tests
             Assert(clamped.X >= 100 - 0.01 && clamped.Y >= 50 - 0.01, "受限缩放不得越出图片左上边界");
         }
 
-        private static void TestStreamerBgRetryBoundedAndTimeouts()
+        private static byte[] DeviceReply(long ack, string body = "", string status = "1 200")
         {
-            Assert(Link.CommitTimeoutFor(0x00) >= 3000,
-                "背景大文件(0x00) transported 超时应 >= 3000ms，避免落盘校验超时引发反复重传");
-            Assert(Link.CommitTimeoutFor(0x01) == 400,
-                "OSD 帧(0x01) transported 超时应保持 400ms");
-            Assert(Streamer.WarmupFrames >= 12,
-                "背景上传前需预热至少 12 帧进入热态高速通道");
+            string header = $"{status}\r\nAckNumber={ack}\r\nContentLength={System.Text.Encoding.UTF8.GetByteCount(body)}\r\n\r\n";
+            return Proto.ToReport(Proto.BuildFrame(System.Text.Encoding.UTF8.GetBytes(header + body)));
+        }
 
-            DateTime now = DateTime.UtcNow;
-            Assert(!Streamer.ShouldAttemptBackground(false, "hashA", null, 0, now, DateTime.MinValue),
-                "未预热完成前不应上传背景");
-            Assert(Streamer.ShouldAttemptBackground(true, "hashA", null, 0, now, DateTime.MinValue),
-                "预热完成且首次同步应允许上传背景");
-            Assert(!Streamer.ShouldAttemptBackground(true, "hashA", null, 1, now, now.AddSeconds(5)),
-                "退避窗口内不应重复上传背景");
-            Assert(Streamer.ShouldAttemptBackground(true, "hashA", null, 1, now.AddSeconds(7), now.AddSeconds(5)),
-                "退避到期且未达上限应允许最后一次重试");
-            Assert(!Streamer.ShouldAttemptBackground(true, "hashA", null, Streamer.MaxBgAttempts, now.AddSeconds(10), DateTime.MinValue),
-                "达到重试上限后必须停止重传，杜绝无限循环上传背景+mode=1导致周期性黑屏");
-            Assert(!Streamer.ShouldAttemptBackground(true, "hashA", "hashA", 0, now, DateTime.MinValue),
-                "背景已同步后不应重复上传");
+        private static void TestFileTransferAckAndStatus()
+        {
+            const string success = """{"state":"success"}""";
+            Assert(Proto.BackgroundFlag("a.MP4") == 0 && Proto.BackgroundFlag("a.PNG") == 2
+                && Proto.BackgroundFlag("a.jpg") == 2 && Proto.BackgroundFlag("a.jpeg") == 2 && Proto.OsdFlag == 1,
+                "视频、OSD 和静态背景应使用各自的线上标志");
+            Assert(Link.DeclareTimeoutFor(TransferKind.Background) == 1500
+                && Link.CommitTimeoutFor(TransferKind.Background) == 5000
+                && Link.CommitTimeoutFor(TransferKind.Osd) == 400, "事务类别决定超时");
+            foreach (string body in new[] { "{}", "true", "broken", """{"state":"failed"}""",
+                """{"state":{"state":"success"}}""", """{"STATE":"success"}""" })
+            {
+                Assert(!Link.AcceptDeclare(body, "1 200", Link.ReplyError.None, true, out _),
+                    "声明必须有明确 success");
+                Assert(!Link.ClassifyCommit(body, "1 200", Link.ReplyError.None, true).Ok, "提交必须有明确 success");
+            }
+            Assert(!Link.ClassifyCommit(success, "1 2000", Link.ReplyError.None, true).Ok, "状态码必须精确解析");
 
-            Assert(Streamer.ParseConnMode("{\"mode\":1,\"osdState\":1}") == 1, "conn mode=1 应解析为 1");
-            Assert(Streamer.ParseConnMode("{\"mode\":0,\"osdState\":0}") == 0, "恢复出厂后 conn mode=0 应解析为 0");
-            Assert(!Streamer.ShouldSyncBackgroundOnConnect(1, false),
-                "启动接管且设备处于 mode=1 叠加态时，对齐官方不重传板载 Flash 背景");
-            Assert(Streamer.ShouldSyncBackgroundOnConnect(0, false),
-                "设备恢复出厂处于 mode=0 时，必须自动补传背景");
-            Assert(Streamer.ShouldSyncBackgroundOnConnect(1, true),
-                "显式应用/切换主题时，即使设备已在 mode=1 也应同步新背景");
+            foreach (bool sendAck in new[] { true, false })
+            {
+                var requests = new ConcurrentQueue<string>();
+                using var wroteBlocks = new ManualResetEventSlim();
+                Link link = null;
+                void Receive(byte[] report) => link.AcceptReport(report, report.Length);
+                link = new Link(report =>
+                {
+                    string request = Proto.ReplyPayload(report, report.Length);
+                    string name = request.Split(' ')[1];
+                    requests.Enqueue(name);
+                    long seq = long.Parse(Regex.Match(request, @"SeqNumber=(\d+)").Groups[1].Value,
+                        System.Globalization.CultureInfo.InvariantCulture);
+                    Receive(DeviceReply(seq + 1, success));
+                    return true;
+                }, reports =>
+                {
+                    Assert(reports.Count == 2 && reports.All(p => p[9] == Proto.ImageFlag), "背景的块携带 0x02");
+                    wroteBlocks.Set();
+                    return true;
+                });
+                using (link)
+                {
+                    Receive(DeviceReply(0));
+                    var transfer = Task.Run(() => link.Transfer("a.png", new byte[1001], TransferKind.Background,
+                        Proto.ImageFlag, false, timeoutOverrideMs: sendAck ? 1000 : 150));
+                    Assert(wroteBlocks.Wait(1500), "声明成功后应写块");
+                    Assert(!requests.Contains("transported"), "历史 Ack0 不得放行提交");
+                    if (sendAck)
+                    {
+                        byte[] bad = DeviceReply(0);
+                        int end = Array.LastIndexOf(bad, (byte)0x5a);
+                        bad[end - 1] ^= 1;
+                        Receive(bad);
+                        Assert(link.BlockAcks == 1, "损坏校验的 Ack0 应丢弃");
+                        Receive(DeviceReply(0));
+                        Assert(transfer.GetAwaiter().GetResult().Ok, "新 Ack0 应触发提交");
+                        Assert(requests.SequenceEqual(new[] { "transport", "transported" }), "文件事务顺序错误");
+                    }
+                    else
+                    {
+                        TransferResult result = transfer.GetAwaiter().GetResult();
+                        Assert(!result.Ok && result.Stage == "block ACK" && result.Error == Link.ReplyError.Timeout
+                            && result.TransportBroken, "无新 Ack0 应结束事务");
+                        Receive(DeviceReply(0));
+                        Assert(!link.Transfer("a.png", new byte[1], TransferKind.Background, Proto.ImageFlag, false).Ok
+                            && requests.Count == 1, "失去同步的 Link 不能让迟到 Ack0 进入下一笔事务");
+                    }
+                }
+            }
+
+            Link control = null;
+            control = new Link(report =>
+            {
+                string request = Proto.ReplyPayload(report, report.Length);
+                string name = request.Split(' ')[1];
+                long seq = long.Parse(Regex.Match(request, @"SeqNumber=(\d+)").Groups[1].Value,
+                    System.Globalization.CultureInfo.InvariantCulture);
+                byte[] reply = name == "brightness" ? DeviceReply(seq + 1)
+                    : name == "rotate" ? DeviceReply(seq + 1, """{"reason":"拒绝"}""", "1 400") : null;
+                if (reply != null) control.AcceptReport(reply, reply.Length);
+                return true;
+            }, _ => true);
+            using (control)
+            {
+                Assert(control.Execute("brightness", """{"value":30}""", 100).Ok, "空正文 200 应确认亮度");
+                CommandResult reject = control.Execute("rotate", """{"degree":90}""", 100);
+                Assert(!reject.Ok && reject.StatusCode == 400 && reject.Body.Contains("拒绝")
+                    && reject.Error == Link.ReplyError.ProtocolError, "400 应保留状态和 UTF-8 正文");
+                CommandResult timeout = control.Execute("timeout", """{"value":0}""", 30);
+                Assert(!timeout.Ok && timeout.StatusCode == 0 && timeout.Error == Link.ReplyError.Timeout,
+                    "无回包应分类为超时");
+                Assert(control.PushFrame(new byte[10], false) == ""
+                    && control.Transfer("a.osd", new byte[1], TransferKind.Osd, Proto.OsdFlag, false).TransportBroken,
+                    "实时裸块和文件 ACK 不应共用同一接收队列");
+            }
+        }
+
+        private sealed record FilePush(string Name, TransferKind Kind, byte Flag, byte[] Data);
+        private sealed class SessionLink : IDeviceLink
+        {
+            public const string State = """{"sn":"test-panel","OS":"RTOS","mode":1,"osdState":1,"timeout":0,"realtimeBufSize":16384}""";
+            public ConcurrentQueue<string> Trace { get; } = new();
+            public ConcurrentQueue<FilePush> Files { get; } = new();
+            public ConcurrentQueue<byte[]> Frames { get; } = new();
+            public volatile Func<string, string, CommandResult> Command;
+            public volatile Func<FilePush, TransferResult> FileResult;
+            public bool IsAlive { get; private set; } = true;
+            public string DevicePath => "offline-hid";
+
+            public CommandResult Execute(string cmd, string json, int timeoutMs, bool anyAck = false, string method = "POST")
+            {
+                Trace.Enqueue(method + " " + cmd + " " + json);
+                return Command?.Invoke(cmd, json) ?? Ack(cmd == "conn" ? State : "");
+            }
+
+            public TransferResult Transfer(string fileName, byte[] data, TransferKind kind, byte flag, bool verbose,
+                Action<int, int> onBlockProgress = null, int timeoutOverrideMs = 0)
+            {
+                var file = new FilePush(fileName, kind, flag, data);
+                Trace.Enqueue(kind == TransferKind.Background ? "background" : "HUD");
+                Files.Enqueue(file);
+                return FileResult?.Invoke(file) ?? new TransferResult { Ok = true, Stage = "commit" };
+            }
+
+            public string PushFrame(byte[] data, bool verbose)
+            {
+                Trace.Enqueue("JPEG");
+                Frames.Enqueue(data);
+                return "";
+            }
+
+            public void CancelPending() { }
+            public void Dispose() { IsAlive = false; Trace.Enqueue("close"); }
+        }
+
+        private static CommandResult Ack(string body = "") => new("1 200", body, Link.ReplyError.None);
+        private static CommandResult Reject() => new("1 400", "", Link.ReplyError.ProtocolError);
+        private static void Await(Func<bool> ready, string message, int timeout = 4200) =>
+            Assert(SpinWait.SpinUntil(ready, timeout), message);
+
+        private static string PngFixture(string dir, string name, System.Drawing.Color color)
+        {
+            string path = Path.Combine(dir, name);
+            using var bmp = new Bitmap(64, 32);
+            using (Graphics g = Graphics.FromImage(bmp)) g.Clear(color);
+            File.WriteAllBytes(path, Streamer.EncodePng(bmp));
+            return path;
+        }
+
+        private static Dictionary<string, object> PanelTheme(string id, string path, string text = "")
+        {
+            var widgets = new List<object>();
+            if (text.Length > 0)
+                widgets.Add(new Dictionary<string, object>
+                {
+                    ["type"] = "text",
+                    ["property"] = new List<object> { new Dictionary<string, object>
+                    {
+                        ["content"] = text, ["x"] = 2, ["y"] = 1, ["fontSize"] = 15, ["color"] = "#ffffff"
+                    } }
+                });
+            return new Dictionary<string, object>
+            {
+                ["id"] = id, ["width"] = 64, ["height"] = 32,
+                ["background"] = new Dictionary<string, object> { ["path"] = path },
+                ["osd"] = new Dictionary<string, object> { ["widget"] = widgets }
+            };
+        }
+
+        private static string WriteThemes(string dir, params Dictionary<string, object>[] themes)
+        {
+            string store = Path.Combine(dir, "store.json");
+            File.WriteAllText(store, Json.Write(new Dictionary<string, object>
+            {
+                ["customizationTheme"] = themes.Cast<object>().ToList()
+            }, false));
+            return store;
+        }
+
+        private static void TestTransportThemeCommit()
+        {
+            string dir = Directory.CreateTempSubdirectory("openAigo-txn-").FullName;
+            try
+            {
+                string a = PngFixture(dir, "a.png", System.Drawing.Color.Red);
+                string b = PngFixture(dir, "b.png", System.Drawing.Color.Blue);
+                string store = WriteThemes(dir, PanelTheme("a", a), PanelTheme("b", b),
+                    PanelTheme("none", ""), PanelTheme("missing", Path.Combine(dir, "missing.jpg")));
+                var link = new SessionLink();
+                int modeWrites = 0;
+                link.Command = (cmd, _) => cmd == "conn" ? Ack("""{"sn":"test-panel","OS":"RTOS","mode":0,"timeout":0}""")
+                    : cmd == "mode" && ++modeWrites == 1 ? Reject() : Ack();
+                using var streamer = new Streamer(store, 30, new Metrics(), () => link, TimeSpan.Zero);
+                var progress = new ConcurrentQueue<string>();
+                streamer.OnProgress = p => progress.Enqueue(p.Stage);
+                streamer.ApplyTheme("a");
+                Await(() => streamer.Current == "a" && progress.Contains("done"), "确认背景、mode、HUD 后才提交 A");
+                string[] first = link.Trace.ToArray();
+                Assert(first.SequenceEqual(new[] { "POST conn ", """POST power {"event":"resume"}""",
+                    "background", """POST mode {"value":1}""", """POST mode {"value":1}""", "HUD" }),
+                    "没有预清帧，mode=400 后只重试 mode");
+
+                link.FileResult = push => push.Kind == TransferKind.Background ? new TransferResult { Ok = true, Stage = "commit" }
+                    : new TransferResult { Stage = "commit", Status = "1 200", Unverified = true };
+                streamer.ApplyTheme("b");
+                Await(() => link.Files.Count >= 4 && streamer.LastError?.StartsWith("HUD:", StringComparison.Ordinal) == true,
+                    "图片背景成功后必须补发字节相同的 HUD");
+                Assert(streamer.Current == "a", "空 200 HUD 不得推进 Current");
+                Assert(progress.Count(p => p == "done") == 1, "空 200 HUD 不得报告完成");
+                FilePush[] pushed = link.Files.ToArray();
+                Assert(pushed[2].Kind == TransferKind.Background && pushed[2].Flag == Proto.ImageFlag
+                    && pushed[1].Data.SequenceEqual(pushed[3].Data), "图片态必须补发旧字节相同的当前 HUD");
+                link.FileResult = null;
+                Await(() => streamer.Current == "b", "新 HUD 应快速重试");
+                Assert(link.Files.Count(p => p.Kind == TransferKind.Background) == 2, "HUD 重试不得重新上传背景");
+                Assert(link.Trace.Count(t => t.Contains("POST mode", StringComparison.Ordinal)) == 2, "已确认 mode=1 后不重设");
+
+                int beforeMissing = link.Files.Count;
+                streamer.ApplyTheme("missing");
+                Await(() => streamer.LastError?.StartsWith("background missing:", StringComparison.Ordinal) == true,
+                    "素材路径缺失应报告独立错误");
+                Assert(streamer.Current == "b" && link.Files.Count == beforeMissing, "缺失路径不得被当作空背景");
+                streamer.ApplyTheme("none");
+                Await(() => streamer.Current == "none", "无背景应实际提交黑色背景再提交 HUD");
+                Assert(link.Files.Count(p => p.Kind == TransferKind.Background) == 3, "无背景需要经过真实传输");
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        private static void TestFileFailureAndSupersededSwitch()
+        {
+            string dir = Directory.CreateTempSubdirectory("openAigo-switch-").FullName;
+            try
+            {
+                string a = PngFixture(dir, "a.png", System.Drawing.Color.Red);
+                string b = PngFixture(dir, "b.png", System.Drawing.Color.Blue);
+                string store = WriteThemes(dir, PanelTheme("a", a, "A"), PanelTheme("b", b, "B"),
+                    PanelTheme("c", b, "C"));
+                var link = new SessionLink();
+                using var streamer = new Streamer(store, 30, new Metrics(), () => link, TimeSpan.Zero);
+                var progress = new ConcurrentQueue<string>();
+                streamer.OnProgress = p => progress.Enqueue(p.Stage);
+                streamer.ApplyTheme("a");
+                Await(() => streamer.Current == "a", "A 背景和 HUD 应已确认");
+                link.FileResult = push => push.Kind == TransferKind.Background
+                    ? new TransferResult { Stage = "commit", Unverified = true, Status = "1 200" }
+                    : new TransferResult { Ok = true, Stage = "commit" };
+                streamer.ApplyTheme("b");
+                Await(() => progress.Contains("error"), "背景失败应达到重试上限并报告");
+                Assert(link.Trace.Count(t => t == "background") == 1 + Streamer.MaxBgAttempts
+                    && link.Trace.Count(t => t == "HUD") == 1 && streamer.Current == "a",
+                    "未确认新背景时不能发送或确认 B HUD");
+
+                link.FileResult = push =>
+                {
+                    if (push.Kind == TransferKind.Background) streamer.ApplyTheme("c");
+                    return new TransferResult { Ok = true, Stage = "commit" };
+                };
+                streamer.ApplyTheme("b");
+                Await(() => streamer.Current == "c", "经过的 B 背景确认后应发与之配对的最新版 C HUD");
+                Assert(link.Trace.Count(t => t == "background") == 2 + Streamer.MaxBgAttempts
+                    && link.Trace.Count(t => t == "HUD") == 2, "不得发送被覆盖的 B HUD 或重新上传相同背景");
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        private static void TestPowerAndKeepalive()
+        {
+            string dir = Directory.CreateTempSubdirectory("openAigo-power-").FullName;
+            try
+            {
+                var theme = PanelTheme("a", "", "OLD");
+                string store = WriteThemes(dir, theme);
+                var link = new SessionLink();
+                link.Command = (cmd, body) => cmd == "conn" ? Ack(SessionLink.State)
+                    : cmd == "power" && body.Contains("lock-screen", StringComparison.Ordinal) ? Reject() : Ack();
+                using var streamer = new Streamer(store, 30, new Metrics(), () => link, TimeSpan.Zero);
+                streamer.ApplyTheme("a");
+                Await(() => streamer.Current == "a", "开始推流");
+                int first = link.Files.Count;
+                Assert(!SpinWait.SpinUntil(() => link.Files.Count > first, 450), "timeout=0 不应重发静态 HUD");
+                Assert(streamer.Execute("timeout", """{"value":1}""", 100).Ok, "空 200 接受 timeout");
+                Await(() => link.Files.Count > first, "timeout 改为非零后应按实际周期重发", 1000);
+                Assert(streamer.Execute("timeout", """{"value":0}""", 100).Ok, "timeout 可以热更新回 0");
+                Assert(link.Trace.Count(t => t == "POST conn ") == 1, "控制命令确认后不附带 conn");
+                Assert(Streamer.KeepaliveInterval(0) == TimeSpan.Zero
+                    && Streamer.KeepaliveInterval(1) < TimeSpan.FromSeconds(1)
+                    && Streamer.KeepaliveInterval(60) == TimeSpan.FromSeconds(20), "保活区间应短于实际超时");
+
+                int start = link.Trace.Count;
+                Task<CommandResult> sleep = streamer.SetPausedAsync(PauseReason.SystemSuspend, true);
+                Task<CommandResult> locked = streamer.SetPausedAsync(PauseReason.Lock, true);
+                Task<CommandResult> systemWake = streamer.SetPausedAsync(PauseReason.SystemSuspend, false);
+                Task.WaitAll(sleep, locked, systemWake);
+                Assert(streamer.Paused, "系统唤醒仍应保留锁屏暂停");
+                Assert(link.Trace.Skip(start).SequenceEqual(new[] { """POST power {"event":"suspend"}""",
+                    """POST power {"event":"lock-screen"}""", """POST power {"event":"suspend"}""" }),
+                    "事件应保序尝试锁屏命令并于拒绝时回退");
+                Assert(streamer.SetPausedAsync(PauseReason.Lock, false).GetAwaiter().GetResult().Ok && !streamer.Paused,
+                    "解锁确认后应恢复推流");
+                Assert(link.Trace.Contains("""POST power {"event":"unlock-screen"}"""), "优先发送解锁命令");
+
+                Assert(streamer.SetPausedAsync(PauseReason.Manual, true).GetAwaiter().GetResult().Ok, "手动休眠确认");
+                int paused = link.Files.Count;
+                string draft = PngFixture(dir, "draft.png", System.Drawing.Color.Blue);
+                WriteThemes(dir, PanelTheme("a", draft, "NEW"));
+                streamer.RefreshHud("a");
+                Assert(!SpinWait.SpinUntil(() => link.Files.Count != paused, 150) && streamer.ManuallyPaused,
+                    "HUD 刷新不应解除手动暂停");
+                streamer.SetPausedAsync(PauseReason.Manual, false).GetAwaiter().GetResult();
+                Await(() => link.Files.Count > paused, "确认唤醒后应用新 HUD");
+                Assert(link.Files.Count(p => p.Kind == TransferKind.Background) == 1,
+                    "HUD 刷新应保留已请求的背景");
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        private static void TestRefreshKeepsPendingBackground()
+        {
+            string dir = Directory.CreateTempSubdirectory("openAigo-intents-").FullName;
+            try
+            {
+                string a = PngFixture(dir, "a.png", System.Drawing.Color.Red);
+                string b = PngFixture(dir, "b.png", System.Drawing.Color.Blue);
+                string draft = PngFixture(dir, "draft.png", System.Drawing.Color.Green);
+                string store = WriteThemes(dir, PanelTheme("a", a, "OLD"));
+                var link = new SessionLink();
+                var commits = new ConcurrentQueue<Streamer.ThemeCommit>();
+                using var streamer = new Streamer(store, 30, new Metrics(), () => link, TimeSpan.Zero);
+                streamer.OnThemeCommitted = commits.Enqueue;
+                streamer.ApplyTheme("a");
+                Await(() => commits.Count == 1, "A 的初始版本应已提交");
+                streamer.SetPausedAsync(PauseReason.Manual, true).GetAwaiter().GetResult();
+                streamer.ChangeBackground("a", background: new Dictionary<string, object> { ["path"] = b });
+                WriteThemes(dir, PanelTheme("a", draft, "NEW"));
+                streamer.RefreshHud("a");
+                streamer.SetPausedAsync(PauseReason.Manual, false).GetAwaiter().GetResult();
+                Await(() => commits.Count == 2, "HUD 保存不能吞掉新背景的确认事件");
+                FilePush[] backgrounds = link.Files.Where(p => p.Kind == TransferKind.Background).ToArray();
+                Assert(backgrounds.Length == 2 && backgrounds[1].Data.SequenceEqual(File.ReadAllBytes(b)),
+                    "暂停期间保存的背景草稿不得替换排队的背景更换");
+                Dictionary<string, object> committed = J.Obj(Json.Parse(commits.Last().ThemeJson));
+                Assert(J.Str(J.Get(committed, "background"), "path") == b
+                    && commits.Last().ThemeJson.Contains("NEW", StringComparison.Ordinal), "确认应携带真实发送版本");
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        private static void TestExclusiveRecovery()
+        {
+            foreach (bool recoveryAck in new[] { true, false })
+            foreach (DisplayMode mode in new[] { DisplayMode.Transport, DisplayMode.Realtime })
+            {
+                string dir = Directory.CreateTempSubdirectory("openAigo-recover-").FullName;
+                try
+                {
+                    string store = WriteThemes(dir, PanelTheme("a", ""));
+                    var original = new SessionLink();
+                    var premature = new SessionLink();
+                    var reset = new SessionLink
+                    {
+                        Command = (cmd, _) => cmd == "conn"
+                            ? Ack("""{"sn":"test-panel","OS":"RTOS","mode":0,"osdState":0,"brightness":100,"timeout":60}""")
+                            : Ack()
+                    };
+                    int opens = 0;
+                    using var streamer = new Streamer(store, 30, new Metrics(), () => ++opens switch
+                    {
+                        1 => original, 2 => premature, _ => reset
+                    }, TimeSpan.Zero);
+                    streamer.Mode = mode;
+                    streamer.ApplyTheme("a", "test-panel");
+                    Await(() => streamer.Current == "a", "恢复前主题应已确认");
+                    original.Command = (cmd, _) => cmd == "recovery" ? Reject() : Ack();
+                    Streamer.RecoveryResult rejected = streamer.RecoverAsync("test-panel").GetAwaiter().GetResult();
+                    Assert(!rejected.Confirmed && rejected.Reply.StatusCode == 400 && original.IsAlive
+                        && original.Files.Count == (mode == DisplayMode.Transport ? 2 : 0),
+                        "400 应保留链接和已确认的显示通道");
+                    original.Command = (cmd, _) => cmd == "recovery" && !recoveryAck
+                        ? new CommandResult(null, null, Link.ReplyError.ReadClosed) : Ack();
+                    Task<Streamer.RecoveryResult> recovery = streamer.RecoverAsync("test-panel");
+                    CommandResult concurrent = streamer.Execute("brightness", """{"value":50}""", 100);
+                    Assert(!concurrent.Ok, "恢复期间控制面不得插入");
+                    Await(() => recovery.IsCompleted, "恢复流程应等待重连与画面提交");
+                    Streamer.RecoveryResult completed = recovery.GetAwaiter().GetResult();
+                    Assert(completed.Confirmed && completed.Synchronized && J.Num(completed.State, "mode") == 0,
+                        "收到 ACK 或核验实际设备已重置后均应重新同步");
+                    Assert(premature.Trace.SequenceEqual(new[] { "POST conn ", "close" }), "旧设备状态只能用于重启探测");
+                    string[] expected = mode == DisplayMode.Transport
+                        ? new[] { "POST conn ", """POST power {"event":"resume"}""", "background", """POST mode {"value":1}""", "HUD" }
+                        : new[] { "POST conn ", """POST power {"event":"resume"}""", """STATE all {"heartbeat":1}""",
+                            """POST realtimeDisplay {"enable":true}""", "JPEG" };
+                    Assert(reset.Trace.Take(5).SequenceEqual(expected), "恢复提交必须在新链路重建所选显示通道");
+                    Assert(original.Trace.ToArray().TakeLast(2).SequenceEqual(new[] { """POST recovery {"enable":true}""", "close" }),
+                        "旧链路不应收到 recovery 后续指令");
+                }
+                finally { Directory.Delete(dir, true); }
+            }
+        }
+
+        private static void TestRealtimeSessionAndFallback()
+        {
+            string dir = Directory.CreateTempSubdirectory("openAigo-realtime-").FullName;
+            try
+            {
+                string a = PngFixture(dir, "a.png", System.Drawing.Color.Red);
+                string b = PngFixture(dir, "b.png", System.Drawing.Color.Blue);
+                string video = Path.Combine(dir, "unavailable.mp4");
+                File.WriteAllBytes(video, new byte[] { 1, 2, 3 });
+                string store = WriteThemes(dir, PanelTheme("a", a, "A"), PanelTheme("b", b, "B"),
+                    PanelTheme("video", video));
+                var first = new SessionLink();
+                first.Command = (cmd, _) => Ack(cmd == "conn"
+                    ? """{"sn":"test-panel","mode":1,"timeout":1,"realtimeBufSize":4096}""" : "");
+                var file = new SessionLink();
+                int opens = 0;
+                using var blocked = new ManualResetEventSlim();
+                using var preparing = new ManualResetEventSlim();
+                using var streamer = new Streamer(store, 30, new Metrics(), () => ++opens == 1 ? first : file, TimeSpan.Zero,
+                    (theme, w, h, token) =>
+                    {
+                        string id = J.Str(theme, "id");
+                        if (id == "b") { preparing.Set(); blocked.Wait(token); }
+                        return Backdrop.Load(id == "video" ? PanelTheme("empty", "") : theme, w, h, 12,
+                            allowDownload: false, cancellation: token);
+                    });
+                streamer.Mode = DisplayMode.Realtime;
+                streamer.ApplyTheme("a");
+                Await(() => streamer.Current == "a", "收到实时模式 200 后应推合成首帧");
+                Assert(first.Trace.Take(5).SequenceEqual(new[] { "POST conn ", """POST power {"event":"resume"}""",
+                    """STATE all {"heartbeat":1}""", """POST realtimeDisplay {"enable":true}""", "JPEG" }),
+                    "实时模式应按 1.5.8 顺序初始化");
+                Assert(first.Files.IsEmpty, "实时模式只写 JPEG 裸块");
+                byte[] firstFrame = first.Frames.First();
+
+                streamer.ApplyTheme("b");
+                Assert(preparing.Wait(2000), "后台开始准备 B");
+                int before = first.Frames.Count;
+                Await(() => first.Frames.Count > before, "新素材准备期间应继续维持已提交整帧");
+                Assert(first.Frames.All(frame => frame.SequenceEqual(firstFrame)) && streamer.Current == "a",
+                    "B 未准备好前只能看到 A 的完整帧");
+                blocked.Set();
+                Await(() => streamer.Current == "b", "合成首帧就绪后应切换 B");
+                byte[] secondFrame = first.Frames.Last();
+                Assert(!secondFrame.SequenceEqual(firstFrame) && first.Frames.All(bytes => bytes.Length <= 4096),
+                    "主题切换应提交新 JPEG，且遵守设备缓冲");
+                VerifyComposedJpeg(firstFrame, red: true);
+                VerifyComposedJpeg(secondFrame, red: false);
+                Assert(first.Trace.Count(t => t == """POST realtimeDisplay {"enable":true}""") == 1,
+                    "实时主题切换不重复启用显示页");
+                Assert(Backdrop.SplitJpegFrames(firstFrame.Concat(secondFrame).Concat(new byte[] { 0xff, 0xd8 }).ToArray()).Count == 2,
+                    "预解码缓存只收完整 JPEG");
+
+                streamer.Mode = DisplayMode.Transport;
+                Await(() => file.Files.Any(p => p.Kind == TransferKind.Osd), "热切换应退出实时并在独立链路恢复文件");
+                Assert(first.Trace.Contains("""POST realtimeDisplay {"enable":false}""") && !first.IsAlive, "退出实时后应退役旧 Link");
+                streamer.Mode = DisplayMode.Realtime;
+                streamer.ApplyTheme("video");
+                Await(() => streamer.Current == "video", "没有视频预解码器时应落回板载背景");
+                Assert(file.Files.Any(p => p.Kind == TransferKind.Background && p.Flag == Proto.VideoFlag),
+                    "回退视频背景仍应用文件通道");
+            }
+            finally { Directory.Delete(dir, true); }
+
+            string fallback = Directory.CreateTempSubdirectory("openAigo-fallback-").FullName;
+            try
+            {
+                var link = new SessionLink
+                {
+                    Command = (cmd, _) => cmd == "realtimeDisplay" ? Reject() : Ack(cmd == "conn" ? SessionLink.State : "")
+                };
+                using var streamer = new Streamer(WriteThemes(fallback, PanelTheme("a", "")), 30, new Metrics(), () => link, TimeSpan.Zero);
+                streamer.Mode = DisplayMode.Realtime;
+                streamer.ApplyTheme("a");
+                Await(() => streamer.Current == "a", "设备拒绝实时模式后应优雅回退");
+                Assert(link.Files.Count == 2 && link.Frames.IsEmpty
+                    && link.Trace.Count(t => t.StartsWith("POST realtimeDisplay", StringComparison.Ordinal)) == 1,
+                    "只有明确启用后才发裸块，拒绝不应反复开启");
+            }
+            finally { Directory.Delete(fallback, true); }
+        }
+
+        private static void VerifyComposedJpeg(byte[] bytes, bool red)
+        {
+            using var data = new MemoryStream(bytes);
+            using var image = new Bitmap(data);
+            System.Drawing.Color background = image.GetPixel(62, 30);
+            Assert(image.Width == 64 && image.Height == 32 && (red ? background.R > 220 : background.B > 220),
+                "JPEG 背景颜色与当前主题一致");
+            bool text = false;
+            for (int y = 0; y < 28 && !text; y++)
+                for (int x = 0; x < 24 && !text; x++)
+                    text = image.GetPixel(x, y).G > 150;
+            Assert(text, "JPEG 应同时含该主题的 HUD 像素");
+        }
+
+        private static void TestStreamModeSettingsAndCancel()
+        {
+            Assert(Settings.ParseStreamMode("") == DisplayMode.Realtime
+                && Settings.ParseStreamMode("realtime") == DisplayMode.Realtime
+                && Settings.ParseStreamMode("transport") == DisplayMode.Transport
+                && Settings.StreamModeValue(DisplayMode.Transport) == "transport"
+                && Settings.StreamModeValue(DisplayMode.Realtime) == "realtime", "推流模式持久化值和默认值");
+            EnsureWpfApp();
+            var panel = new SettingPanel();
+            panel.Localize();
+            Assert(panel.FindName("StreamModeField") is SelectField, "设置页应使用普通 SelectField");
+            string viewSource = File.ReadAllText(Path.Combine(RepoRoot(), "src", "OpenAigo.App", "Views", "EditorWindow.Home.cs"));
+            Assert(viewSource.Contains("if (!ChooseBackdrop(active) || !Save(", StringComparison.Ordinal),
+                "取消选择必须短路保存");
         }
 
         private static void TestStartupTaskXmlNoTimeoutNoBatteryKill()
@@ -946,7 +1431,8 @@ namespace OpenAigo.Tests
         private static void TestAppThemeSwitchingAndParity()
         {
             EnsureWpfApp();
-            Assert(AppTheme.Normalize(null) == AppTheme.Purple, "空主题值应归一为官方紫色");
+            Assert(AppTheme.Normalize(null) == AppTheme.BlueWhite, "空主题值应归一为默认蓝白色");
+            Assert(AppTheme.Normalize("PURPLE") == AppTheme.Purple, "PURPLE 应归一为 purple");
             Assert(AppTheme.Normalize("BLUE-WHITE") == AppTheme.BlueWhite, "BLUE-WHITE 应归一为 blue-white");
             Assert(AppTheme.Normalize("light") == AppTheme.BlueWhite, "light 别名应归一为 blue-white");
 
@@ -980,6 +1466,9 @@ namespace OpenAigo.Tests
                 Assert(navInactive != null && navActive != null && !ReferenceEquals(navInactive, navActive),
                     "蓝白色主题下导航图标应按激活态分别着深蓝/白色");
 
+                string expectedVer = CsprojAppVersion();
+                Assert(SettingPanel.EditorVersion == "v" + AppInstaller.AppVersion && AppInstaller.AppVersion == expectedVer,
+                    "设置页版本号必须与程序集版本 " + expectedVer + " 同源，实际: " + SettingPanel.EditorVersion);
                 SettingPanel sp = new SettingPanel();
                 sp.Localize();
                 var themeField = sp.FindName("ThemeField") as SelectField;
@@ -993,7 +1482,7 @@ namespace OpenAigo.Tests
             finally
             {
                 Settings.UiTheme = prevTheme;
-                AppTheme.Apply(AppTheme.Purple);
+                AppTheme.Apply(prevTheme);
             }
         }
 
@@ -1116,19 +1605,29 @@ namespace OpenAigo.Tests
                 Assert(cliUn.Uninstall && cliUn.Quiet && cliUn.DeleteData && !cliUn.Install,
                     "--uninstall 相关命令行开关解析不正确");
 
-                // 6. SettingPanel 必须包含独立按钮+状态说明（自启与安装管理），InstallDialog XAML 实例化无异常
+                // 6. SettingPanel 统一使用 SelectField 自启开关、独立安装按钮与独立官方主题导入行；InstallDialog 极简无冗余小字
+                string expectedVer = CsprojAppVersion();
+                Assert(SettingPanel.EditorVersion == "v" + AppInstaller.AppVersion && AppInstaller.AppVersion == expectedVer,
+                    "设置页版本号必须与程序集版本 " + expectedVer + " 同源，实际: " + SettingPanel.EditorVersion);
                 SettingPanel sp = new SettingPanel();
                 sp.Localize();
-                Assert(sp.FindName("StartupButton") is Button && sp.FindName("StartupNote") is TextBlock,
-                    "SettingPanel 开机自启动应使用独立按钮 StartupButton 与状态说明 StartupNote");
-                Assert(sp.FindName("InstallButton") is Button && sp.FindName("InstallNote") is TextBlock,
-                    "SettingPanel 必须包含 InstallButton 与 InstallNote");
-                Assert(sp.FindName("ImportOfficialButton") is Button,
-                    "SettingPanel 必须包含 ImportOfficialButton 按钮");
+                Assert(sp.FindName("StartupField") is SelectField,
+                    "SettingPanel 开机自启动应使用与其它开关一致的 SelectField");
+                Assert(sp.FindName("StartupNote") == null && sp.FindName("InstallNote") == null,
+                    "SettingPanel 不应保留冗余 11px 状态小字");
+                Assert(sp.FindName("InstallButton") is Button && sp.FindName("ImportOfficialButton") is Button,
+                    "SettingPanel 必须包含 InstallButton 与独立官方主题导入按钮 ImportOfficialButton");
                 InstallDialog dlg = new InstallDialog();
-                Assert(dlg.FindName("Option1Check") is CheckBox && dlg.FindName("Option3Check") is CheckBox
-                    && dlg.FindName("PrimaryButton") is Button,
-                    "InstallDialog XAML 必须正常实例化");
+                Assert(dlg.FindName("BodyText") == null,
+                    "InstallDialog 应彻底移除多余正文小字");
+                Assert(dlg.FindName("Option1Check") is CheckBox && dlg.FindName("Option2Check") is CheckBox
+                    && dlg.FindName("Option3Check") is CheckBox && dlg.FindName("PrimaryButton") is Button,
+                    "InstallDialog XAML 必须包含开始菜单、桌面快捷方式、开机自启三个选项并正常实例化");
+                InstallOptions defOpts = new InstallOptions();
+                Assert(defOpts.CreateStartMenuShortcut && !defOpts.CreateDesktopShortcut,
+                    "默认安装选项应选中开始菜单快捷方式且不选桌面快捷方式");
+                InstallOptions updateOpts = new InstallOptions { PreserveExistingOptions = true };
+                Assert(updateOpts.PreserveExistingOptions, "更新安装选项应支持沿用现有快捷方式与自启配置");
             }
             finally
             {
@@ -1302,15 +1801,23 @@ namespace OpenAigo.Tests
             }
         }
 
+        private static string CsprojAppVersion()
+        {
+            string csproj = File.ReadAllText(Path.Combine(RepoRoot(), "src", "OpenAigo.App", "OpenAigo.App.csproj"));
+            Match m = Regex.Match(csproj, @"<Version>([^<]+)</Version>");
+            Assert(m.Success, "OpenAigo.App.csproj 必须声明 <Version>");
+            return m.Groups[1].Value.Trim();
+        }
+
         private static string RepoRoot()
         {
             string dir = AppDomain.CurrentDomain.BaseDirectory;
-            for (int i = 0; i < 6 && !string.IsNullOrEmpty(dir); i++)
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
             {
                 if (File.Exists(Path.Combine(dir, "OpenAigo.slnx"))) return dir;
                 dir = Path.GetDirectoryName(dir);
             }
-            return @"d:\Tools\openAigo";
+            return Environment.CurrentDirectory;
         }
     }
 }

@@ -30,7 +30,7 @@ namespace OpenAigo.App
         /// </summary>
         public void ImportOfficialToCurrentStore(Action<MigrationResult> onCompleted = null)
         {
-            if (_dirty && !Save(true))
+            if (_dirty && !Save())
             {
                 if (onCompleted != null) onCompleted(null);
                 return;
@@ -247,9 +247,6 @@ namespace OpenAigo.App
         }
 
         private bool _exitPrepared;
-        private readonly object _powerStateLock = new object();
-        private bool _pausedByLock;
-        private bool _pausedByPower;
 
         /// <summary>进程退出或系统关机时的幂等清理（即使 --tray 启动从未 Show 过主窗口也能安全释放资源）。</summary>
         public void PrepareExit()
@@ -279,78 +276,27 @@ namespace OpenAigo.App
 
         private void OnSessionSwitch(object sender, Microsoft.Win32.SessionSwitchEventArgs e)
         {
-            if (!Settings.LockWindowTurnOffScreen) return;
-            bool isLock = e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock;
-            bool isUnlock = e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock;
-            if (!isLock && !isUnlock) return;
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate
-            {
-                // 串行化锁屏/解锁顺序，避免快速锁屏解锁导致 suspend 晚于 resume 覆盖黑屏；
-                // 锁屏时同步暂停推流，防止后台 OSD 帧持续唤醒已休眠面板。
-                lock (_powerStateLock)
-                {
-                    Streamer session = Device.Session;
-                    bool ok;
-                    string err;
-                    if (isLock)
-                    {
-                        if (session != null && !session.Paused)
-                        {
-                            session.Pause();
-                            _pausedByLock = true;
-                        }
-                        Ctl.Send(new string[] { "power=suspend" }, out ok, out err);
-                    }
-                    else
-                    {
-                        Ctl.Send(new string[] { "power=resume" }, out ok, out err);
-                        if (_pausedByLock)
-                        {
-                            _pausedByLock = false;
-                            if (session != null && !_pausedByPower) session.Resume();
-                        }
-                    }
-                }
-            });
+            if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) Device.SetLocked(true);
+            else if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) Device.SetLocked(false);
         }
 
         private void OnPowerModeChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
         {
-            bool isSuspend = e.Mode == Microsoft.Win32.PowerModes.Suspend;
-            bool isResume = e.Mode == Microsoft.Win32.PowerModes.Resume;
-            if (!isSuspend && !isResume) return;
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate
-            {
-                lock (_powerStateLock)
-                {
-                    Streamer session = Device.Session;
-                    if (isSuspend)
-                    {
-                        if (session != null && !session.Paused)
-                        {
-                            session.Pause();
-                            _pausedByPower = true;
-                        }
-                    }
-                    else
-                    {
-                        if (session != null)
-                        {
-                            session.NotifyPowerResume();
-                            if (_pausedByPower)
-                            {
-                                _pausedByPower = false;
-                                if (!_pausedByLock) session.Resume();
-                            }
-                        }
-                    }
-                }
-            });
+            if (e.Mode == Microsoft.Win32.PowerModes.Suspend) Device.SetSystemSuspended(true);
+            else if (e.Mode == Microsoft.Win32.PowerModes.Resume) Device.SetSystemSuspended(false);
+        }
+
+        private void SyncToastOffset()
+        {
+            if (Status == null) return;
+            bool pushVisible = PushProgressHost != null && PushProgressHost.Visibility == Visibility.Visible;
+            Status.Margin = pushVisible ? new Thickness(0, 38, 0, 0) : new Thickness(0, 12, 0, 0);
         }
 
         private void ShowToast(string message, int seconds = 3)
         {
             if (StatusText == null) return;
+            SyncToastOffset();
             StatusText.Text = message ?? "";
             if (_toastTimer == null)
             {
@@ -391,7 +337,8 @@ namespace OpenAigo.App
         {
             _metrics.Now = DateTime.Now;
             // 推流循环在跑时会按 1 Hz 给共享 Metrics 采样图表；只有未推流/暂停时才由界面定时器补采。
-            if (Device.Session == null || Device.Session.Paused) PushChartSamples();
+            Streamer session = Device.Session;
+            if (session == null || !session.HasRequestedTheme || session.Paused) PushChartSamples();
             bool sessionConn = Device.Session != null && Device.Session.Connected;
             if (sessionConn != _lastSessionConnected)
             {
@@ -509,6 +456,7 @@ namespace OpenAigo.App
             // 文档只有一个属主：接住那一行、它的控件列表和一份新基线。
             _doc.OpenTheme(index);
             if (_theme == null) return;
+            ResetSaveButtonLabel();
             UpdateHistoryButtons();
 
             double w = Math.Max(1, J.Num(_theme, "width", _screenW));

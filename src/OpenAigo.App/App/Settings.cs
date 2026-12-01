@@ -29,8 +29,16 @@ namespace OpenAigo.App
         /// <summary>官方 lockWindowTurnOffScreen：系统锁屏时自动休眠屏幕、解锁时唤醒。</summary>
         public static bool LockWindowTurnOffScreen;
 
-        /// <summary>应用界面主题："purple"（官方紫色）或 "blue-white"（蓝白色）。</summary>
-        public static string UiTheme = AppTheme.Purple;
+        /// <summary>应用界面主题："blue-white"（蓝白色，默认）或 "purple"（官方紫色）。</summary>
+        public static string UiTheme = AppTheme.BlueWhite;
+
+        public static DisplayMode StreamMode = DisplayMode.Realtime;
+
+        public static DisplayMode ParseStreamMode(string value) =>
+            value == "transport" ? DisplayMode.Transport : DisplayMode.Realtime;
+
+        public static string StreamModeValue(DisplayMode mode) =>
+            mode == DisplayMode.Transport ? "transport" : "realtime";
 
         /// <summary>
         /// 官方客户端的 settings.json 早就在这儿了，里面比我们碰的多得多（更新间隔、关闭行为、
@@ -73,6 +81,7 @@ namespace OpenAigo.App
             string unit = J.Str(d, "temperature");
             if (unit.Length == 0) unit = J.Str(d, "tempUnit");
             if (unit.Length > 0) TempUnit = ParseTempUnit(unit);
+            StreamMode = ParseStreamMode(J.Str(d, "streamMode"));
             StartWithWindows = J.Bool(d, "startupWithWindows");
             LockWindowTurnOffScreen = J.Bool(d, "lockWindowTurnOffScreen");
             string close = J.Str(d, "closeAction");
@@ -94,6 +103,7 @@ namespace OpenAigo.App
                 d["startupWithWindows"] = StartWithWindows;
                 d["lockWindowTurnOffScreen"] = LockWindowTurnOffScreen;
                 d["closeAction"] = string.IsNullOrEmpty(CloseAction) ? "MinimizeWithTray" : CloseAction;
+                d["streamMode"] = StreamModeValue(StreamMode);
                 d["uiTheme"] = AppTheme.Normalize(UiTheme);
                 string tmp = PathFile + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp";
                 File.WriteAllText(tmp, JsonOut.Write(d), new UTF8Encoding(false));

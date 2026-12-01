@@ -36,16 +36,16 @@ namespace OpenAigo.App
                         ? ""
                         : J.Num(_theme, "width").ToString("0") + "X"
                             + J.Num(_theme, "height").ToString("0");
+                    EnsureDisplaySession();
                     SerialPanel serial = new SerialPanel();
                     serial.Attach(this, _store, dpi,
                         delegate(string sn)
                         {
-                            if (!string.IsNullOrEmpty(sn)) _activeDeviceSn = sn;
                             ShowPage("theme");
                         },
                         FlashFirmware,
                         delegate(string msg) { ShowToast(msg); },
-                        delegate { PersistStoreSilently(); });
+                        PersistDeviceMetadata);
                     serial.Localize();
                     return serial;
                 }
@@ -54,7 +54,8 @@ namespace OpenAigo.App
                 {
                     SettingPanel setting = new SettingPanel();
                     setting.Attach(this, ExportLog, ApplyTempUnit, RefreshLocalization,
-                        RequestPostExitQuit, ImportOfficialToCurrentStore);
+                        RequestPostExitQuit, ImportOfficialToCurrentStore,
+                        delegate(string msg) { ShowToast(msg); });
                     return setting;
                 }
                 if (key == "overview")
@@ -91,42 +92,7 @@ namespace OpenAigo.App
         /// <summary>由 Program 注入：请求优雅退出并在释放所有句柄后启动新安装路径或执行延迟自删。</summary>
         public Action<string, string> RequestPostExitQuit;
 
-        /// <summary>托盘在便携运行态请求开启开机自启时，走统一的系统安装引导并移交到安装目录。</summary>
-        public void PromptInstallForStartup()
-        {
-            string exePath = Environment.ProcessPath;
-            InstallState state = AppInstaller.GetState(exePath);
-            if (state == InstallState.RunningInstalled) return;
-            if (!AppInstaller.IsSingleFileExecutable(exePath))
-            {
-                Ui.Message(this, Lang.T("install.startupPromptTitle"),
-                    Lang.T("install.errStartupRequiresInstall"));
-                return;
-            }
-            InstallOptions opts = InstallDialog.ShowPortableStartupInstall(
-                this, state == InstallState.PortableWithExistingInstall);
-            if (opts == null) return;
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate
-            {
-                InstallResult res = AppInstaller.Install(exePath, opts, stopExistingInstance: false);
-                Dispatcher.BeginInvoke(new Action(delegate
-                {
-                    if (!res.Success)
-                    {
-                        Ui.Message(this, Lang.T("install.title"),
-                            res.Error ?? Lang.T("install.errInstallFailed"));
-                        return;
-                    }
-                    if (!string.IsNullOrEmpty(res.Warning))
-                        Ui.Message(this, Lang.T("theme.tips"),
-                            Lang.T("install.startupWarnPrefix") + res.Warning);
-                    if (RequestPostExitQuit != null)
-                        RequestPostExitQuit(res.InstalledExePath, null);
-                }));
-            });
-        }
-
-        /// <summary>托盘菜单或启动巡检改动自启状态后，同步刷新已打开的设置页下拉框。</summary>
+        /// <summary>托盘菜单或启动巡检改动自启状态后，同步刷新已打开的设置页开关。</summary>
         public void RefreshStartupSetting()
         {
             UIElement page;

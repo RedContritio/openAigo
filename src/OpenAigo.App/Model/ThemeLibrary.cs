@@ -356,7 +356,7 @@ namespace OpenAigo.App
         /// 并将随包附带的背景素材自动导入素材库、回写 background.path。
         /// </summary>
         public static int ImportZip(string zipPath, Dictionary<string, object> store,
-                                    List<object> targetThemes, out string error)
+                                    List<object> targetThemes, out string error, string mediaRoot = null)
         {
             error = null;
             if (string.IsNullOrEmpty(zipPath) || !File.Exists(zipPath))
@@ -465,7 +465,7 @@ namespace OpenAigo.App
                         string ratio = J.Str(t, "ratio", RatioFor((int)Math.Round(J.Num(t, "width", 1920)),
                             (int)Math.Round(J.Num(t, "height", 462))));
                         string mediaErr;
-                        MediaEntry imported = MediaLib.Import(store, chosen, dpi, ratio, out mediaErr);
+                        MediaEntry imported = MediaLib.Import(store, chosen, dpi, ratio, out mediaErr, mediaRoot);
                         if (imported != null)
                         {
                             bg["path"] = imported.Path;
@@ -541,12 +541,26 @@ namespace OpenAigo.App
             string bg = J.Str(J.Get(theme, "background"), "path");
 
             Dictionary<string, object> devices = J.Get(store, "devicesInfo");
+            if (devices == null && !string.IsNullOrEmpty(targetSn))
+            {
+                devices = new Dictionary<string, object>();
+                store["devicesInfo"] = devices;
+            }
             if (devices != null)
             {
                 Dictionary<string, object> targetDev = null;
-                if (!string.IsNullOrEmpty(targetSn) && devices.ContainsKey(targetSn))
-                    targetDev = J.Obj(devices[targetSn]);
-                if (targetDev == null)
+                if (!string.IsNullOrEmpty(targetSn))
+                {
+                    targetDev = J.Get(devices, targetSn);
+                    if (targetDev == null)
+                    {
+                        targetDev = new Dictionary<string, object>();
+                        targetDev["dpi"] = J.Num(theme, "width", 1920).ToString("0") + "X"
+                            + J.Num(theme, "height", 462).ToString("0");
+                        devices[targetSn] = targetDev;
+                    }
+                }
+                else
                 {
                     foreach (KeyValuePair<string, object> kv in devices)
                     {

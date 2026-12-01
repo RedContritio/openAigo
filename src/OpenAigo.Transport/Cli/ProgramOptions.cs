@@ -43,7 +43,7 @@ namespace OpenAigo.Transport
         /// <summary>"transport" or "realtime".</summary>
         public string Mode = "transport";
 
-        public byte PushFlag = 0x01;
+        public byte? PushFlag;
         public bool SendPower;
         public int Warmup;
         public readonly Metrics Metrics = new Metrics();

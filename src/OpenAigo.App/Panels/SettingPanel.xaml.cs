@@ -1,10 +1,8 @@
-// SettingPanel —— 官方的 设置 页（路由 /setting）。
-//
-// 版式取自 Index-5b149d1b.css（组件作用域 data-v-f2168b96）和 Index-93b35d9b.js 里的渲染
-// 函数。页面骨架在 SettingPanel.xaml；这个文件只负责填那六行、转发两个按钮。
+// SettingPanel —— 设置页（路由 /setting）。
 
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 
 using OpenAigo.Core;
@@ -14,11 +12,11 @@ using OpenAigo.Transport;
 
 namespace OpenAigo.App
 {
-    /// <summary>设置页：语言、温标、开机自启、日志、版本、锁屏熄屏。</summary>
+    /// <summary>设置页：语言、界面主题、温标、开机自启、系统安装、官方主题导入、日志、版本、锁屏熄屏。</summary>
     public partial class SettingPanel : System.Windows.Controls.UserControl
     {
-        /// <summary>显示在「软件版本」旁边，与官方 Index-93b35d9b.js 保持一致。</summary>
-        public const string EditorVersion = "V1.3.10";
+        /// <summary>显示在「软件版本」旁边，与程序集/系统安装版本号同源。</summary>
+        public static string EditorVersion { get { return "v" + AppInstaller.AppVersion; } }
 
         /// <summary>语言标识，顺序与语言下拉的选项一致。</summary>
         private static readonly string[] LangLocales = new string[]
@@ -32,6 +30,7 @@ namespace OpenAigo.App
         private Action _languageChanged;
         private Action<string, string> _requestPostExitQuit;
         private Action<Action<MigrationResult>> _importOfficial;
+        private Action<string> _notify;
         private int _startupGen;
         private bool _startupBusy;
         private bool _installBusy;
@@ -41,11 +40,12 @@ namespace OpenAigo.App
             InitializeComponent();
         }
 
-        /// <summary>把页面接到它的窗口、「导出日志」、温标变更、语言变更、退出移交与官方导入回调上。</summary>
+        /// <summary>把页面接到它的窗口、「导出日志」、温标变更、语言变更、退出移交、官方导入与轻提示回调上。</summary>
         public void Attach(Window owner, Action<Window> exportLog,
             Action<string> tempUnitChanged = null, Action languageChanged = null,
             Action<string, string> requestPostExitQuit = null,
-            Action<Action<MigrationResult>> importOfficial = null)
+            Action<Action<MigrationResult>> importOfficial = null,
+            Action<string> notify = null)
         {
             _owner = owner;
             _exportLog = exportLog;
@@ -53,6 +53,7 @@ namespace OpenAigo.App
             _languageChanged = languageChanged;
             _requestPostExitQuit = requestPostExitQuit;
             _importOfficial = importOfficial;
+            _notify = notify;
             BuildRows();
             int gen = ++_startupGen;
             // 后台核对 Windows 任务计划程序中 \OpenAigo 真实启用态与配置健康度（旧版 72h/电池限制自动升级），
@@ -86,69 +87,51 @@ namespace OpenAigo.App
             LangLabel.Text = Lang.T("setting.lang");
             ThemeLabel.Text = Lang.T("setting.uiTheme");
             UnitLabel.Text = Lang.T("setting.tempUnit");
+            StreamModeLabel.Text = Lang.T("setting.streamMode");
             StartupLabel.Text = Lang.T("setting.startup");
             InstallLabel.Text = Lang.T("setting.install");
+            OfficialImportLabel.Text = Lang.T("setting.officialThemes");
             LogLabel.Text = Lang.T("setting.log");
             VersionLabel.Text = Lang.T("setting.appVersion");
             LockLabel.Text = Lang.T("setting.lockWindowTurnOffScreen");
             ExportButton.Content = Lang.T("setting.export");
             LatestButton.Content = Lang.T("setting.getLatest");
-            VersionNote.Text = Lang.T("setting.version") + "：" + EditorVersion;
+            VersionNote.Text = EditorVersion;
             RefreshStartupUi();
             RefreshInstallUi();
             RefreshThemeOptions();
+            StreamModeField.Configure(new[] { Lang.T("setting.streamRealtime"), Lang.T("setting.streamTransport") },
+                null, Settings.StreamMode == DisplayMode.Realtime ? 0 : 1, delegate(int index)
+                {
+                    Settings.StreamMode = index == 0 ? DisplayMode.Realtime : DisplayMode.Transport;
+                    if (Device.Session is Streamer session) session.Mode = Settings.StreamMode;
+                    Settings.Save();
+                });
             RefreshSwitchOptions();
         }
 
         private void RefreshStartupUi()
         {
-            InstallState state = AppInstaller.GetState(Environment.ProcessPath);
-            if (state == InstallState.RunningInstalled)
-            {
-                StartupNote.Text = Lang.T(Settings.StartWithWindows ? "install.startupOn" : "install.startupOff");
-                StartupButton.Content = Lang.T(Settings.StartWithWindows
-                    ? "install.btnDisableStartup"
-                    : "install.btnEnableStartup");
-            }
-            else if (state == InstallState.PortableWithExistingInstall)
-            {
-                StartupNote.Text = Lang.T(Settings.StartWithWindows
-                    ? "install.startupInstalledOn"
-                    : "install.startupInstalledOff");
-                StartupButton.Content = Lang.T(Settings.StartWithWindows
-                    ? "install.btnDisableStartup"
-                    : "install.btnUpdateAndStartup");
-            }
-            else
-            {
-                StartupNote.Text = Lang.T("install.startupNeedInstall");
-                StartupButton.Content = Lang.T("install.btnInstallAndStartup");
-            }
-            StartupButton.IsEnabled = !_startupBusy && !_installBusy;
+            string[] switches = new string[] { Lang.T("setting.open"), Lang.T("setting.close") };
+            bool enabled = Settings.StartWithWindows && File.Exists(AppInstaller.DefaultInstalledExePath);
+            StartupField.Configure(switches, null, enabled ? 0 : 1, OnStartupSelectionChanged);
+            StartupField.IsEnabled = !_startupBusy && !_installBusy;
         }
 
         private void RefreshInstallUi()
         {
             InstallState state = AppInstaller.GetState(Environment.ProcessPath);
             if (state == InstallState.RunningInstalled)
-            {
-                InstallNote.Text = Lang.T("install.stateInstalled") + " (" + AppInstaller.DefaultInstallDir + ")";
                 InstallButton.Content = Lang.T("install.btnUninstall");
-            }
             else if (state == InstallState.PortableWithExistingInstall)
-            {
-                InstallNote.Text = Lang.T("install.statePortableWithExisting");
                 InstallButton.Content = Lang.T("install.btnUpdate");
-            }
             else
-            {
-                InstallNote.Text = Lang.T("install.statePortable");
                 InstallButton.Content = Lang.T("install.btnInstall");
-            }
             InstallButton.IsEnabled = !_installBusy;
+
             bool hasOfficial = OfficialMigrator.HasOfficialStore();
-            ImportOfficialButton.Content = Lang.T("install.btnImportOfficial");
-            ImportOfficialButton.Visibility = hasOfficial ? Visibility.Visible : Visibility.Collapsed;
+            OfficialImportRow.Visibility = hasOfficial ? Visibility.Visible : Visibility.Collapsed;
+            ImportOfficialButton.Content = Lang.T("setting.import");
             ImportOfficialButton.IsEnabled = !_installBusy;
         }
 
@@ -157,7 +140,7 @@ namespace OpenAigo.App
             if (_installBusy) return;
             _installBusy = true;
             RefreshInstallUi();
-            StartupButton.IsEnabled = false;
+            StartupField.IsEnabled = false;
 
             Action<MigrationResult> finish = delegate(MigrationResult res)
             {
@@ -170,9 +153,9 @@ namespace OpenAigo.App
                     Ui.Message(_owner, Lang.T("theme.tips"), res.Error ?? Lang.T("install.errOfficialInvalid"));
                     return;
                 }
-                string summary = string.Format(Lang.T("install.importOfficialDone"),
-                    res.ImportedThemes, res.CopiedMedia, res.SkippedThemes);
-                Ui.Message(_owner, Lang.T("theme.tips"), summary);
+                string summary = Editor.FormatOfficialImportMessage(res);
+                if (_notify != null) _notify(summary);
+                else Ui.Message(_owner, Lang.T("theme.tips"), summary);
             };
 
             if (_importOfficial != null)
@@ -192,13 +175,13 @@ namespace OpenAigo.App
         {
             string[] themes = new string[]
             {
-                Lang.T("setting.themePurple"),
-                Lang.T("setting.themeBlueWhite")
+                Lang.T("setting.themeBlueWhite"),
+                Lang.T("setting.themePurple")
             };
-            int active = AppTheme.Normalize(Settings.UiTheme) == AppTheme.BlueWhite ? 1 : 0;
+            int active = AppTheme.Normalize(Settings.UiTheme) == AppTheme.Purple ? 1 : 0;
             ThemeField.Configure(themes, null, active, delegate(int i)
             {
-                string next = i == 1 ? AppTheme.BlueWhite : AppTheme.Purple;
+                string next = i == 1 ? AppTheme.Purple : AppTheme.BlueWhite;
                 Settings.UiTheme = next;
                 Settings.Save();
                 AppTheme.Apply(next);
@@ -211,37 +194,32 @@ namespace OpenAigo.App
             LockField.Configure(switches, null, Settings.LockWindowTurnOffScreen ? 0 : 1, delegate(int i)
             {
                 Settings.LockWindowTurnOffScreen = i == 0;
+                Device.UpdateLockPolicy();
                 Settings.Save();
             });
         }
 
-        private void OnToggleStartup(object sender, RoutedEventArgs e)
+        private void OnStartupSelectionChanged(int index)
         {
-            if (_startupBusy || _installBusy) return;
-            string exePath = Environment.ProcessPath;
-            InstallState state = AppInstaller.GetState(exePath);
-            bool desired = !Settings.StartWithWindows;
+            if (_startupBusy || _installBusy) { RefreshStartupUi(); return; }
+            bool desired = index == 0;
+            string targetExe = AppInstaller.DefaultInstalledExePath;
 
-            // 便携未安装时即使内存标志异常，也统一引导安装；不提供从当前路径自启。
-            if (state == InstallState.PortableNotInstalled || desired && state != InstallState.RunningInstalled)
+            // 开机自启只绑定固定系统安装路径；未安装时直接报错并回退为关闭。
+            if (desired && !File.Exists(targetExe))
             {
-                if (!AppInstaller.IsSingleFileExecutable(exePath))
-                {
-                    Ui.Message(_owner, Lang.T("install.startupPromptTitle"),
-                        Lang.T("install.errStartupRequiresInstall"));
-                    return;
-                }
-                InstallOptions opts = InstallDialog.ShowPortableStartupInstall(
-                    _owner, state == InstallState.PortableWithExistingInstall);
-                if (opts != null) ExecuteInstall(opts);
+                Settings.StartWithWindows = false;
+                RefreshStartupUi();
+                Ui.Message(_owner, Lang.T("theme.tips"), Lang.T("install.errStartupNotInstalled"));
                 return;
             }
+
+            if (desired == Settings.StartWithWindows) return;
 
             bool previous = Settings.StartWithWindows;
             int gen = ++_startupGen;
             _startupBusy = true;
-            StartupButton.IsEnabled = false;
-            string targetExe = AppInstaller.DefaultInstalledExePath;
+            StartupField.IsEnabled = false;
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 string error;
@@ -269,8 +247,6 @@ namespace OpenAigo.App
         {
             Localize();
 
-            // 官方四种 locale，语言列表由 settings().languageOptions() 下发；这里直接用
-            // LangTable 里的四种，改完立刻切。
             string[] langs = new string[]
             {
                 Lang.LocaleName(Lang.ZhCn), Lang.LocaleName(Lang.En),
@@ -321,7 +297,6 @@ namespace OpenAigo.App
                                 res.Error ?? Lang.T("install.errUninstallFailed"));
                             return;
                         }
-                        Ui.Message(_owner, Lang.T("install.uninstallTitle"), Lang.T("install.uninstallDone"));
                         string delDir = res.NeedsDeferredSelfDelete ? res.DeferredDeleteDir : null;
                         if (_requestPostExitQuit != null)
                         {
@@ -358,7 +333,7 @@ namespace OpenAigo.App
             if (_installBusy) return;
             _installBusy = true;
             InstallButton.IsEnabled = false;
-            StartupButton.IsEnabled = false;
+            StartupField.IsEnabled = false;
             string exePath = Environment.ProcessPath;
 
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
@@ -382,14 +357,7 @@ namespace OpenAigo.App
                             Lang.T("install.startupWarnPrefix") + res.Warning);
 
                     if (_requestPostExitQuit != null)
-                    {
                         _requestPostExitQuit(res.InstalledExePath, null);
-                    }
-                    else
-                    {
-                        Ui.Message(_owner, Lang.T("install.title"),
-                            Lang.T("install.installDone") + "\n" + res.InstalledExePath);
-                    }
                 }));
             });
         }

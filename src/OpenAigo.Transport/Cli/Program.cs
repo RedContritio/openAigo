@@ -173,7 +173,7 @@ namespace OpenAigo.Transport
         {
             using (Streamer s = new Streamer(o.Store, o.Fps))
             {
-                s.SetTheme(o.RunTheme);
+                s.ApplyTheme(o.RunTheme);
                 Console.WriteLine("run    : " + o.RunTheme + " (ctrl+c to stop)");
                 while (true)
                 {

@@ -175,10 +175,10 @@ namespace OpenAigo.Tests
         private static void TestTransferDeclareStateMachine()
         {
             TransferResult fail;
-            Assert(Link.AcceptDeclare("{}", "1 200", Link.ReplyError.None, true, out fail),
-                "200 应接受宣告");
-            Assert(Link.AcceptDeclare("", "1 200", Link.ReplyError.None, true, out fail),
-                "200 空正文应接受宣告");
+            Assert(Link.AcceptDeclare("""{"state":"success"}""", "1 200", Link.ReplyError.None, true, out fail),
+                "200 与明确 success 应接受宣告");
+            Assert(!Link.AcceptDeclare("", "1 200", Link.ReplyError.None, true, out fail) && fail.Unverified,
+                "200 空正文应判为未确认并中止声明");
 
             Assert(!Link.AcceptDeclare(null, null, Link.ReplyError.Timeout, true, out fail),
                 "超时必须中止宣告");
@@ -944,7 +944,6 @@ namespace OpenAigo.Tests
         {
             string tempDir = Path.Combine(Path.GetTempPath(), "openAigo-zip-test-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
-            string importedMediaPath = null;
             try
             {
                 string bgPng = Path.Combine(tempDir, "bg-sample.png");
@@ -968,20 +967,20 @@ namespace OpenAigo.Tests
                 Dictionary<string, object> store = new Dictionary<string, object>();
                 List<object> dstThemes = new List<object>();
                 string err;
-                int added = OpenAigo.App.ThemeLibrary.ImportZip(zipPath, store, dstThemes, out err);
+                string mediaRoot = Path.Combine(tempDir, "media");
+                int added = OpenAigo.App.ThemeLibrary.ImportZip(zipPath, store, dstThemes, out err, mediaRoot);
                 Assert(added == 1 && err == null, "ZIP 应导入 1 个主题，错误=" + err);
                 Dictionary<string, object> got = J.Obj(dstThemes[0]);
                 Assert(J.Str(got, "name") == "测试主题包", "主题名应保留");
                 Assert(J.Str(got, "id") != J.Str(t, "id"), "导入后应分配新 ID");
-                importedMediaPath = J.Str(J.Get(got, "background"), "path");
+                string importedMediaPath = J.Str(J.Get(got, "background"), "path");
                 Assert(!string.IsNullOrEmpty(importedMediaPath) && File.Exists(importedMediaPath),
                     "随包背景应自动导入并存在");
-                Assert(OpenAigo.App.MediaLib.IsInsideMediaRoot(importedMediaPath),
+                Assert(OpenAigo.App.MediaLib.IsInsideDirectory(importedMediaPath, mediaRoot),
                     "随包背景应落在托管素材目录内");
             }
             finally
             {
-                try { if (importedMediaPath != null && File.Exists(importedMediaPath)) File.Delete(importedMediaPath); } catch (Exception) { }
                 try { Directory.Delete(tempDir, true); } catch (Exception) { }
             }
         }

@@ -276,7 +276,7 @@ namespace OpenAigo.App
         /// %APPDATA%\aigo\media\media\&lt;dpi&gt; 下，不放进安装目录——那里可能就在 Program Files 里。
         /// </summary>
         public static MediaEntry Import(Dictionary<string, object> store, string file,
-                                        string dpi, string ratio, out string error)
+                                        string dpi, string ratio, out string error, string mediaRoot = null)
         {
             error = null;
             string kind = KindOf(file);
@@ -286,7 +286,7 @@ namespace OpenAigo.App
             {
                 string normDpi = SanitizeDpiToken(dpi);
                 string normRatio = string.IsNullOrEmpty(ratio) ? "320:77" : ratio.Trim();
-                string mediaRoot = System.IO.Path.Combine(AppDataRoot(), "media");
+                mediaRoot ??= System.IO.Path.Combine(AppDataRoot(), "media");
                 string dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(mediaRoot, normDpi));
                 if (!IsInsideDirectory(dir, mediaRoot))
                 {

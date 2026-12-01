@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -14,6 +15,7 @@ using OpenAigo.Core;
 using OpenAigo.Hardware;
 using OpenAigo.Render;
 using OpenAigo.Transport;
+using DeviceControl = OpenAigo.Transport.Control;
 
 namespace OpenAigo.App
 {
@@ -26,9 +28,10 @@ namespace OpenAigo.App
         private Action<string> _editTheme;
         private Action _flashFirmware;
         private Action<string> _notify;
-        private Action _persistStore;
+        private Action<string, Dictionary<string, object>> _persistStore;
         private bool? _usbPresent;
         private string _liveSn;
+        private readonly HashSet<string> _busySerials = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<DeviceCardView> _rows = new List<DeviceCardView>();
 
         public SerialPanel()
@@ -42,7 +45,8 @@ namespace OpenAigo.App
 
         /// <summary>把页面接到当前 store 和窗口提供的动作上。</summary>
         public void Attach(Window owner, Dictionary<string, object> store, string fallbackDpi,
-            Action<string> editTheme, Action flashFirmware, Action<string> notify = null, Action persistStore = null)
+            Action<string> editTheme, Action flashFirmware, Action<string> notify = null,
+            Action<string, Dictionary<string, object>> persistStore = null)
         {
             _owner = owner;
             _store = store;
@@ -142,15 +146,14 @@ namespace OpenAigo.App
         {
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
-                bool ok;
-                string error;
-                Dictionary<string, object> state = Ctl.Send(new string[0], out ok, out error);
+                Dictionary<string, object> state = Ctl.ReadState();
                 if (state == null) return;
                 Dispatcher.BeginInvoke(new Action(delegate
                 {
                     if (_usbPresent == false) return;
                     string sn = EnsureLiveDeviceRow(state);
-                    Apply(FindCard(sn), state, false);
+                    DeviceCardView card = FindCard(sn);
+                    if (card?.IsBusy == false) Apply(card, state, false);
                 }));
             });
         }
@@ -162,7 +165,7 @@ namespace OpenAigo.App
                 for (int i = 0; i < _rows.Count; i++)
                     if (string.Equals(_rows[i].Serial, sn, StringComparison.Ordinal)) return _rows[i];
             }
-            return _rows.Count > 0 ? _rows[0] : null;
+            return string.IsNullOrEmpty(sn) && _rows.Count > 0 ? _rows[0] : null;
         }
 
         /// <summary>按实时 conn 回包定位或创建当前在线设备的条目，并返回其 SN。</summary>
@@ -175,9 +178,7 @@ namespace OpenAigo.App
                 devices = new Dictionary<string, object>();
                 _store["devicesInfo"] = devices;
             }
-            string sn = J.Str(state, "sn");
-            if (sn.Length == 0) sn = J.Str(state, "serial");
-            if (sn.Length == 0) sn = "AIGO-USB";
+            string sn = DeviceControl.DeviceSerial(state);
             bool created = false;
             if (!devices.ContainsKey(sn))
             {
@@ -193,7 +194,7 @@ namespace OpenAigo.App
             bool changed = !string.Equals(_liveSn, sn, StringComparison.Ordinal);
             _liveSn = sn;
             if (changed || created || _rows.Count == 0) RebuildCards();
-            if (created && _persistStore != null) _persistStore();
+            if (created) _persistStore?.Invoke(sn, J.Get(devices, sn));
             return sn;
         }
 
@@ -201,6 +202,7 @@ namespace OpenAigo.App
         {
             DeviceCardView card = new DeviceCardView();
             card.Serial = sn;
+            card.SetBusy(_busySerials.Contains(sn));
             RotationSpec rotation = RotationSpec.Resolve(dev, _fallbackDpi);
             int storedRotate = (int)J.Num(dev, "waterBlockScreenRotate", rotation.Min);
             card.Show(ProductName(sn, dev), DpiText(dev),
@@ -209,29 +211,13 @@ namespace OpenAigo.App
                 (int)J.Num(dev, "timeout", 60),
                 rotation);
 
-            card.BrightnessChanged += delegate(int v) { Send(card, "brightness", v.ToString(CultureInfo.InvariantCulture), null, null); };
-            card.RotateChanged += delegate(int v)
-            {
-                Send(card, "rotate", card.Rotation.UiToHardware(v).ToString(CultureInfo.InvariantCulture), null, null);
-            };
-            // recovery 会把设备的 osdState/mode 复位成 0，同时标记板载背景失效以便重连后自动补传当前主题背景。
-            card.ResetRequested += delegate
-            {
-                if (Device.Session != null) Device.Session.InvalidateBackground();
-                SendBatch(card, new string[] { "recovery=", "osd=1", "mode=1" }, Lang.T("setting.sendCommand"), false);
-            };
-            card.EditThemeRequested += delegate { if (_editTheme != null) _editTheme(card.Serial); };
-            card.SleepRequested += delegate
-            {
-                if (Device.Session != null) Device.Session.Pause();
-                Send(card, "power", "suspend", Lang.T("setting.sendCommand"), true);
-            };
-            card.AwakeRequested += delegate
-            {
-                if (Device.Session != null) Device.Session.Resume();
-                Send(card, "power", "resume", Lang.T("setting.sendCommand"), false);
-            };
-            card.TimeoutRequested += delegate(int v) { Send(card, "timeout", v.ToString(CultureInfo.InvariantCulture), Lang.T("setting.sendCommand"), null); };
+            card.BrightnessChanged += value => Send(card, "brightness", "brightness", value);
+            card.RotateChanged += value => Send(card, "rotate", "degree", card.Rotation.UiToHardware(value));
+            card.ResetRequested += () => Recover(card);
+            card.EditThemeRequested += () => _editTheme?.Invoke(card.Serial);
+            card.SleepRequested += () => SetManualPower(card, true);
+            card.AwakeRequested += () => SetManualPower(card, false);
+            card.TimeoutRequested += value => Send(card, "timeout", "timeout", value);
             card.FirmwareRequested += delegate { if (_flashFirmware != null) _flashFirmware(); };
 
             _rows.Add(card);
@@ -274,40 +260,70 @@ namespace OpenAigo.App
 
         // ------------------------------------------------------------- 收发
 
-        private void Send(DeviceCardView card, string cmd, string value, string toastMessage, bool? sleepingAfter)
+        private async void Send(DeviceCardView card, string cmd, string stateKey, int value)
         {
-            string set = value == null ? cmd + "=" : cmd + "=" + value;
-            SendBatch(card, new string[] { set }, toastMessage, sleepingAfter);
+            if (card.IsBusy)
+            {
+                RevertCardFromStore(card);
+                return;
+            }
+            string target = card.Serial;
+            if (!Begin(card)) return;
+            CommandResult reply = await Task.Run(() => Ctl.Send(cmd, value.ToString(CultureInfo.InvariantCulture), target));
+            DeviceCardView live = Finish(card);
+            if (live == null) return;
+            if (!reply.Ok) { ReportFailure(live, reply); return; }
+            Apply(live, new Dictionary<string, object> { [stateKey] = (double)value }, true);
         }
 
-        private void SendBatch(DeviceCardView card, string[] sets, string toastMessage, bool? sleepingAfter)
+        private async void SetManualPower(DeviceCardView card, bool sleeping)
         {
-            if (card == null || card.IsBusy) return;
-            string targetSn = card.Serial;
-            card.SetBusy(true);
-            // 放到后台线程执行 HID 收发，避免慢应答或上传背景期间卡死 WPF 界面线程。
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            Streamer session = Device.Session;
+            if (session == null || !Begin(card)) return;
+            CommandResult reply = await session.SetPausedAsync(PauseReason.Manual, sleeping, card.Serial);
+            DeviceCardView live = Finish(card);
+            if (live == null) return;
+            if (!reply.Ok) { ReportFailure(live, reply); return; }
+            live.SetSleeping(sleeping);
+        }
+
+        private async void Recover(DeviceCardView card)
+        {
+            Streamer session = Device.Session;
+            if (session == null || !Begin(card)) return;
+            Streamer.RecoveryResult result = await session.RecoverAsync(card.Serial);
+            DeviceCardView live = Finish(card);
+            if (result.State != null && DeviceControl.DeviceSerial(result.State) == card.Serial)
+                Apply(live, result.State, true);
+            if (!result.Confirmed)
             {
-                bool ok;
-                string error;
-                Dictionary<string, object> after = Ctl.Send(sets, out ok, out error);
-                Dispatcher.BeginInvoke(new Action(delegate
-                {
-                    card.SetBusy(false);
-                    // 命令在途若发生过 Reload/热插拔重建卡片，始终按 SN 找回当前活卡片避免更新孤儿实例。
-                    DeviceCardView liveCard = FindCard(targetSn) ?? card;
-                    if (liveCard != card) liveCard.SetBusy(false);
-                    if (after == null)
-                    {
-                        RevertCardFromStore(liveCard);
-                        Ui.Message(_owner, Lang.T("theme.tips"), error == null ? Lang.T("theme.dialogTitle.reqTimeOut") : error);
-                        return;
-                    }
-                    if (sleepingAfter.HasValue) liveCard.SetSleeping(sleepingAfter.Value);
-                    Apply(liveCard, after, true);
-                    if (!string.IsNullOrEmpty(toastMessage) && _notify != null) _notify(toastMessage);
-                }));
-            });
+                ReportFailure(live, result.Reply);
+                return;
+            }
+            live?.SetSleeping(session.ManuallyPaused);
+            _notify?.Invoke(result.Synchronized ? Lang.T("serial.hasSendResetCode") : Lang.T("serial.resetSyncPending"));
+        }
+
+        private bool Begin(DeviceCardView card)
+        {
+            if (!_busySerials.Add(card.Serial)) return false;
+            card.SetBusy(true);
+            return true;
+        }
+
+        private DeviceCardView Finish(DeviceCardView original)
+        {
+            _busySerials.Remove(original.Serial);
+            original.SetBusy(false);
+            DeviceCardView live = FindCard(original.Serial);
+            live?.SetBusy(false);
+            return live;
+        }
+
+        private void ReportFailure(DeviceCardView card, CommandResult reply)
+        {
+            RevertCardFromStore(card);
+            Ui.Message(_owner, Lang.T("theme.tips"), Ctl.ErrorText(reply));
         }
 
         /// <summary>HID 命令失败/超时时把滑杆与超时选项回滚到 store 中最后一次确认值。</summary>
@@ -328,32 +344,30 @@ namespace OpenAigo.App
         private void Apply(DeviceCardView target, Dictionary<string, object> after, bool persist)
         {
             if (target == null || after == null) return;
-            string replySn = J.Str(after, "sn");
-            if (!string.IsNullOrEmpty(replySn) && !string.Equals(replySn, target.Serial, StringComparison.Ordinal))
+            var changed = new Dictionary<string, object>();
+            if (after.ContainsKey("brightness"))
             {
-                DeviceCardView matched = FindCard(replySn);
-                if (matched != null) target = matched;
+                int brightness = (int)Math.Round(J.Num(after, "brightness", 100));
+                target.Brightness.SetValue(brightness);
+                changed["waterBlockScreenBrightness"] = brightness;
             }
-
-            Dictionary<string, object> devices = J.Get(_store, "devicesInfo");
-            double brightness = J.Num(after, "brightness", 100);
-            int degree = (int)J.Num(after, "degree", 270);
-            int timeout = (int)J.Num(after, "timeout", 60);
-
-            int uiAngle = target.Rotation.HardwareToUi(degree);
-            target.Brightness.SetValue((int)brightness);
-            target.Degree = degree;
-            target.Rotate.SetValue(uiAngle);
-            target.ApplyTimeout(timeout);
-
-            Dictionary<string, object> dev = devices == null ? null : J.Get(devices, target.Serial);
-            if (dev != null)
+            if (after.ContainsKey("degree"))
             {
-                dev["waterBlockScreenBrightness"] = (int)Math.Round(brightness);
-                dev["waterBlockScreenRotate"] = uiAngle;
-                dev["timeout"] = timeout;
-                if (persist && _persistStore != null) _persistStore();
+                target.Degree = (int)J.Num(after, "degree", 270);
+                int uiAngle = target.Rotation.HardwareToUi(target.Degree);
+                target.Rotate.SetValue(uiAngle);
+                changed["waterBlockScreenRotate"] = uiAngle;
             }
+            if (after.ContainsKey("timeout"))
+            {
+                int timeout = (int)J.Num(after, "timeout", 60);
+                target.ApplyTimeout(timeout);
+                changed["timeout"] = timeout;
+            }
+            Dictionary<string, object> dev = J.Get(J.Get(_store, "devicesInfo"), target.Serial);
+            if (dev == null || changed.Count == 0) return;
+            foreach (var field in changed) dev[field.Key] = field.Value;
+            if (persist) _persistStore?.Invoke(target.Serial, changed);
         }
     }
 }

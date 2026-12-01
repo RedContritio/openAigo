@@ -32,6 +32,9 @@ namespace OpenAigo.Transport
                         ? 0 : J.GetArr(J.Get(theme, "osd"), "widget").Count));
 
                 bool realtime = o.Mode == "realtime";
+                bool enteredRealtime = false;
+                int deviceMode = -1;
+                int deviceTimeout = 60;
                 Link link = null;
                 Sensors sensors = null;
                 IDisposable lockSub = null;
@@ -56,37 +59,39 @@ namespace OpenAigo.Transport
                         link.Window = o.Window;
                         Console.WriteLine("device : " + link.DevicePath);
                         LogLine("session: theme=" + J.Str(theme, "id") + " device=" + link.DevicePath);
-                        string st = link.Command("conn", null, 1500);
-                        Console.WriteLine("conn   : " + (st ?? "<no reply>"));
-                        link.Command("power", "{\"event\":\"resume\"}", 300);
-                        // 确保显示层打开：recovery 会把 osdState 复位成 0，不开的话后续帧不会上屏。
-                        if (!realtime) link.Command("osdState", "{\"enable\":true}", 500);
+                        CommandResult conn = link.Execute("conn", null, 1500);
+                        if (!conn.Ok) throw new IOException("conn: " + conn.Message);
+                        Console.WriteLine("conn   : " + conn.Body);
+                        var state = J.Obj(Json.Parse(conn.Body ?? "null"));
+                        deviceMode = (int)J.Num(state, "mode", -1);
+                        deviceTimeout = (int)J.Num(state, "timeout", 60);
+                        CommandResult resume = link.Execute("power", """{"event":"resume"}""", 500);
+                        if (!resume.Ok) throw new IOException("resume: " + resume.Message);
+                        if (!realtime && J.Num(state, "osdState", 1) == 0
+                            && !string.Equals(J.Str(state, "OS"), "RTOS", StringComparison.OrdinalIgnoreCase))
+                        {
+                            CommandResult osd = link.Execute("osdState", """{"enable":true}""", 500);
+                            if (!osd.Ok) throw new IOException("osdState: " + osd.Message);
+                        }
                         if (o.LockSleep) lockSub = HookSessionLock(link, ioLock);
                         if (o.SimulateLock) SimulateLock(link);
                     }
 
-                    // 实时帧是一整幅不透明 JPEG，设备自己那层背景根本透不出来；再上传一份背景
-                    // 只会把第一帧拖住（1.9 MB 的背景从冷启动要传约 80 秒）。
-                    if (o.Background && link != null && !realtime)
+                    if (link != null && !realtime)
                     {
                         lock (ioLock)
                         {
-                            if (o.Warmup > 0) WarmUp(theme, o.Metrics, link, o.Warmup);
-                            Streamer.UploadBackground(theme, link);
+                            if (o.Background && J.Str(J.Get(theme, "background"), "path").Length > 0)
+                            {
+                                if (o.Warmup > 0) WarmUp(theme, o.Metrics, link, o.Warmup);
+                                if (!Streamer.UploadBackground(theme, link)) throw new IOException("background upload failed");
+                            }
+                            if (deviceMode != 1)
+                            {
+                                CommandResult mode = link.Execute("mode", """{"value":1}""", 1000);
+                                if (!mode.Ok) throw new IOException("mode: " + mode.Message);
+                            }
                         }
-                    }
-
-                    // 叠加模式只在背景传完之后发一次：官方会话在 11512 ms 发 `mode {"value":1}`，
-                    // 正好在背景素材 11193 ms 传完之后（protocol.md §5b）。实时会话从不发它
-                    // （protocol.md §7），所以这边也不发。
-                    if (link != null && !realtime)
-                    {
-                        lock (ioLock) link.Command("mode", "{\"value\":1}", 300);
-                    }
-
-                    if (realtime && link != null)
-                    {
-                        lock (ioLock) EnableRealtime(link);
                     }
 
                     // 帧率：`--fps 0`（默认）跟着面板实际撑得住的速度走。
@@ -102,7 +107,12 @@ namespace OpenAigo.Transport
                     }
                     try
                     {
-                        StreamFrames(o, theme, link, ioLock, backdrop, realtime, fps);
+                        if (realtime && link != null)
+                        {
+                            lock (ioLock) EnableRealtime(link);
+                            enteredRealtime = true;
+                        }
+                        StreamFrames(o, theme, link, ioLock, backdrop, realtime, fps, deviceTimeout);
                     }
                     finally
                     {
@@ -113,7 +123,18 @@ namespace OpenAigo.Transport
                 {
                     if (lockSub != null) lockSub.Dispose();
                     if (sensors != null) sensors.Dispose();
-                    if (link != null) { lock (ioLock) link.Dispose(); }
+                    if (link != null)
+                    {
+                        lock (ioLock)
+                        {
+                            try
+                            {
+                                if (enteredRealtime && link.IsAlive)
+                                    link.Execute("realtimeDisplay", """{"enable":false}""", 500);
+                            }
+                            finally { link.Dispose(); }
+                        }
+                    }
                 }
             }
             catch (Exception e)
@@ -151,18 +172,15 @@ namespace OpenAigo.Transport
         /// </summary>
         private static void EnableRealtime(Link link)
         {
-            string beat = link.CommandMethod("STATE", "all", "{\"heartbeat\":1}", 1500, true);
-            Console.WriteLine("state  : " + (link.LastStatus ?? "TIMEOUT") + " " + (beat ?? "<none>"));
-            // realtimeDisplay 把帧直接流进 RAM 缓冲而不是写 flash，所以它不受约 26 KB/s 的文件写入
-            // 上限约束。
-            string r = link.Command("realtimeDisplay", "{\"enable\":true}", 600);
-            Console.WriteLine("realtime: enable -> "
-                + (r == null ? "<fail>" : (r.Length == 0 ? "<ack>" : r)));
+            CommandResult beat = link.Execute("all", """{"heartbeat":1}""", 400, method: "STATE");
+            Console.WriteLine("state  : " + beat.Message);
+            CommandResult enter = link.Execute("realtimeDisplay", """{"enable":true}""", 1000);
+            if (!enter.Ok) throw new IOException("realtimeDisplay: " + enter.Message);
         }
 
         /// <summary>渲染、编码、推送，直到帧数预算用完。</summary>
         private static void StreamFrames(ProgramOptions o, Dictionary<string, object> theme,
-            Link link, object ioLock, Backdrop backdrop, bool realtime, int fps)
+            Link link, object ioLock, Backdrop backdrop, bool realtime, int fps, int deviceTimeout)
         {
             string lastHash = null;
             DateTime lastPushUtc = DateTime.MinValue;
@@ -200,8 +218,8 @@ namespace OpenAigo.Transport
                 }
 
                 // 实时通道每拍必发；传输通道保留去重但带保活，防止静态主题 60 秒后触发设备息屏。
-                bool stale = lastPushUtc == DateTime.MinValue
-                    || (DateTime.UtcNow - lastPushUtc).TotalSeconds >= Streamer.KeepaliveSeconds;
+                TimeSpan interval = Streamer.KeepaliveInterval(deviceTimeout);
+                bool stale = interval > TimeSpan.Zero && DateTime.UtcNow - lastPushUtc >= interval;
                 if (!realtime && hash == lastHash && !stale)
                 {
                     skipped++;
@@ -215,12 +233,20 @@ namespace OpenAigo.Transport
                         Console.WriteLine(string.Format("    dry-run frame {0}: {1} bytes", frameIndex, payload.Length));
                     else if (realtime)
                     {
-                        lock (ioLock) link.PushFrame(payload, true);
+                        lock (ioLock)
+                        {
+                            string error = link.PushFrame(payload, true);
+                            if (error.Length != 0) throw new IOException(error);
+                        }
                     }
                     else
                     {
                         string fileName = DateTime.Now.ToString("yyyy-MM-dd") + ".osd";
-                        lock (ioLock) link.Transfer(fileName, payload, 0x01, true);
+                        lock (ioLock)
+                        {
+                            TransferResult result = link.Transfer(fileName, payload, TransferKind.Osd, Proto.OsdFlag, true);
+                            if (!result.Ok) throw new IOException(result.Message);
+                        }
                     }
                     pushed++;
                 }

@@ -260,14 +260,12 @@ namespace OpenAigo.App
         private void OnPickTimeoutClose(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             TimeoutPopup.IsOpen = false;
-            ApplyTimeout(60);
             Raise(TimeoutRequested, 60);
         }
 
         private void OnPickTimeoutKeep(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             TimeoutPopup.IsOpen = false;
-            ApplyTimeout(0);
             Raise(TimeoutRequested, 0);
         }
 

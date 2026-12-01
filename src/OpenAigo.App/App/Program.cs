@@ -187,8 +187,7 @@ namespace OpenAigo.App
                         delegate { return editor.PushEnabled; },
                         quit,
                         delegate { editor.OnExternalDeviceChange(); },
-                        delegate { editor.RefreshStartupSetting(); },
-                        delegate { editor.PromptInstallForStartup(); });
+                        delegate { editor.RefreshStartupSetting(); });
                     tray.Update(Tooltip(editor));
 
                     // 后台巡检开机自启计划任务：若现存旧版 72h 强杀/电池限制或路径漂移则无感升级，并同步真实启用态。
@@ -268,10 +267,7 @@ namespace OpenAigo.App
                         return;
                     }
 
-                    if (!options.Quiet)
-                        Ui.Message(null, Lang.T("install.uninstallTitle"), Lang.T("install.uninstallDone"));
-
-                    // 提示框关闭后再调度延迟目录删除，确保本进程马上退出并释放 exe 文件锁。
+                    // 调度延迟目录删除，确保本进程马上退出并释放 exe 文件锁。
                     if (res.NeedsDeferredSelfDelete && !string.IsNullOrEmpty(res.DeferredDeleteDir))
                         AppInstaller.ScheduleDeferredDirectoryDelete(res.DeferredDeleteDir);
                     return;

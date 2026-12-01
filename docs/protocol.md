@@ -101,33 +101,25 @@ ContentLength=<body_len>
 
 ## 3. 会话生命周期与关键工程约束
 
-### 3.1 标准推流序列（双图层 `transport` 模式）
+### 3.1 双图层文件模式
+
+连接后以 `conn → power resume` 唤醒面板。部分旧机型若回报 `osdState=0`，初始化时需确认 `osdState {"enable":true}`。已确认支持自动开启 OSD 的 FS0600 可直接走文件事务。
 
 ```text
-1. POST conn                         → 读取设备能力与初始状态
-2. POST power      {"event":"resume"} → 唤醒屏幕
-3. POST osdState   {"enable":true}    → 开启 OSD 叠加层合成
-4. [可选预热 12 帧小传输]             → 使设备进入高速热态写盘
-5. POST transport  {"type":"media","fileSize":N,"fileName":"<bg>.mp4|.png"}
-   → 连续写入数据块 (0x5C)
-   → POST transported {"md5":"<真实MD5>","fileName":"<bg>.mp4|.png"}
-6. POST mode       {"value":1}        → 切换至背景 + OSD 叠加模式
-7. 周期循环（通常 1 fps，内容变化时推，并定期保活）：
-   POST transport  {"type":"media","fileSize":N,"fileName":"<date>.osd"}
-   → 连续写入数据块 (0x5C)
-   → POST transported {"md5":"<真实MD5>","fileName":"<date>.osd"}
+预渲染目标 HUD
+POST transport {"type":"media","fileSize":N,"fileName":"<file>"}
+  ← 1 200 {"state":"success", ...}
+写入数据块 (0x5C)
+  ← 1 200 / AckNumber=0
+POST transported {"md5":"<MD5>","fileName":"<file>"}
+  ← 1 200 {"state":"success"}
 ```
 
-### 3.2 必须遵守的 6 条真机约束
+主题切换先提交新背景。如果设备尚未确认处于模式 1，发送 `mode {"value":1}` 并等待 200。随后立即按同一文件协议发送目标 HUD。同日 HUD 覆盖 `yyyy-MM-dd.osd`。静态图片提交后即使 HUD 字节相同，也会补发 HUD 以应对固件重绑 OSD 源。
 
-1. **必须先开 `osdState`**：恢复出厂（`recovery`）或冷启动后 `osdState` 可能为 `0`，此时设备对帧返回 `200` 但不会合成上屏。
-2. **`transported` 必须校验应答正文与真实 MD5**：
-   - 仅当应答体包含 `{"state":"success"}` 才代表真正落盘；返回空正文一律视为失败并重试。
-   - `md5` 必须是文件真实 MD5。设备用 MD5 判断图层是否变化，发送固定占位值会导致画面定格并在超时后回落默认主题。
-3. **热态预热提速**：设备冷态写盘约 20–50 块/秒，连续约 12 帧小传输后进入热态（可达数千块/秒）。同步大体积 MP4/PNG 背景前预热 12 帧，可将 ~2 MB 背景上传从 ~70 秒压缩到 ~0.5 秒。
-4. **OSD 帧同名覆盖、避免乱删**：OSD 叠加层沿用同一文件名就地覆盖即可；仅在旧文件需要扩容失败时按需处理，切勿在每帧前盲目调用 `mediaDelete`（会破坏设备原有图层槽位导致画面重影或发白）。
-5. **息屏超时保活**：`timeout` 默认 60 秒，超过超时时间无新帧设备会自动息屏。跳过完全相同的 OSD 帧时，仍需每 ~20 秒发送保活帧。
-6. **`recovery` 后重连**：下发 `POST recovery {"enable":true}` 后设备会重启约 10 余秒，客户端需重新执行 `conn → power resume → osdState enable` 并恢复推流。
+声明或提交收到空正文 200 时，文件事务保持未确认。发送端继续填写真实 MD5，已录到的文件会话也接受过 `"md5":"todo"`。普通媒体提交会检查文件名和字节数，MD5 校验行为视固件而定。
+
+`timeout` 非零时，GUI 和命令行按设备报告的秒数计算保活间隔，最多 20 秒。设备设置为 `0` 时，内容相同的帧可一直复用。恢复出厂命令得到确认后退役旧链路，等待同一台设备重新响应 `conn`，再恢复选定的显示通道。
 
 ---
 
@@ -143,7 +135,7 @@ ContentLength=<body_len>
 | `4..5` | 2 | `u16 LE` | 传输序号（递增回绕，不可用于切分） |
 | `6..7` | 2 | `u16 LE` | 分段累计块数（见下方 >256 块规则） |
 | `8` | 1 | `u8` | 段内块序号（`0..255` 循环） |
-| `9` | 1 | `u8` | `0x01` = OSD / 实时帧；`0x00` = 媒体背景文件 |
+| `9` | 1 | `u8` | `0x00` = 视频背景，`0x01` = OSD / 实时帧，`0x02` = PNG/JPG 静态背景 |
 | `10..24` | 15 | `0x00` | 保留字节 |
 | `25..1024` | ≤1000 | `byte[]` | 文件数据，尾部补 `0x00` 至整报告 1025 字节 |
 
@@ -172,15 +164,15 @@ for k in 0 .. numChunks - 1:
 
 ## 5. 两种推流模式对比
 
-| 维度 | `transport` 双图层模式（默认） | `realtimeDisplay` 实时全帧模式 |
+| 维度 | `transport` 双图层模式 | `realtimeDisplay` 实时全帧模式 |
 | :--- | :--- | :--- |
-| **触发方式** | `POST transport` + 块 + `POST transported` | `POST realtimeDisplay {"enable":true}` 后直接连发块 |
+| **触发方式** | `POST transport` → 块 → Ack0 → `POST transported` | `POST realtimeDisplay {"enable":true}` 后直接连发块 |
 | **背景层** | 切主题时原文件直传一次（MP4/PNG，不二次压缩），设备端硬解循环播放 | PC 端将背景与 OSD 合成后作为完整画面推流 |
 | **帧载荷** | 带 Alpha 透明通道的 RGBA PNG（仅 OSD 叠加层） | JFIF JPEG（全帧无透明通道） |
 | **确认机制** | 每帧由 `transported` 返回 `{"state":"success"}` 确认 | 块流无应答包 |
 | **带宽与帧率** | 仅 OSD 约 `10–20 KB/s`（1 fps + 指纹去重），背景流畅动态播放 | 取决于整帧大小，设备持续吞吐约 85 块/秒（纯 OSD ~3 fps，带复杂背景 ~0.7 fps） |
 
-`openAigo` 默认采用 `transport` 双图层模式以获得更低带宽和更流畅的设备端硬解视频背景；命令行 `OpenAigo.Transport.exe` 也支持 `--mode realtime`。
+GUI 默认选择实时模式。实时初始化顺序为 `conn → power resume → STATE all {"heartbeat":1} → realtimeDisplay {"enable":true}`。启用获得 200 后发送整帧 JPEG。设备拒绝实时模式或视频无法在主机预解码时，GUI 回退到双图层模式。命令行可用 `--mode realtime` 选择实时推流。
 
 ---
 
